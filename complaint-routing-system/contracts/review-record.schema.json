@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://complaint-routing-system.local/contracts/review-record.schema.json",
+  "title": "ReviewRecord",
+  "description": "A human decision about one prediction, stored beside (never over) the prediction. Mirrors the reviews table in src/feedback/schema.py: append-only; decision columns immutable; only label_quality, excluded and exclusion_reason may change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["prediction_id", "decision", "final_category", "final_department", "category_changed", "department_changed", "override", "reviewer_id", "reviewed_at_utc", "suggestion_shown", "label_quality", "excluded"],
+  "properties": {
+    "prediction_id": { "type": "string", "description": "the immutable prediction this decision was made against" },
+    "decision": { "type": "string", "enum": ["confirmed", "corrected", "referred"] },
+    "final_category": {
+      "type": ["string", "null"],
+      "description": "confirmed: equals predicted_category; corrected: a different known category; referred: null"
+    },
+    "final_department": { "type": "string", "description": "routing.route(final_category); the fallback department when referred" },
+    "category_changed": { "type": "boolean" },
+    "department_changed": { "type": "boolean" },
+    "override": { "type": "boolean", "description": "category_changed OR department_changed" },
+    "reviewer_id": { "type": "string", "minLength": 1 },
+    "reviewed_at_utc": { "type": "string", "format": "date-time" },
+    "correction_note": { "type": ["string", "null"] },
+    "suggestion_shown": { "type": "boolean", "description": "false when the complaint was blind-labelled (prediction withheld)" },
+    "label_quality": { "type": "string", "enum": ["single_review", "double_review", "adjudicated"] },
+    "excluded": { "type": "boolean" },
+    "exclusion_reason": { "type": ["string", "null"] }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://complaint-routing-system.local/contracts/prediction-record.schema.json",
+  "title": "PredictionRecord",
+  "description": "The ML service's answer for one complaint, stored by the backend as an immutable record. Field set = predict.ComplaintRouter.predict() output plus the model identity computed in src/feedback/service.py. The threshold is reported, never an input.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "model_name", "model_version", "model_artifact_sha256", "threshold_used",
+    "model_input_text", "normalized_text", "predicted_category", "confidence",
+    "confidence_type", "needs_manual_review", "review_reason", "predicted_department"
+  ],
+  "properties": {
+    "model_name": { "type": "string", "description": "selected_model from model_metadata.json, e.g. linear_svm" },
+    "model_version": { "type": "string", "description": "<model_name>@<created_at_utc of the metadata>" },
+    "model_artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "threshold_used": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "low_confidence_threshold read from metadata (0.65 for the deployed model)" },
+    "model_input_text": { "type": "string", "description": "exactly the string passed to the model" },
+    "normalized_text": { "type": "string", "description": "after src/preprocessing.normalize_text" },
+    "predicted_category": {
+      "type": ["string", "null"],
+      "description": "one of the 10 categories in src/routing.py, or null when the text is empty after normalisation",
+      "enum": [
+        "Building Maintenance", "Graffiti & Vandalism", "Noise & Disturbance", "Parking & Vehicles",
+        "Parks & Grounds", "Public Health & Pests", "Road Infrastructure", "Street Lighting & Signals",
+        "Waste & Sanitation", "Water & Sewer", null
+      ]
+    },
+    "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "confidence_type": {
+      "type": "string",
+      "enum": ["calibrated_probability", "probability", "decision_margin", "not_applicable", "unavailable", "unknown"],
+      "description": "calibrated_probability for the deployed Linear SVM; decision_margin is never compared with the threshold"
+    },
+    "needs_manual_review": { "type": "boolean" },
+    "review_reason": { "type": ["string", "null"], "description": "e.g. 'confidence 0.571 is below the 0.65 threshold'" },
+    "predicted_department": { "type": "string", "description": "routing.route(predicted_category); 'Needs Manual Review' when referred" },
+    "latency_ms": { "type": ["number", "null"] },
+    "predicted_at_utc": { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Identity of the deployed model the ML service must load. The files are NOT in this folder; they stay at their audited location in the repository root. The service must refuse to start if the hashes below do not match the files it is given.",
+  "artifact": {
+    "required_layout_path": "ml/model/complaint_pipeline.joblib",
+    "actual_path_from_repository_root": "models/primary/complaint_pipeline.joblib",
+    "sha256": "eff6b4de528b3dea6b87efc981ce0d76fd83853732a063b0c92b072cd1aede25",
+    "size_bytes": 800225
+  },
+  "metadata": {
+    "required_layout_path": "ml/model/metadata.json",
+    "actual_path_from_repository_root": "models/primary/model_metadata.json",
+    "sha256": "c2e4c3d82396cb1c05fd83e28f05f650557b0e5868c7638d6d5da75baacfae28",
+    "selected_model": "linear_svm",
+    "created_at_utc": "2026-09-20T22:50:32+00:00",
+    "low_confidence_threshold": 0.65,
+    "confidence_type": "calibrated_probability",
+    "categories": 10
+  },
+  "produced_by": "src/finalize_model.py (repository root); audited in EXPERIMENT_CONFIG.md",
+  "verify_with": "python complaint-routing-system/scripts/verify_model_artifact.py"
+}

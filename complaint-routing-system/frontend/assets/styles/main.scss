@@ -1,0 +1,6 @@
+// Global stylesheet entry (structure phase: minimal).
+@use 'variables' as *;
+@use 'components';
+
+body { margin: 0; font-family: system-ui, sans-serif; }
+.placeholder { padding: 2rem; }

@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+*.local
+
+# Node (frontend, backend)
+node_modules/
+.nuxt/
+.output/
+dist/
+coverage/
+npm-debug.log*
+
+# Python (ml service)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Docker volumes / local data
+postgres-data/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

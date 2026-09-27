@@ -903,6 +903,8 @@ tests/
   test_feedback.py       prediction preserved after correction, routing of corrections, immutability, export, API
   test_end_to_end.py     complaint -> prediction -> category -> department
 
+complaint-routing-system/  application scaffold around this ML system (Nuxt frontend, NestJS backend,
+                         Python ML service, PostgreSQL); see its README.md and ARCHITECTURE.md
 reports/metrics/         measured results (CSV, JSON, Markdown)
 reports/figures/         12 confusion matrices
 models/primary/          NYC 311 artifacts

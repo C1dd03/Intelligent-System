@@ -1,0 +1,10 @@
+# Web layer of the ML service only. The ML dependency pins (scikit-learn,
+# numpy, pandas, joblib, ...) are the repository root's requirements.txt, which
+# the Dockerfile installs first so the model loads with the exact versions it
+# was trained with.
+#
+# Pin these after the first `pip install` in roadmap step 1 (not installed in
+# the structure phase, so no version is claimed here).
+fastapi
+uvicorn[standard]
+pydantic
