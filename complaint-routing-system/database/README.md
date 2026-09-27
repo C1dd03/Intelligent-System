@@ -1,10 +1,12 @@
-# Database (PostgreSQL) — schema, migrations, seeds only
+# Database (PostgreSQL) — schema, migrations, seeds
 
-No database logic is implemented in the structure phase. This folder fixes the
-principles the migrations must follow and holds the seed data for the fixed
-reference tables.
+PostgreSQL behind the NestJS backend is the system of record (ADR 0002). The
+schema mirrors the SQLite reference implementation in the ML repository's
+`src/feedback/schema.py`, and the record rules below are enforced by the
+database itself through triggers, constraints and privileges, not only by the
+application code of roadmap step 3.
 
-## Principles (inherited from the ML repository's `src/feedback/schema.py`)
+## Principles (inherited from `src/feedback/schema.py`)
 
 - **Predictions are immutable.** The ML output for a complaint (model version,
   artifact hash, threshold used, predicted category, confidence, confidence
@@ -20,36 +22,92 @@ reference tables.
   structured fields kept separately from the text the model saw.
 - **Dataset exports are versioned** and record which reviews they contain and
   each row's duplicate group.
+- **The audit log is append-only.**
+
+Cross-table rules (confirmed = the predicted category, corrected = a different
+known category, `final_department` = routing of `final_category`, referred =
+the fallback department) stay in application code exactly as in
+`src/feedback/store.py`; they are not triggers.
 
 ## Local setup (PostgreSQL installed on this machine)
 
-The backend connects to a PostgreSQL server running on the host
-(`DATABASE_HOST=localhost`, `DATABASE_PORT=5432` in `backend/.env`). Create
-the development role, database and the `pgcrypto` extension once with
-`local_setup.sql`, run as a superuser:
+Two roles and two databases (`local_setup.sql`):
+
+| Object | Purpose |
+|---|---|
+| role `complaints_owner` | owns both databases and every table; used **only** by the migration/seed runner and the database tests |
+| role `complaints` | the runtime role the backend connects with; least privilege, granted by the migration: SELECT/INSERT on the application tables, UPDATE of the three data-quality columns of `reviews`, SELECT on the reference tables; no DELETE, no TRUNCATE, nothing on `schema_migrations` |
+| database `complaints` | development database (`DATABASE_NAME`) |
+| database `complaints_test` | wiped and rebuilt by every `npm run test:db` run |
+
+No extension is needed: `gen_random_uuid()` is built into PostgreSQL 13+.
+
+One-time, by the project owner, as the PostgreSQL superuser, after changing
+both placeholder passwords in the file:
 
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -f complaint-routing-system\database\local_setup.sql
 ```
 
-Change the password in that file and in `backend/.env` before any real use.
+Then copy `backend/.env.example` to `backend/.env` and set `DATABASE_PASSWORD`
+(runtime role) and `DATABASE_MIGRATION_PASSWORD` (owner role) to the same
+values.
 
-## Seeds
+## Migrations (`migrations/`)
 
-`seeds/categories.sql`, `seeds/departments.sql` and `seeds/routing.sql` are
-**generated from `src/routing.py`** (`CATEGORY_TO_DEPARTMENT`,
-`FALLBACK_DEPARTMENT`, `DEPARTMENT_CONTACTS`) so the database cannot drift
-from the ML repository's routing table without a visible diff. They are
-plain `INSERT` statements against tables the migrations will define
-(`categories`, `departments`, `category_routing`). Regenerate them with the
-script noted at the top of each file whenever `routing.py` changes; a test in
-the backend phase should compare seed and table.
+Plain SQL files (ADR 0003), `NNN_description.sql`, applied by the small
+TypeScript runner in `backend/src/database/` using the `pg` package. Each file
+runs in its own transaction and is recorded in `schema_migrations` with a
+SHA-256 checksum (CRLF and LF checkouts hash the same). If an applied file
+changes on disk or disappears, every command refuses to run until the history
+is repaired: fix by adding a new migration, never by editing an applied one.
+Rules for new files are in `migrations/README.md`.
 
-## Migrations
+```powershell
+cd complaint-routing-system\backend
+npm run db:status     # applied (with time) and pending migrations; exit 1 on problems
+npm run db:migrate    # apply pending files, each in its own transaction
+npm run db:seed       # load categories, departments, routing (idempotent; requires all migrations applied)
+```
 
-`migrations/` is empty on purpose. Plain SQL migrations were chosen in ADR
-0003 (accepted 2026-09-27); they are written in the database step. The first
-migration must create:
-`users`, `complaints`, `predictions` (immutable), `reviews` (append-only),
-`categories`, `departments`, `category_routing`, `blind_assignments`,
-`dataset_versions`, `dataset_members`, `audit_log`.
+The runner connects as the owner role from `backend/.env`
+(`DATABASE_MIGRATION_USER` / `DATABASE_MIGRATION_PASSWORD`, or
+`DATABASE_MIGRATION_URL`) and prints only `host:port/database (user)`, never a
+URL or a password. The runtime role's `DATABASE_URL` is never used by the
+runner.
+
+`001_initial_schema.sql` creates, in foreign-key order: `users` (no
+credentials; step 4 adds them), `categories`, `departments`,
+`category_routing`, `complaints`, `predictions`, `reviews`,
+`blind_assignments`, `dataset_versions`, `dataset_members`, `audit_log`; the
+immutability triggers (`predictions` UPDATE/DELETE/TRUNCATE, `reviews`
+decision-column UPDATE, DELETE and TRUNCATE, `audit_log`
+UPDATE/DELETE/TRUNCATE, with the oracle's exact messages); and the grants for
+the runtime role.
+
+## Seeds (`seeds/`)
+
+`categories.sql`, `departments.sql`, `routing.sql` and `routing.snapshot.json`
+are **generated from `src/routing.py`** by `scripts/generate_seeds.py`
+(`--check` fails if any of the four drifted), so the database cannot differ
+from the ML repository's routing table without a visible diff. The SQL files
+are idempotent (`ON CONFLICT`). The JSON snapshot is what the database test
+`seeds.db-spec.ts` compares the seeded tables against, completing the chain
+`routing.py` ⇔ seeds/snapshot ⇔ database.
+
+## Database tests
+
+```powershell
+cd complaint-routing-system\backend
+npm run test:db
+```
+
+Runs `backend/test/database/*.db-spec.ts` against a real PostgreSQL server
+using the owner role and the runtime role from `backend/.env`. **It wipes and
+rebuilds the database named by `DATABASE_TEST_NAME` (default
+`complaints_test`)** on every run; it refuses names that do not end in `_test`
+or that equal `DATABASE_NAME`. Covered: migration ledger and checksums, broken
+migration rollback, seeds equal to the snapshot, one fallback department,
+immutability triggers, runtime-role privileges, and every CHECK / foreign key /
+unique constraint. Connection failures fail the run with a clear message; no
+test is skipped.

@@ -1,5 +1,5 @@
 -- GENERATED from src/routing.py by complaint-routing-system/scripts/generate_seeds.py; do not edit by hand.
--- Regenerate when routing.py changes. Target tables are created by database/migrations/ (backend phase).
+-- Regenerate when routing.py changes. Target tables are created by database/migrations/ (roadmap step 2).
 
 INSERT INTO categories (name) VALUES
   ('Building Maintenance'),

@@ -1,17 +1,19 @@
-"""Generate database/seeds/*.sql from the repository's src/routing.py.
+"""Generate database/seeds/*.sql and routing.snapshot.json from the repository's src/routing.py.
 
 The routing table in src/routing.py is the single source of truth for the 10
 categories, the departments and the category -> department mapping. This
-script re-derives the seed files from it so the database cannot drift from the
-ML repository without a visible diff. READ-ONLY on the ML side.
+script re-derives the seed files (and a JSON snapshot the database tests
+compare the seeded tables against) from it so the database cannot drift from
+the ML repository without a visible diff. READ-ONLY on the ML side.
 
-    python complaint-routing-system/scripts/generate_seeds.py           # write seeds
-    python complaint-routing-system/scripts/generate_seeds.py --check   # exit 1 if seeds differ from routing.py
+    python complaint-routing-system/scripts/generate_seeds.py           # write seeds + snapshot
+    python complaint-routing-system/scripts/generate_seeds.py --check   # exit 1 if any output differs from routing.py
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -24,7 +26,7 @@ import routing  # noqa: E402  (the existing, unchanged routing table)
 
 SEEDS = SYSTEM_ROOT / "database" / "seeds"
 HEADER = ("-- GENERATED from src/routing.py by complaint-routing-system/scripts/generate_seeds.py; do not edit by hand.\n"
-          "-- Regenerate when routing.py changes. Target tables are created by database/migrations/ (backend phase).\n\n")
+          "-- Regenerate when routing.py changes. Target tables are created by database/migrations/ (roadmap step 2).\n\n")
 
 
 def q(s: str) -> str:
@@ -33,6 +35,15 @@ def q(s: str) -> str:
 
 def render() -> dict[str, str]:
     departments = sorted(set(routing.CATEGORY_TO_DEPARTMENT.values()) | {routing.FALLBACK_DEPARTMENT})
+    snapshot = {
+        "categories": list(routing.known_categories()),
+        "departments": [
+            {"name": d, "contact_email": routing.DEPARTMENT_CONTACTS.get(d, ""), "is_fallback": d == routing.FALLBACK_DEPARTMENT}
+            for d in departments
+        ],
+        "routing": {c: routing.CATEGORY_TO_DEPARTMENT[c] for c in routing.known_categories()},
+        "fallback_department": routing.FALLBACK_DEPARTMENT,
+    }
     return {
         "departments.sql": HEADER + "INSERT INTO departments (name, contact_email, is_fallback) VALUES\n" + ",\n".join(
             f"  ({q(d)}, {q(routing.DEPARTMENT_CONTACTS.get(d, ''))}, {'TRUE' if d == routing.FALLBACK_DEPARTMENT else 'FALSE'})"
@@ -44,6 +55,7 @@ def render() -> dict[str, str]:
             f"  ({q(c)}, {q(routing.CATEGORY_TO_DEPARTMENT[c])})" for c in routing.known_categories())
         + "\nON CONFLICT (category_name) DO UPDATE SET department_name = EXCLUDED.department_name;\n"
         f"-- Fallback for unknown / missing / low-confidence categories: {routing.FALLBACK_DEPARTMENT}\n",
+        "routing.snapshot.json": json.dumps(snapshot, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
     }
 
 

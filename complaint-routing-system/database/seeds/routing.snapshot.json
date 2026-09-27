@@ -1,0 +1,74 @@
+{
+  "categories": [
+    "Building Maintenance",
+    "Graffiti & Vandalism",
+    "Noise & Disturbance",
+    "Parking & Vehicles",
+    "Parks & Grounds",
+    "Public Health & Pests",
+    "Road Infrastructure",
+    "Street Lighting & Signals",
+    "Waste & Sanitation",
+    "Water & Sewer"
+  ],
+  "departments": [
+    {
+      "contact_email": "facilities@example.org",
+      "is_fallback": false,
+      "name": "Facilities Maintenance Department"
+    },
+    {
+      "contact_email": "healthsafety@example.org",
+      "is_fallback": false,
+      "name": "Health & Safety Office"
+    },
+    {
+      "contact_email": "servicedesk@example.org",
+      "is_fallback": true,
+      "name": "Needs Manual Review"
+    },
+    {
+      "contact_email": "parks@example.org",
+      "is_fallback": false,
+      "name": "Parks & Recreation Department"
+    },
+    {
+      "contact_email": "police-nonemergency@example.org",
+      "is_fallback": false,
+      "name": "Police Department (Non-Emergency)"
+    },
+    {
+      "contact_email": "publicworks@example.org",
+      "is_fallback": false,
+      "name": "Public Works Department"
+    },
+    {
+      "contact_email": "sanitation@example.org",
+      "is_fallback": false,
+      "name": "Sanitation Department"
+    },
+    {
+      "contact_email": "parking@example.org",
+      "is_fallback": false,
+      "name": "Traffic & Parking Management"
+    },
+    {
+      "contact_email": "water@example.org",
+      "is_fallback": false,
+      "name": "Water Services Department"
+    }
+  ],
+  "fallback_department": "Needs Manual Review",
+  "routing": {
+    "Building Maintenance": "Facilities Maintenance Department",
+    "Graffiti & Vandalism": "Facilities Maintenance Department",
+    "Noise & Disturbance": "Police Department (Non-Emergency)",
+    "Parking & Vehicles": "Traffic & Parking Management",
+    "Parks & Grounds": "Parks & Recreation Department",
+    "Public Health & Pests": "Health & Safety Office",
+    "Road Infrastructure": "Public Works Department",
+    "Street Lighting & Signals": "Public Works Department",
+    "Waste & Sanitation": "Sanitation Department",
+    "Water & Sewer": "Water Services Department"
+  }
+}

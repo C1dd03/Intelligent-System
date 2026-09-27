@@ -76,7 +76,7 @@ Each service reads its own `.env` (git-ignored). Copy the template and edit:
 
 | Service | Template | Keys |
 |---|---|---|
-| backend | `backend/.env.example` | `PORT=3001`, `BACKEND_HOST=127.0.0.1`, `FRONTEND_ORIGIN=http://localhost:3000`, `ML_SERVICE_URL=http://localhost:8000`, `DATABASE_HOST=localhost`, `DATABASE_PORT=5432`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_NAME` (or `DATABASE_URL`), `JWT_SECRET` |
+| backend | `backend/.env.example` | `PORT=3001`, `BACKEND_HOST=127.0.0.1`, `FRONTEND_ORIGIN=http://localhost:3000`, `ML_SERVICE_URL=http://localhost:8000`, `DATABASE_HOST=localhost`, `DATABASE_PORT=5432`, `DATABASE_USER` (runtime role `complaints`), `DATABASE_PASSWORD`, `DATABASE_NAME` (or `DATABASE_URL`), `JWT_SECRET`; runner only: `DATABASE_MIGRATION_USER` (`complaints_owner`), `DATABASE_MIGRATION_PASSWORD` (or `DATABASE_MIGRATION_URL`), `DATABASE_TEST_NAME` (`complaints_test`, wiped by `test:db`) |
 | frontend | `frontend/.env.example` | `NUXT_PUBLIC_API_BASE=http://localhost:3001/api`, `NUXT_PORT=3000` |
 | ML service | `ml/.env.example` | `ML_SERVICE_HOST=127.0.0.1`, `ML_SERVICE_PORT=8000`, `ML_MAX_TEXT_CHARS`; model paths default to the repository layout |
 
@@ -87,8 +87,11 @@ model metadata by the ML service and reported in every prediction.
 
 ```powershell
 # 1. PostgreSQL -- the host service must be running (Get-Service postgresql-x64-18).
-#    First time only, as a superuser: create the role, database and pgcrypto extension.
+#    First time only, as a superuser, after changing both placeholder passwords in the file:
+#    creates the owner role, the runtime role and the databases complaints + complaints_test (no extension needed).
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -f complaint-routing-system\database\local_setup.sql
+#    then, from complaint-routing-system\backend with .env in place: apply the schema and the seeds
+npm run db:migrate; npm run db:seed
 
 # 2. Python ML service  (http://127.0.0.1:8000)
 #    first time: uv venv --python 3.13 complaint-routing-system\ml\.venv
@@ -124,8 +127,11 @@ machine, set `PORT` in `backend/.env` and `NUXT_PUBLIC_API_BASE` in
 ```powershell
 # ML service contract tests (real model)
 complaint-routing-system\ml\.venv\Scripts\python.exe -m pytest complaint-routing-system\ml\tests -p no:cacheprovider
-# backend configuration tests
+# backend unit tests (configuration, migration runner; no database)
 cd complaint-routing-system\backend; npm test
+# database: status / migrate / seed with the owner role, and the database tests (WIPES complaints_test)
+npm run db:status; npm run db:migrate; npm run db:seed
+npm run test:db
 # artifact hashes, seeds and OpenAPI document
 python complaint-routing-system\scripts\verify_model_artifact.py
 python complaint-routing-system\scripts\generate_seeds.py --check
