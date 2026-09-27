@@ -1,0 +1,71 @@
+{
+  "generated_at_utc": "2026-09-20T23:27:52+00:00",
+  "role": "secondary validation corpus; never merged with NYC 311",
+  "provenance": "archived pre-2026-08-14 snapshot; CFPB ceased publishing narratives on that date",
+  "rows": 7976,
+  "categories": [
+    "Bank Account",
+    "Credit Card",
+    "Credit Reporting",
+    "Debt Collection",
+    "Money Transfer",
+    "Mortgage",
+    "Prepaid Card",
+    "Student Loan"
+  ],
+  "mean_narrative_words": 225.3,
+  "results": [
+    {
+      "model": "logistic_regression",
+      "model_label": "Logistic Regression",
+      "n_test": 1596,
+      "accuracy": 0.8327,
+      "precision_macro": 0.8266,
+      "recall_macro": 0.8209,
+      "f1_macro": 0.8232,
+      "precision_weighted": 0.8342,
+      "recall_weighted": 0.8327,
+      "f1_weighted": 0.8329,
+      "vocabulary": 74270
+    },
+    {
+      "model": "decision_tree",
+      "model_label": "Decision Tree",
+      "n_test": 1596,
+      "accuracy": 0.6454,
+      "precision_macro": 0.6236,
+      "recall_macro": 0.6357,
+      "f1_macro": 0.6287,
+      "precision_weighted": 0.6431,
+      "recall_weighted": 0.6454,
+      "f1_weighted": 0.6434,
+      "vocabulary": 74270
+    },
+    {
+      "model": "random_forest",
+      "model_label": "Random Forest",
+      "n_test": 1596,
+      "accuracy": 0.8039,
+      "precision_macro": 0.8094,
+      "recall_macro": 0.7771,
+      "f1_macro": 0.788,
+      "precision_weighted": 0.8055,
+      "recall_weighted": 0.8039,
+      "f1_weighted": 0.8025,
+      "vocabulary": 74270
+    },
+    {
+      "model": "linear_svm",
+      "model_label": "Linear SVM",
+      "n_test": 1596,
+      "accuracy": 0.8415,
+      "precision_macro": 0.837,
+      "recall_macro": 0.8227,
+      "f1_macro": 0.8285,
+      "precision_weighted": 0.842,
+      "recall_weighted": 0.8415,
+      "f1_weighted": 0.8411,
+      "vocabulary": 74270
+    }
+  ]
+}

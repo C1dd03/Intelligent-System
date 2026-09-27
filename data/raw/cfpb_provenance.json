@@ -1,0 +1,24 @@
+{
+  "dataset_name": "CFPB Consumer Complaint Database (archived snapshot)",
+  "original_source": "Consumer Financial Protection Bureau",
+  "snapshot_host": "HuggingFace: liri-uzh/cfpb-complaints-mini",
+  "retrieved_at_utc": "2026-09-20T16:09:51+00:00",
+  "rows": 8104,
+  "products": {
+    "Checking or savings account": 1200,
+    "Money transfer, virtual currency, or money service": 1200,
+    "Student loan": 1200,
+    "Mortgage": 1200,
+    "Debt collection": 1188,
+    "Credit reporting or other personal consumer reports": 537,
+    "Credit reporting, credit repair services, or other personal consumer reports": 498,
+    "Credit card": 445,
+    "Credit card or prepaid card": 392,
+    "Prepaid card": 244
+  },
+  "text_column": "text",
+  "mean_narrative_words": 222.0,
+  "median_narrative_words": 155.0,
+  "IMPORTANT_provenance_note": "This is an ARCHIVED SNAPSHOT taken before 2026-08-14. The CFPB ceased publishing consumer complaint narratives on 2026-08-14; the live database no longer contains them, as verified across the search API, its CSV export and the 345 MB bulk export (all return 15 columns with no narrative field). This snapshot does NOT represent the current contents of the live CFPB database. Underlying data is a US federal government work in the public domain.",
+  "role": "SECONDARY validation corpus only. Financial-services domain with different labels from NYC 311. Never merged with the primary dataset; never shares a vectorizer or model."
+}

@@ -1,0 +1,17 @@
+split,model,model_label,metric,point_estimate,ci_low,ci_high,ci_width,bootstrap_mean,bootstrap_sd,n_resamples,group_unit,n_groups,n_test_rows
+standard,logistic_regression,Logistic Regression,accuracy,0.9156,0.8444,0.9671,0.1227,0.9159,0.0317,2000,complaint_text,283,39487
+standard,logistic_regression,Logistic Regression,f1_macro,0.8921,0.7804,0.963,0.1826,0.8756,0.0488,2000,complaint_text,283,39487
+standard,decision_tree,Decision Tree,accuracy,0.7266,0.5195,0.9098,0.3904,0.7326,0.1049,2000,complaint_text,283,39487
+standard,decision_tree,Decision Tree,f1_macro,0.7293,0.6122,0.8772,0.2651,0.7296,0.0683,2000,complaint_text,283,39487
+standard,random_forest,Random Forest,accuracy,0.7228,0.5206,0.9141,0.3935,0.7291,0.1054,2000,complaint_text,283,39487
+standard,random_forest,Random Forest,f1_macro,0.7222,0.5886,0.8788,0.2902,0.726,0.0736,2000,complaint_text,283,39487
+standard,linear_svm,Linear SVM,accuracy,0.9665,0.9256,0.9927,0.0671,0.9662,0.0175,2000,complaint_text,283,39487
+standard,linear_svm,Linear SVM,f1_macro,0.9642,0.8606,0.9916,0.1311,0.9521,0.0336,2000,complaint_text,283,39487
+descriptor_disjoint,logistic_regression,Logistic Regression,accuracy,0.7261,0.5371,0.9194,0.3823,0.7286,0.1006,2000,descriptor_group,88,59016
+descriptor_disjoint,logistic_regression,Logistic Regression,f1_macro,0.7839,0.5953,0.8924,0.2971,0.7463,0.0767,2000,descriptor_group,88,59016
+descriptor_disjoint,decision_tree,Decision Tree,accuracy,0.5002,0.3102,0.6884,0.3783,0.5024,0.0986,2000,descriptor_group,88,59016
+descriptor_disjoint,decision_tree,Decision Tree,f1_macro,0.5788,0.3616,0.6723,0.3107,0.5211,0.0824,2000,descriptor_group,88,59016
+descriptor_disjoint,random_forest,Random Forest,accuracy,0.5653,0.3777,0.777,0.3993,0.5705,0.103,2000,descriptor_group,88,59016
+descriptor_disjoint,random_forest,Random Forest,f1_macro,0.687,0.4936,0.771,0.2774,0.6437,0.0699,2000,descriptor_group,88,59016
+descriptor_disjoint,linear_svm,Linear SVM,accuracy,0.7232,0.5327,0.914,0.3812,0.7257,0.0979,2000,descriptor_group,88,59016
+descriptor_disjoint,linear_svm,Linear SVM,f1_macro,0.8078,0.6358,0.8985,0.2627,0.7748,0.0682,2000,descriptor_group,88,59016

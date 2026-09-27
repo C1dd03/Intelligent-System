@@ -1,0 +1,5 @@
+model,model_label,runs,accuracy_mean,accuracy_sd,accuracy_min,accuracy_max,f1_macro_mean,f1_macro_sd,f1_macro_min,f1_macro_max,fit_seconds_mean,accuracy_first_places,accuracy_mean_rank,f1_macro_first_places,f1_macro_mean_rank
+logistic_regression,Logistic Regression,25,0.7063,0.1218,0.4206,0.8695,0.6872,0.0899,0.4666,0.8382,8.3,14,1.6,12,1.64
+decision_tree,Decision Tree,25,0.5404,0.111,0.2796,0.7217,0.5206,0.1105,0.329,0.7094,13.8,0,3.8,0,3.68
+random_forest,Random Forest,25,0.6329,0.0993,0.4491,0.7879,0.6046,0.1001,0.3776,0.7724,40.1,5,2.56,3,2.76
+linear_svm,Linear SVM,25,0.6963,0.1158,0.4104,0.8892,0.6768,0.0974,0.4904,0.8266,316.7,8,1.96,10,1.92

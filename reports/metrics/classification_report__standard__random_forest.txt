@@ -1,0 +1,20 @@
+Split : A - text-grouped hold-out
+Model : Random Forest
+Test rows: 39,487
+
+                           precision    recall  f1-score   support
+
+     Building Maintenance     0.9927    0.6718    0.8013      4040
+     Graffiti & Vandalism     1.0000    1.0000    1.0000      1578
+      Noise & Disturbance     0.4871    0.9032    0.6329      6394
+       Parking & Vehicles     0.8063    0.1081    0.1906      7320
+          Parks & Grounds     1.0000    1.0000    1.0000      7132
+    Public Health & Pests     0.6531    0.9436    0.7719      3725
+      Road Infrastructure     0.7183    0.7095    0.7139      3508
+Street Lighting & Signals     0.4383    1.0000    0.6095      1414
+       Waste & Sanitation     1.0000    0.9107    0.9533      2778
+            Water & Sewer     1.0000    0.3780    0.5486      1598
+
+                 accuracy                         0.7228     39487
+                macro avg     0.8096    0.7625    0.7222     39487
+             weighted avg     0.8024    0.7228    0.6877     39487

@@ -1,0 +1,27 @@
+# Direct dependencies, pinned to the versions actually resolved and used.
+# Python 3.13.14 (uv-managed).
+#
+# Recreate the environment:
+#   uv venv --python 3.13 %USERPROFILE%\.venvs\ml-complaint
+#   uv pip install --python %USERPROFILE%\.venvs\ml-complaint\Scripts\python.exe -r requirements.txt
+
+pandas==2.3.3
+numpy==2.5.3
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+matplotlib==3.11.2
+requests==2.34.2
+pyarrow==25.0.1   # pandas.read_parquet in src/cfpb/download_cfpb.py (archived CFPB snapshot)
+pytest==9.1.1
+
+# Deliberately NOT included:
+#
+# nltk    - its stopword corpus requires a separate runtime download, which
+#           adds a network failure point and breaks offline reproducibility.
+#           scikit-learn's built-in `english` stop-word list is sufficient for
+#           this vocabulary.
+# seaborn - matplotlib plus sklearn's ConfusionMatrixDisplay covers every
+#           figure this project produces.
+# sodapy  - the NYC Socrata endpoint answers fine over plain `requests` and
+#           needs no app token for this request volume.

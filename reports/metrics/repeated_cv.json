@@ -1,0 +1,214 @@
+{
+  "created_at_utc": "2026-09-25T16:23:23+00:00",
+  "design": {
+    "n_folds": 5,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "grouping": "descriptor_group",
+    "fold_assignment": "seeded shuffle + greedy row balance + category repair (see module docstring)",
+    "models": [
+      "logistic_regression",
+      "decision_tree",
+      "random_forest",
+      "linear_svm"
+    ],
+    "model_random_state": 42,
+    "metric_function": "evaluate_models.compute_metrics"
+  },
+  "complete": true,
+  "runs_recorded": 100,
+  "runs_expected": 100,
+  "descriptor_groups_total": 440,
+  "test_folds_missing_a_category": 13,
+  "summary": [
+    {
+      "model": "logistic_regression",
+      "model_label": "Logistic Regression",
+      "runs": 25,
+      "accuracy_mean": 0.7063,
+      "accuracy_sd": 0.1218,
+      "accuracy_min": 0.4206,
+      "accuracy_max": 0.8695,
+      "f1_macro_mean": 0.6872,
+      "f1_macro_sd": 0.0899,
+      "f1_macro_min": 0.4666,
+      "f1_macro_max": 0.8382,
+      "fit_seconds_mean": 8.3,
+      "accuracy_first_places": 14,
+      "accuracy_mean_rank": 1.6,
+      "f1_macro_first_places": 12,
+      "f1_macro_mean_rank": 1.64
+    },
+    {
+      "model": "decision_tree",
+      "model_label": "Decision Tree",
+      "runs": 25,
+      "accuracy_mean": 0.5404,
+      "accuracy_sd": 0.111,
+      "accuracy_min": 0.2796,
+      "accuracy_max": 0.7217,
+      "f1_macro_mean": 0.5206,
+      "f1_macro_sd": 0.1105,
+      "f1_macro_min": 0.329,
+      "f1_macro_max": 0.7094,
+      "fit_seconds_mean": 13.8,
+      "accuracy_first_places": 0,
+      "accuracy_mean_rank": 3.8,
+      "f1_macro_first_places": 0,
+      "f1_macro_mean_rank": 3.68
+    },
+    {
+      "model": "random_forest",
+      "model_label": "Random Forest",
+      "runs": 25,
+      "accuracy_mean": 0.6329,
+      "accuracy_sd": 0.0993,
+      "accuracy_min": 0.4491,
+      "accuracy_max": 0.7879,
+      "f1_macro_mean": 0.6046,
+      "f1_macro_sd": 0.1001,
+      "f1_macro_min": 0.3776,
+      "f1_macro_max": 0.7724,
+      "fit_seconds_mean": 40.1,
+      "accuracy_first_places": 5,
+      "accuracy_mean_rank": 2.56,
+      "f1_macro_first_places": 3,
+      "f1_macro_mean_rank": 2.76
+    },
+    {
+      "model": "linear_svm",
+      "model_label": "Linear SVM",
+      "runs": 25,
+      "accuracy_mean": 0.6963,
+      "accuracy_sd": 0.1158,
+      "accuracy_min": 0.4104,
+      "accuracy_max": 0.8892,
+      "f1_macro_mean": 0.6768,
+      "f1_macro_sd": 0.0974,
+      "f1_macro_min": 0.4904,
+      "f1_macro_max": 0.8266,
+      "fit_seconds_mean": 316.7,
+      "accuracy_first_places": 8,
+      "accuracy_mean_rank": 1.96,
+      "f1_macro_first_places": 10,
+      "f1_macro_mean_rank": 1.92
+    }
+  ],
+  "per_seed_rankings": {
+    "42": {
+      "accuracy": [
+        "logistic_regression",
+        "linear_svm",
+        "random_forest",
+        "decision_tree"
+      ],
+      "f1_macro": [
+        "linear_svm",
+        "logistic_regression",
+        "random_forest",
+        "decision_tree"
+      ]
+    },
+    "43": {
+      "accuracy": [
+        "logistic_regression",
+        "linear_svm",
+        "random_forest",
+        "decision_tree"
+      ],
+      "f1_macro": [
+        "logistic_regression",
+        "linear_svm",
+        "random_forest",
+        "decision_tree"
+      ]
+    },
+    "44": {
+      "accuracy": [
+        "linear_svm",
+        "logistic_regression",
+        "random_forest",
+        "decision_tree"
+      ],
+      "f1_macro": [
+        "logistic_regression",
+        "linear_svm",
+        "random_forest",
+        "decision_tree"
+      ]
+    },
+    "45": {
+      "accuracy": [
+        "logistic_regression",
+        "linear_svm",
+        "random_forest",
+        "decision_tree"
+      ],
+      "f1_macro": [
+        "linear_svm",
+        "logistic_regression",
+        "random_forest",
+        "decision_tree"
+      ]
+    },
+    "46": {
+      "accuracy": [
+        "logistic_regression",
+        "linear_svm",
+        "random_forest",
+        "decision_tree"
+      ],
+      "f1_macro": [
+        "logistic_regression",
+        "linear_svm",
+        "random_forest",
+        "decision_tree"
+      ]
+    }
+  },
+  "paired": {
+    "difference": "linear_svm minus logistic_regression",
+    "runs": 25,
+    "accuracy": {
+      "mean": -0.01,
+      "sd": 0.044,
+      "min": -0.1209,
+      "max": 0.0734,
+      "runs_first_higher": 8,
+      "runs_tied": 2,
+      "runs_second_higher": 15,
+      "percentile_2_5": -0.106,
+      "percentile_97_5": 0.0619,
+      "per_seed_mean": {
+        "42": -0.0209,
+        "43": -0.0185,
+        "44": 0.0034,
+        "45": -0.0017,
+        "46": -0.0122
+      }
+    },
+    "f1_macro": {
+      "mean": -0.0104,
+      "sd": 0.0694,
+      "min": -0.2012,
+      "max": 0.1008,
+      "runs_first_higher": 11,
+      "runs_tied": 0,
+      "runs_second_higher": 14,
+      "percentile_2_5": -0.1482,
+      "percentile_97_5": 0.0971,
+      "per_seed_mean": {
+        "42": 0.0012,
+        "43": -0.0183,
+        "44": -0.0224,
+        "45": 0.0161,
+        "46": -0.0286
+      }
+    }
+  }
+}

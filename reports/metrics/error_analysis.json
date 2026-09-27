@@ -1,0 +1,1027 @@
+{
+  "model": "linear_svm",
+  "splits": {
+    "descriptor_disjoint": {
+      "test_rows": 59016,
+      "wrong_rows": 16336,
+      "error_rate": 0.2768,
+      "distinct_texts": 402,
+      "distinct_texts_wrong": 48,
+      "descriptor_groups": 88,
+      "descriptor_groups_wrong": 23,
+      "saved_model_reproduces_predictions": 1.0,
+      "confusion_pairs": 19,
+      "category_composition": [
+        {
+          "category": "Building Maintenance",
+          "train_rows": 20305,
+          "complaint_types": 12,
+          "agencies": "HPD (15,030); DOB (5,275)",
+          "top_agency": "HPD",
+          "top_agency_share": 0.7402,
+          "minority_agency_types": "Elevator / DOB (1,951); Building/Use / DOB (1,779); General Construction/Plumbing / DOB (1,545)"
+        },
+        {
+          "category": "Graffiti & Vandalism",
+          "train_rows": 5691,
+          "complaint_types": 1,
+          "agencies": "DSNY (5,620); NYPD (71)",
+          "top_agency": "DSNY",
+          "top_agency_share": 0.9875,
+          "minority_agency_types": "Graffiti / NYPD (71)"
+        },
+        {
+          "category": "Noise & Disturbance",
+          "train_rows": 18332,
+          "complaint_types": 7,
+          "agencies": "NYPD (15,833); DEP (2,390); EDC (109)",
+          "top_agency": "NYPD",
+          "top_agency_share": 0.8637,
+          "minority_agency_types": "Noise / DEP (2,390); Noise - Helicopter / EDC (109)"
+        },
+        {
+          "category": "Parking & Vehicles",
+          "train_rows": 13630,
+          "complaint_types": 3,
+          "agencies": "DSNY (4,978); TLC (4,516); NYPD (4,136)",
+          "top_agency": "DSNY",
+          "top_agency_share": 0.3652,
+          "minority_agency_types": "For Hire Vehicle Complaint / TLC (4,516); Illegal Parking / NYPD (4,136)"
+        },
+        {
+          "category": "Parks & Grounds",
+          "train_rows": 20792,
+          "complaint_types": 4,
+          "agencies": "DPR (20,792)",
+          "top_agency": "DPR",
+          "top_agency_share": 1.0,
+          "minority_agency_types": ""
+        },
+        {
+          "category": "Public Health & Pests",
+          "train_rows": 19061,
+          "complaint_types": 7,
+          "agencies": "DEP (7,118); DOHMH (6,995); DSNY (3,297); HPD (1,651)",
+          "top_agency": "DEP",
+          "top_agency_share": 0.3734,
+          "minority_agency_types": "Dead Animal / DSNY (3,297); Rodent / DOHMH (2,600); Indoor Air Quality / DOHMH (2,301); Food Establishment / DOHMH (2,094)"
+        },
+        {
+          "category": "Road Infrastructure",
+          "train_rows": 15570,
+          "complaint_types": 6,
+          "agencies": "DOT (7,813); DSNY (5,366); NYPD (2,349); NYC311-PRD (25)",
+          "top_agency": "DOT",
+          "top_agency_share": 0.5018,
+          "minority_agency_types": "Obstruction / DSNY (4,120); Traffic / NYPD (2,349); Snow or Ice / DSNY (1,246); Sidewalk Condition / NYC311-PRD (20)"
+        },
+        {
+          "category": "Street Lighting & Signals",
+          "train_rows": 11255,
+          "complaint_types": 2,
+          "agencies": "DOT (11,255)",
+          "top_agency": "DOT",
+          "top_agency_share": 1.0,
+          "minority_agency_types": ""
+        },
+        {
+          "category": "Waste & Sanitation",
+          "train_rows": 8472,
+          "complaint_types": 3,
+          "agencies": "DSNY (8,472)",
+          "top_agency": "DSNY",
+          "top_agency_share": 1.0,
+          "minority_agency_types": ""
+        },
+        {
+          "category": "Water & Sewer",
+          "train_rows": 10876,
+          "complaint_types": 2,
+          "agencies": "DEP (10,876)",
+          "top_agency": "DEP",
+          "top_agency_share": 1.0,
+          "minority_agency_types": ""
+        }
+      ]
+    },
+    "standard": {
+      "test_rows": 39487,
+      "wrong_rows": 1321,
+      "error_rate": 0.0335,
+      "distinct_texts": 283,
+      "distinct_texts_wrong": 8,
+      "descriptor_groups": 167,
+      "descriptor_groups_wrong": 8,
+      "saved_model_reproduces_predictions": 1.0,
+      "confusion_pairs": 7,
+      "category_composition": [
+        {
+          "category": "Building Maintenance",
+          "train_rows": 20960,
+          "complaint_types": 13,
+          "agencies": "HPD (16,468); DOB (4,492)",
+          "top_agency": "HPD",
+          "top_agency_share": 0.7857,
+          "minority_agency_types": "General Construction/Plumbing / DOB (1,880); Building/Use / DOB (1,809); Elevator / DOB (803)"
+        },
+        {
+          "category": "Graffiti & Vandalism",
+          "train_rows": 4422,
+          "complaint_types": 1,
+          "agencies": "DSNY (4,083); NYPD (339)",
+          "top_agency": "DSNY",
+          "top_agency_share": 0.9233,
+          "minority_agency_types": "Graffiti / NYPD (339)"
+        },
+        {
+          "category": "Noise & Disturbance",
+          "train_rows": 18606,
+          "complaint_types": 7,
+          "agencies": "NYPD (13,255); EDC (2,937); DEP (2,414)",
+          "top_agency": "NYPD",
+          "top_agency_share": 0.7124,
+          "minority_agency_types": "Noise - Helicopter / EDC (2,937); Noise / DEP (2,414)"
+        },
+        {
+          "category": "Parking & Vehicles",
+          "train_rows": 17680,
+          "complaint_types": 5,
+          "agencies": "NYPD (7,916); DSNY (4,978); TLC (4,786)",
+          "top_agency": "NYPD",
+          "top_agency_share": 0.4477,
+          "minority_agency_types": "Derelict Vehicles / DSNY (4,978); For Hire Vehicle Complaint / TLC (4,786)"
+        },
+        {
+          "category": "Parks & Grounds",
+          "train_rows": 16868,
+          "complaint_types": 4,
+          "agencies": "DPR (16,868)",
+          "top_agency": "DPR",
+          "top_agency_share": 1.0,
+          "minority_agency_types": ""
+        },
+        {
+          "category": "Public Health & Pests",
+          "train_rows": 21275,
+          "complaint_types": 7,
+          "agencies": "DOHMH (9,427); DEP (7,179); HPD (2,902); DSNY (1,767)",
+          "top_agency": "DOHMH",
+          "top_agency_share": 0.4431,
+          "minority_agency_types": "Lead / DEP (3,597); Air Quality / DEP (3,582); UNSANITARY CONDITION / HPD (2,902); Dead Animal / DSNY (1,767)"
+        },
+        {
+          "category": "Road Infrastructure",
+          "train_rows": 21492,
+          "complaint_types": 6,
+          "agencies": "DOT (7,207); DSNY (6,986); DPR (4,165); NYPD (3,118)",
+          "top_agency": "DOT",
+          "top_agency_share": 0.3353,
+          "minority_agency_types": "Root/Sewer/Sidewalk Condition / DPR (4,165); Snow or Ice / DSNY (3,750); Obstruction / DSNY (3,236); Traffic / NYPD (3,118)"
+        },
+        {
+          "category": "Street Lighting & Signals",
+          "train_rows": 10586,
+          "complaint_types": 2,
+          "agencies": "DOT (10,586)",
+          "top_agency": "DOT",
+          "top_agency_share": 1.0,
+          "minority_agency_types": ""
+        },
+        {
+          "category": "Waste & Sanitation",
+          "train_rows": 21222,
+          "complaint_types": 4,
+          "agencies": "DSNY (21,222)",
+          "top_agency": "DSNY",
+          "top_agency_share": 1.0,
+          "minority_agency_types": ""
+        },
+        {
+          "category": "Water & Sewer",
+          "train_rows": 10402,
+          "complaint_types": 2,
+          "agencies": "DEP (10,402)",
+          "top_agency": "DEP",
+          "top_agency_share": 1.0,
+          "minority_agency_types": ""
+        }
+      ]
+    }
+  },
+  "patterns": [
+    {
+      "name": "Waste & Sanitation -> Road Infrastructure",
+      "predicted": "Road Infrastructure",
+      "actual_classes": [
+        "Waste & Sanitation"
+      ],
+      "rows": 10797,
+      "distinct_texts": 12,
+      "distinct_descriptors": 5,
+      "complaint_types": {
+        "Illegal Dumping": 6000,
+        "Dirty Condition": 4797
+      },
+      "agencies": {
+        "DSNY": 10797
+      },
+      "push_by_kind": {
+        "location": 0.6123,
+        "mixed": 0.1574,
+        "descriptor": 0.2303
+      },
+      "split": "descriptor_disjoint"
+    },
+    {
+      "name": "Public Health & Pests -> Building Maintenance",
+      "predicted": "Building Maintenance",
+      "actual_classes": [
+        "Public Health & Pests"
+      ],
+      "rows": 1972,
+      "distinct_texts": 8,
+      "distinct_descriptors": 2,
+      "complaint_types": {
+        "UNSANITARY CONDITION": 1970,
+        "Food Establishment": 2
+      },
+      "agencies": {
+        "HPD": 1970,
+        "DOHMH": 2
+      },
+      "push_by_kind": {
+        "location": 0.9997,
+        "descriptor": 0.0003
+      },
+      "split": "descriptor_disjoint"
+    },
+    {
+      "name": "Noise & Disturbance -> Building Maintenance",
+      "predicted": "Building Maintenance",
+      "actual_classes": [
+        "Noise & Disturbance"
+      ],
+      "rows": 1519,
+      "distinct_texts": 1,
+      "distinct_descriptors": 1,
+      "complaint_types": {
+        "Noise - Residential": 1519
+      },
+      "agencies": {
+        "NYPD": 1519
+      },
+      "push_by_kind": {
+        "location": 1.0
+      },
+      "split": "descriptor_disjoint"
+    },
+    {
+      "name": "Road Infrastructure -> Parking & Vehicles",
+      "predicted": "Parking & Vehicles",
+      "actual_classes": [
+        "Road Infrastructure"
+      ],
+      "rows": 1249,
+      "distinct_texts": 3,
+      "distinct_descriptors": 3,
+      "complaint_types": {
+        "Traffic": 1228,
+        "Sidewalk Condition": 20,
+        "Snow or Ice": 1
+      },
+      "agencies": {
+        "NYPD": 1228,
+        "DOT": 19,
+        "NYC311-PRD": 1,
+        "DSNY": 1
+      },
+      "push_by_kind": {
+        "location": 0.8507,
+        "mixed": 0.1337,
+        "descriptor": 0.0157
+      },
+      "split": "descriptor_disjoint"
+    },
+    {
+      "name": "Waste & Sanitation -> Noise & Disturbance",
+      "predicted": "Noise & Disturbance",
+      "actual_classes": [
+        "Waste & Sanitation"
+      ],
+      "rows": 213,
+      "distinct_texts": 2,
+      "distinct_descriptors": 1,
+      "complaint_types": {
+        "Dirty Condition": 213
+      },
+      "agencies": {
+        "DSNY": 213
+      },
+      "push_by_kind": {
+        "descriptor": 1.0
+      },
+      "split": "descriptor_disjoint"
+    },
+    {
+      "name": "Parks & Grounds -> Street Lighting & Signals",
+      "predicted": "Street Lighting & Signals",
+      "actual_classes": [
+        "Parks & Grounds"
+      ],
+      "rows": 204,
+      "distinct_texts": 1,
+      "distinct_descriptors": 1,
+      "complaint_types": {
+        "Overgrown Tree/Branches": 204
+      },
+      "agencies": {
+        "DPR": 204
+      },
+      "push_by_kind": {
+        "descriptor": 1.0
+      },
+      "split": "descriptor_disjoint"
+    },
+    {
+      "name": "Parks & Grounds -> Road Infrastructure",
+      "predicted": "Road Infrastructure",
+      "actual_classes": [
+        "Parks & Grounds"
+      ],
+      "rows": 171,
+      "distinct_texts": 5,
+      "distinct_descriptors": 1,
+      "complaint_types": {
+        "Maintenance or Facility": 171
+      },
+      "agencies": {
+        "DPR": 171
+      },
+      "push_by_kind": {
+        "descriptor": 0.9968,
+        "location": 0.0032
+      },
+      "split": "descriptor_disjoint"
+    },
+    {
+      "name": "All false positives predicted as Building Maintenance",
+      "predicted": "Building Maintenance",
+      "actual_classes": [
+        "Noise & Disturbance",
+        "Parking & Vehicles",
+        "Public Health & Pests",
+        "Street Lighting & Signals",
+        "Waste & Sanitation"
+      ],
+      "rows": 3547,
+      "distinct_texts": 12,
+      "distinct_descriptors": 6,
+      "complaint_types": {
+        "UNSANITARY CONDITION": 1970,
+        "Noise - Residential": 1519,
+        "Dirty Condition": 52,
+        "Illegal Parking": 3,
+        "Food Establishment": 2,
+        "Traffic Signal Condition": 1
+      },
+      "agencies": {
+        "HPD": 1970,
+        "NYPD": 1522,
+        "DSNY": 52,
+        "DOHMH": 2,
+        "DOT": 1
+      },
+      "push_by_kind": {
+        "location": 0.9939,
+        "descriptor": 0.0061,
+        "mixed": 0.0
+      },
+      "split": "descriptor_disjoint"
+    },
+    {
+      "name": "Road Infrastructure -> Parks & Grounds",
+      "predicted": "Parks & Grounds",
+      "actual_classes": [
+        "Road Infrastructure"
+      ],
+      "rows": 623,
+      "distinct_texts": 2,
+      "distinct_descriptors": 2,
+      "complaint_types": {
+        "Snow or Ice": 477,
+        "Street Condition": 146
+      },
+      "agencies": {
+        "DSNY": 477,
+        "DOT": 146
+      },
+      "push_by_kind": {
+        "descriptor": 1.0
+      },
+      "split": "standard"
+    },
+    {
+      "name": "Noise & Disturbance -> Public Health & Pests",
+      "predicted": "Public Health & Pests",
+      "actual_classes": [
+        "Noise & Disturbance"
+      ],
+      "rows": 286,
+      "distinct_texts": 1,
+      "distinct_descriptors": 1,
+      "complaint_types": {
+        "Noise": 286
+      },
+      "agencies": {
+        "DEP": 286
+      },
+      "push_by_kind": {
+        "descriptor": 1.0
+      },
+      "split": "standard"
+    },
+    {
+      "name": "Water & Sewer -> Public Health & Pests",
+      "predicted": "Public Health & Pests",
+      "actual_classes": [
+        "Water & Sewer"
+      ],
+      "rows": 266,
+      "distinct_texts": 1,
+      "distinct_descriptors": 1,
+      "complaint_types": {
+        "Sewer": 266
+      },
+      "agencies": {
+        "DEP": 266
+      },
+      "push_by_kind": {
+        "descriptor": 1.0
+      },
+      "split": "standard"
+    }
+  ],
+  "class_feature_profile": [
+    {
+      "class": "Building Maintenance",
+      "feature": "residential building",
+      "weight": 2.6303,
+      "training_location_share": 0.935,
+      "train_rows_in_class": 16371
+    },
+    {
+      "class": "Building Maintenance",
+      "feature": "building",
+      "weight": 1.887,
+      "training_location_share": 0.83,
+      "train_rows_in_class": 17117
+    },
+    {
+      "class": "Building Maintenance",
+      "feature": "illegal",
+      "weight": 1.85,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1957
+    },
+    {
+      "class": "Building Maintenance",
+      "feature": "residential",
+      "weight": 1.6545,
+      "training_location_share": 0.7768,
+      "train_rows_in_class": 16371
+    },
+    {
+      "class": "Building Maintenance",
+      "feature": "failure",
+      "weight": 1.1977,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 52
+    },
+    {
+      "class": "Building Maintenance",
+      "feature": "debris",
+      "weight": 1.188,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 96
+    },
+    {
+      "class": "Building Maintenance",
+      "feature": "inadequate",
+      "weight": 1.1268,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 254
+    },
+    {
+      "class": "Building Maintenance",
+      "feature": "order",
+      "weight": 1.1101,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 146
+    },
+    {
+      "class": "Graffiti & Vandalism",
+      "feature": "graffiti",
+      "weight": 2.2625,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 5620
+    },
+    {
+      "class": "Graffiti & Vandalism",
+      "feature": "police report",
+      "weight": 0.9855,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 71
+    },
+    {
+      "class": "Graffiti & Vandalism",
+      "feature": "police",
+      "weight": 0.9855,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 71
+    },
+    {
+      "class": "Graffiti & Vandalism",
+      "feature": "requested",
+      "weight": 0.9855,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 71
+    },
+    {
+      "class": "Graffiti & Vandalism",
+      "feature": "report requested",
+      "weight": 0.9855,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 71
+    },
+    {
+      "class": "Graffiti & Vandalism",
+      "feature": "graffiti mixed",
+      "weight": 0.8956,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2286
+    },
+    {
+      "class": "Graffiti & Vandalism",
+      "feature": "graffiti residential",
+      "weight": 0.8745,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 799
+    },
+    {
+      "class": "Graffiti & Vandalism",
+      "feature": "report",
+      "weight": 0.7908,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 71
+    },
+    {
+      "class": "Noise & Disturbance",
+      "feature": "noise",
+      "weight": 2.6295,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2258
+    },
+    {
+      "class": "Noise & Disturbance",
+      "feature": "loud",
+      "weight": 1.8141,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 12155
+    },
+    {
+      "class": "Noise & Disturbance",
+      "feature": "dog residential",
+      "weight": 1.5533,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 33
+    },
+    {
+      "class": "Noise & Disturbance",
+      "feature": "engine",
+      "weight": 1.2932,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 797
+    },
+    {
+      "class": "Noise & Disturbance",
+      "feature": "construction hours",
+      "weight": 1.2823,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 50
+    },
+    {
+      "class": "Noise & Disturbance",
+      "feature": "jackhammer",
+      "weight": 1.2469,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 7
+    },
+    {
+      "class": "Noise & Disturbance",
+      "feature": "truck",
+      "weight": 1.2113,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2934
+    },
+    {
+      "class": "Noise & Disturbance",
+      "feature": "address",
+      "weight": 1.1956,
+      "training_location_share": 0.4308,
+      "train_rows_in_class": 109
+    },
+    {
+      "class": "Parking & Vehicles",
+      "feature": "blocked sidewalk",
+      "weight": 1.5953,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 578
+    },
+    {
+      "class": "Parking & Vehicles",
+      "feature": "complaint",
+      "weight": 1.4841,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 4483
+    },
+    {
+      "class": "Parking & Vehicles",
+      "feature": "blocked",
+      "weight": 1.4021,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2240
+    },
+    {
+      "class": "Parking & Vehicles",
+      "feature": "street sidewalk",
+      "weight": 1.1076,
+      "training_location_share": 0.8087,
+      "train_rows_in_class": 4136
+    },
+    {
+      "class": "Parking & Vehicles",
+      "feature": "unauthorized",
+      "weight": 0.9655,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 152
+    },
+    {
+      "class": "Parking & Vehicles",
+      "feature": "derelict",
+      "weight": 0.9552,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 4978
+    },
+    {
+      "class": "Parking & Vehicles",
+      "feature": "derelict vehicles",
+      "weight": 0.9552,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 4978
+    },
+    {
+      "class": "Parking & Vehicles",
+      "feature": "vehicles street",
+      "weight": 0.9552,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 4978
+    },
+    {
+      "class": "Parks & Grounds",
+      "feature": "park",
+      "weight": 3.5141,
+      "training_location_share": 0.9005,
+      "train_rows_in_class": 4428
+    },
+    {
+      "class": "Parks & Grounds",
+      "feature": "tree",
+      "weight": 1.8693,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2670
+    },
+    {
+      "class": "Parks & Grounds",
+      "feature": "street curbside",
+      "weight": 1.5171,
+      "training_location_share": 1.0,
+      "train_rows_in_class": 1177
+    },
+    {
+      "class": "Parks & Grounds",
+      "feature": "structure",
+      "weight": 1.4817,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1865
+    },
+    {
+      "class": "Parks & Grounds",
+      "feature": "curbside",
+      "weight": 1.465,
+      "training_location_share": 0.9966,
+      "train_rows_in_class": 1177
+    },
+    {
+      "class": "Parks & Grounds",
+      "feature": "hitting",
+      "weight": 1.4598,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 3320
+    },
+    {
+      "class": "Parks & Grounds",
+      "feature": "blocking",
+      "weight": 1.3851,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 3092
+    },
+    {
+      "class": "Parks & Grounds",
+      "feature": "traffic sign",
+      "weight": 1.2561,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 155
+    },
+    {
+      "class": "Public Health & Pests",
+      "feature": "food",
+      "weight": 2.4042,
+      "training_location_share": 0.0007,
+      "train_rows_in_class": 1362
+    },
+    {
+      "class": "Public Health & Pests",
+      "feature": "explain",
+      "weight": 2.3626,
+      "training_location_share": 0.4312,
+      "train_rows_in_class": 886
+    },
+    {
+      "class": "Public Health & Pests",
+      "feature": "rat",
+      "weight": 1.8673,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2909
+    },
+    {
+      "class": "Public Health & Pests",
+      "feature": "odor",
+      "weight": 1.6404,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 3290
+    },
+    {
+      "class": "Public Health & Pests",
+      "feature": "rat sighting",
+      "weight": 1.6273,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2428
+    },
+    {
+      "class": "Public Health & Pests",
+      "feature": "sewage",
+      "weight": 1.5949,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 766
+    },
+    {
+      "class": "Public Health & Pests",
+      "feature": "dust",
+      "weight": 1.5514,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 894
+    },
+    {
+      "class": "Public Health & Pests",
+      "feature": "highway highway",
+      "weight": 1.5503,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 44
+    },
+    {
+      "class": "Road Infrastructure",
+      "feature": "recycling blocking",
+      "weight": 2.6332,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1038
+    },
+    {
+      "class": "Road Infrastructure",
+      "feature": "sidewalk",
+      "weight": 1.8035,
+      "training_location_share": 0.6578,
+      "train_rows_in_class": 8103
+    },
+    {
+      "class": "Road Infrastructure",
+      "feature": "pothole",
+      "weight": 1.7221,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2782
+    },
+    {
+      "class": "Road Infrastructure",
+      "feature": "blocked construction",
+      "weight": 1.6963,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 708
+    },
+    {
+      "class": "Road Infrastructure",
+      "feature": "roadway",
+      "weight": 1.5666,
+      "training_location_share": 0.0129,
+      "train_rows_in_class": 777
+    },
+    {
+      "class": "Road Infrastructure",
+      "feature": "trash recycling",
+      "weight": 1.3714,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1093
+    },
+    {
+      "class": "Road Infrastructure",
+      "feature": "cone",
+      "weight": 1.3,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1900
+    },
+    {
+      "class": "Road Infrastructure",
+      "feature": "broken sidewalk",
+      "weight": 1.2681,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1558
+    },
+    {
+      "class": "Street Lighting & Signals",
+      "feature": "controller",
+      "weight": 2.3433,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 3168
+    },
+    {
+      "class": "Street Lighting & Signals",
+      "feature": "signal",
+      "weight": 1.9184,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1828
+    },
+    {
+      "class": "Street Lighting & Signals",
+      "feature": "aps",
+      "weight": 1.7799,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 142
+    },
+    {
+      "class": "Street Lighting & Signals",
+      "feature": "post",
+      "weight": 1.7675,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 104
+    },
+    {
+      "class": "Street Lighting & Signals",
+      "feature": "location type",
+      "weight": 1.7157,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 5708
+    },
+    {
+      "class": "Street Lighting & Signals",
+      "feature": "type",
+      "weight": 1.7157,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 5708
+    },
+    {
+      "class": "Street Lighting & Signals",
+      "feature": "location",
+      "weight": 1.5836,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 5708
+    },
+    {
+      "class": "Street Lighting & Signals",
+      "feature": "ped",
+      "weight": 1.4563,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 105
+    },
+    {
+      "class": "Waste & Sanitation",
+      "feature": "syringes",
+      "weight": 1.8787,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 47
+    },
+    {
+      "class": "Waste & Sanitation",
+      "feature": "recycling",
+      "weight": 1.4759,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 4212
+    },
+    {
+      "class": "Waste & Sanitation",
+      "feature": "glass sidewalk",
+      "weight": 1.2601,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 51
+    },
+    {
+      "class": "Waste & Sanitation",
+      "feature": "bulky",
+      "weight": 1.1997,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1179
+    },
+    {
+      "class": "Waste & Sanitation",
+      "feature": "glass street",
+      "weight": 1.1476,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 32
+    },
+    {
+      "class": "Waste & Sanitation",
+      "feature": "bin used",
+      "weight": 1.1101,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 794
+    },
+    {
+      "class": "Waste & Sanitation",
+      "feature": "glass",
+      "weight": 1.0614,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 1271
+    },
+    {
+      "class": "Waste & Sanitation",
+      "feature": "trash",
+      "weight": 1.0528,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 3595
+    },
+    {
+      "class": "Water & Sewer",
+      "feature": "hydrant",
+      "weight": 1.837,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2471
+    },
+    {
+      "class": "Water & Sewer",
+      "feature": "wlwp",
+      "weight": 1.2167,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 157
+    },
+    {
+      "class": "Water & Sewer",
+      "feature": "wnw",
+      "weight": 1.2111,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 601
+    },
+    {
+      "class": "Water & Sewer",
+      "feature": "sa2",
+      "weight": 1.1949,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 266
+    },
+    {
+      "class": "Water & Sewer",
+      "feature": "sh",
+      "weight": 1.1497,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 23
+    },
+    {
+      "class": "Water & Sewer",
+      "feature": "sj",
+      "weight": 1.1263,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 728
+    },
+    {
+      "class": "Water & Sewer",
+      "feature": "flooding",
+      "weight": 1.1132,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 2022
+    },
+    {
+      "class": "Water & Sewer",
+      "feature": "rain",
+      "weight": 1.0871,
+      "training_location_share": 0.0,
+      "train_rows_in_class": 90
+    }
+  ],
+  "created_at_utc": "2026-09-25T15:00:10+00:00"
+}

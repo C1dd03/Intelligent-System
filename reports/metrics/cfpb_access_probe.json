@@ -1,0 +1,191 @@
+{
+  "narrative_accessible": false,
+  "access_route": null,
+  "http_responses_received": 6,
+  "network_failures": 0,
+  "json_api_attempts": [
+    {
+      "params": {
+        "size": 5
+      },
+      "reachable": true,
+      "http_status": 200,
+      "records_returned": 5,
+      "fields_present": [
+        "company",
+        "company_public_response",
+        "company_response",
+        "complaint_id",
+        "date_received",
+        "date_sent_to_company",
+        "issue",
+        "product",
+        "state",
+        "sub_issue",
+        "sub_product",
+        "submitted_via",
+        "tags",
+        "timely",
+        "zip_code"
+      ],
+      "narrative_field": null,
+      "body_excerpt": null,
+      "error": null
+    },
+    {
+      "params": {
+        "size": 5,
+        "has_narrative": "true"
+      },
+      "reachable": true,
+      "http_status": 200,
+      "records_returned": 5,
+      "fields_present": [
+        "company",
+        "company_public_response",
+        "company_response",
+        "complaint_id",
+        "date_received",
+        "date_sent_to_company",
+        "issue",
+        "product",
+        "state",
+        "sub_issue",
+        "sub_product",
+        "submitted_via",
+        "tags",
+        "timely",
+        "zip_code"
+      ],
+      "narrative_field": null,
+      "body_excerpt": null,
+      "error": null
+    },
+    {
+      "params": {
+        "size": 5,
+        "has_narrative": "true",
+        "date_received_min": "2024-01-01"
+      },
+      "reachable": true,
+      "http_status": 200,
+      "records_returned": 5,
+      "fields_present": [
+        "company",
+        "company_public_response",
+        "company_response",
+        "complaint_id",
+        "date_received",
+        "date_sent_to_company",
+        "issue",
+        "product",
+        "state",
+        "sub_issue",
+        "sub_product",
+        "submitted_via",
+        "tags",
+        "timely",
+        "zip_code"
+      ],
+      "narrative_field": null,
+      "body_excerpt": null,
+      "error": null
+    },
+    {
+      "params": {
+        "size": 5,
+        "search_term": "account",
+        "field": "complaint_what_happened"
+      },
+      "reachable": true,
+      "http_status": 400,
+      "records_returned": null,
+      "fields_present": [],
+      "narrative_field": null,
+      "body_excerpt": "{\"field\":[\"\\\"complaint_what_happened\\\" is not a valid choice.\"]}",
+      "error": null
+    },
+    {
+      "params": {
+        "size": 5,
+        "search_term": "account",
+        "field": "all"
+      },
+      "reachable": true,
+      "http_status": 200,
+      "records_returned": 5,
+      "fields_present": [
+        "company",
+        "company_public_response",
+        "company_response",
+        "complaint_id",
+        "date_received",
+        "date_sent_to_company",
+        "issue",
+        "product",
+        "state",
+        "sub_issue",
+        "sub_product",
+        "submitted_via",
+        "tags",
+        "timely",
+        "zip_code"
+      ],
+      "narrative_field": null,
+      "body_excerpt": null,
+      "error": null
+    },
+    {
+      "params": {
+        "size": 5,
+        "has_narrative": "true",
+        "product": "Mortgage"
+      },
+      "reachable": true,
+      "http_status": 200,
+      "records_returned": 5,
+      "fields_present": [
+        "company",
+        "company_public_response",
+        "company_response",
+        "complaint_id",
+        "date_received",
+        "date_sent_to_company",
+        "issue",
+        "product",
+        "state",
+        "sub_issue",
+        "sub_product",
+        "submitted_via",
+        "tags",
+        "timely",
+        "zip_code"
+      ],
+      "narrative_field": null,
+      "body_excerpt": null,
+      "error": null
+    }
+  ],
+  "csv_export_columns": [
+    "Date received",
+    "Product",
+    "Sub-product",
+    "Issue",
+    "Sub-issue",
+    "Company public response",
+    "Company",
+    "State",
+    "ZIP code",
+    "Tags",
+    "Submitted via",
+    "Date sent to company",
+    "Company response to consumer",
+    "Timely response?",
+    "Complaint ID"
+  ],
+  "bulk_export_url": "https://files.consumerfinance.gov/ccdb/complaints.csv.zip",
+  "explanation": "The CFPB ceased publishing consumer complaint narratives on 2026-08-14; previously published narratives moved to its FOIA Reading Room. See https://www.consumerfinance.gov/about-us/newsroom/the-cfpb-to-cease-discretionary-publication-of-complaint-narratives-and-visualizations/",
+  "bulk_export_checked_separately": "download_cfpb.py previously downloaded the 345 MB bulk export and its gate confirmed the same 15 columns with no narrative field.",
+  "action_taken": "Use a pre-cessation ARCHIVED SNAPSHOT for the secondary check. Do NOT substitute Issue/Sub-issue picklists.",
+  "caveat": null
+}

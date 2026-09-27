@@ -1,0 +1,48 @@
+split,pattern,feature,share_of_push,training_location_share,train_rows_in_predicted_class,train_rows_in_actual_classes,train_rows_total,predicted_class_sources
+descriptor_disjoint,Waste & Sanitation -> Road Infrastructure,sidewalk,0.5948,0.6578,8103,4154,29228,"Sidewalk Condition / DOT (4,131); Traffic / NYPD (2,105); Obstruction / DSNY (1,847)"
+descriptor_disjoint,Waste & Sanitation -> Road Infrastructure,request sidewalk,0.1574,0.0,245,0,245,Sidewalk Condition / DOT (245)
+descriptor_disjoint,Waste & Sanitation -> Road Infrastructure,request,0.1091,0.0,252,0,3455,Sidewalk Condition / DOT (252)
+descriptor_disjoint,Waste & Sanitation -> Road Infrastructure,chronic,0.0673,0.0,396,0,396,Traffic / NYPD (396)
+descriptor_disjoint,Waste & Sanitation -> Road Infrastructure,property,0.0278,0.0015,55,0,2011,Obstruction / DSNY (55)
+descriptor_disjoint,Waste & Sanitation -> Road Infrastructure,owner,0.0261,0.0,714,0,714,Sidewalk Condition / DOT (714)
+descriptor_disjoint,Waste & Sanitation -> Road Infrastructure,street,0.0165,0.7577,6505,4309,56091,"Obstruction / DSNY (2,267); Traffic / NYPD (2,105); Snow or Ice / DSNY (1,241)"
+descriptor_disjoint,Waste & Sanitation -> Road Infrastructure,median,0.0007,0.0225,87,2,89,Obstruction / DSNY (47); Sidewalk Condition / DOT (40)
+descriptor_disjoint,Public Health & Pests -> Building Maintenance,residential building,0.4892,0.935,16371,2215,20633,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,Public Health & Pests -> Building Maintenance,residential,0.2961,0.7768,16371,5313,25910,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,Public Health & Pests -> Building Maintenance,building,0.2145,0.83,17117,5921,27638,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,Public Health & Pests -> Building Maintenance,grade,0.0001,0.0,8,0,8,General Construction/Plumbing / DOB (8)
+descriptor_disjoint,Public Health & Pests -> Building Maintenance,bed,0.0001,0.0,0,0,545,
+descriptor_disjoint,Public Health & Pests -> Building Maintenance,missing,0.0001,0.0,4687,258,6037,"SAFETY / HPD (1,494); GENERAL / HPD (1,198); DOOR/WINDOW / HPD (1,061)"
+descriptor_disjoint,Noise & Disturbance -> Building Maintenance,residential building,0.467,0.935,16371,2031,20633,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,Noise & Disturbance -> Building Maintenance,building,0.3046,0.83,17117,2085,27638,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,Noise & Disturbance -> Building Maintenance,residential,0.2284,0.7768,16371,2067,25910,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,Road Infrastructure -> Parking & Vehicles,street sidewalk,0.8507,0.8087,4136,2105,16993,"Illegal Parking / NYPD (4,136)"
+descriptor_disjoint,Road Infrastructure -> Parking & Vehicles,violation street,0.1334,0.0,1138,396,1534,"Illegal Parking / NYPD (1,138)"
+descriptor_disjoint,Road Infrastructure -> Parking & Vehicles,blocked,0.015,0.0,2240,708,3724,"Illegal Parking / NYPD (2,240)"
+descriptor_disjoint,Road Infrastructure -> Parking & Vehicles,bike lane,0.0003,0.0,194,0,194,Illegal Parking / NYPD (194)
+descriptor_disjoint,Road Infrastructure -> Parking & Vehicles,lane street,0.0003,0.0,194,0,194,Illegal Parking / NYPD (194)
+descriptor_disjoint,Road Infrastructure -> Parking & Vehicles,lane,0.0002,0.0051,194,1,196,Illegal Parking / NYPD (194)
+descriptor_disjoint,Road Infrastructure -> Parking & Vehicles,bike,0.0002,0.0,194,0,354,Illegal Parking / NYPD (194)
+descriptor_disjoint,Waste & Sanitation -> Noise & Disturbance,dog,0.9938,0.0,575,0,749,Noise / DEP (575)
+descriptor_disjoint,Waste & Sanitation -> Noise & Disturbance,owner,0.0045,0.0,0,0,714,
+descriptor_disjoint,Waste & Sanitation -> Noise & Disturbance,picked,0.0018,0.0,0,0,82,
+descriptor_disjoint,Parks & Grounds -> Street Lighting & Signals,light,0.5613,0.0,5098,0,5098,"Street Light Condition / DOT (5,098)"
+descriptor_disjoint,Parks & Grounds -> Street Lighting & Signals,street light,0.4387,0.0,4990,0,4990,"Street Light Condition / DOT (4,990)"
+descriptor_disjoint,Parks & Grounds -> Road Infrastructure,grass,0.4504,0.0,479,0,479,Obstruction / DSNY (479)
+descriptor_disjoint,Parks & Grounds -> Road Infrastructure,weeds,0.2969,0.0,479,0,479,Obstruction / DSNY (479)
+descriptor_disjoint,Parks & Grounds -> Road Infrastructure,weeds grass,0.2495,0.0,479,0,479,Obstruction / DSNY (479)
+descriptor_disjoint,Parks & Grounds -> Road Infrastructure,street,0.0032,0.7577,6505,16424,56091,"Obstruction / DSNY (2,267); Traffic / NYPD (2,105); Snow or Ice / DSNY (1,241)"
+descriptor_disjoint,All false positives predicted as Building Maintenance,residential building,0.4792,0.935,16371,4246,20633,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,All false positives predicted as Building Maintenance,residential,0.2727,0.7768,16371,7524,25910,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,All false positives predicted as Building Maintenance,building,0.242,0.83,17117,8311,27638,"FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932); DOOR/WINDOW / HPD (1,929)"
+descriptor_disjoint,All false positives predicted as Building Maintenance,debris,0.0057,0.0,96,0,160,General Construction/Plumbing / DOB (96)
+descriptor_disjoint,All false positives predicted as Building Maintenance,permit,0.0001,0.0,637,168,805,General Construction/Plumbing / DOB (569); Building/Use / DOB (68)
+descriptor_disjoint,All false positives predicted as Building Maintenance,improper,0.0001,0.0,149,64,213,General Construction/Plumbing / DOB (149)
+descriptor_disjoint,All false positives predicted as Building Maintenance,grade,0.0001,0.0,8,0,8,General Construction/Plumbing / DOB (8)
+descriptor_disjoint,All false positives predicted as Building Maintenance,bed,0.0001,0.0,0,0,545,
+standard,Road Infrastructure -> Parks & Grounds,cracked,0.5022,0.0,1383,0,1922,"Damaged Tree / DPR (1,383)"
+standard,Road Infrastructure -> Parks & Grounds,snow,0.4978,0.0,708,1,709,Maintenance or Facility / DPR (708)
+standard,Noise & Disturbance -> Public Health & Pests,air,0.4142,0.0,3151,6,3171,"Air Quality / DEP (3,151)"
+standard,Noise & Disturbance -> Public Health & Pests,ventilation,0.3777,0.0,724,6,920,Indoor Air Quality / DOHMH (715); Food Establishment / DOHMH (9)
+standard,Noise & Disturbance -> Public Health & Pests,condition,0.2081,0.0,475,0,1002,Rodent / DOHMH (400); Food Establishment / DOHMH (75)
+standard,Water & Sewer -> Public Health & Pests,odor,1.0,0.0,3248,0,3253,"Air Quality / DEP (2,586); Indoor Air Quality / DOHMH (646); Food Establishment / DOHMH (16)"

@@ -1,0 +1,21 @@
+split,class,precision_as_trained,precision_stripped,recall_as_trained,recall_stripped,f1_as_trained,f1_stripped,support,precision_change,recall_change,f1_change
+descriptor_disjoint,Building Maintenance,0.5692,0.8835,0.9981,0.6963,0.7249,0.7788,4695,0.3143,-0.3018,0.0539
+descriptor_disjoint,Graffiti & Vandalism,1.0,0.6119,1.0,1.0,1.0,0.7592,309,-0.3881,0.0,-0.2408
+descriptor_disjoint,Noise & Disturbance,0.9602,0.7594,0.7702,0.6938,0.8548,0.7251,6668,-0.2008,-0.0764,-0.1297
+descriptor_disjoint,Parking & Vehicles,0.901,0.9507,0.9997,0.5229,0.9478,0.6747,11370,0.0497,-0.4768,-0.2731
+descriptor_disjoint,Parks & Grounds,0.9975,0.9236,0.8831,0.7647,0.9368,0.8366,3208,-0.0739,-0.1184,-0.1002
+descriptor_disjoint,Public Health & Pests,0.9967,0.3428,0.6552,0.5282,0.7906,0.4158,5939,-0.6539,-0.127,-0.3748
+descriptor_disjoint,Road Infrastructure,0.4265,0.7002,0.8661,0.8122,0.5715,0.752,9430,0.2737,-0.0539,0.1805
+descriptor_disjoint,Street Lighting & Signals,0.6948,0.0641,0.9933,0.9933,0.8177,0.1204,745,-0.6307,0.0,-0.6973
+descriptor_disjoint,Waste & Sanitation,1.0,0.9973,0.2868,0.4507,0.4457,0.6209,15528,-0.0027,0.1639,0.1752
+descriptor_disjoint,Water & Sewer,1.0,0.9523,0.9769,0.9769,0.9883,0.9644,1124,-0.0477,0.0,-0.0239
+standard,Building Maintenance,1.0,0.9615,0.9889,0.9027,0.9944,0.9312,4040,-0.0385,-0.0862,-0.0632
+standard,Graffiti & Vandalism,1.0,1.0,1.0,1.0,1.0,1.0,1578,0.0,0.0,0.0
+standard,Noise & Disturbance,0.994,0.9933,0.9553,0.8616,0.9742,0.9228,6394,-0.0007,-0.0937,-0.0514
+standard,Parking & Vehicles,0.9973,0.95,1.0,0.7556,0.9986,0.8417,7320,-0.0473,-0.2444,-0.1569
+standard,Parks & Grounds,0.9197,0.9038,1.0,0.9975,0.9582,0.9483,7132,-0.0159,-0.0025,-0.0099
+standard,Public Health & Pests,0.8668,0.8517,0.9783,0.9264,0.9192,0.8875,3725,-0.0151,-0.0519,-0.0317
+standard,Road Infrastructure,0.9725,0.999,0.8167,0.8153,0.8878,0.8978,3508,0.0265,-0.0014,0.01
+standard,Street Lighting & Signals,1.0,0.6604,1.0,1.0,1.0,0.7955,1414,-0.3396,0.0,-0.2045
+standard,Waste & Sanitation,1.0,0.9468,1.0,1.0,1.0,0.9727,2778,-0.0532,0.0,-0.0273
+standard,Water & Sewer,1.0,0.4614,0.8335,0.8335,0.9092,0.594,1598,-0.5386,0.0,-0.3152

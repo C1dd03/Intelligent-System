@@ -1,0 +1,50 @@
+{
+  "raw_complaint_types": 60,
+  "excluded_types": [
+    "Animal-Abuse",
+    "Consumer Complaint",
+    "Drug Activity",
+    "Encampment",
+    "Homeless Person Assistance",
+    "Illegal Fireworks",
+    "Non-Emergency Police Matter",
+    "Panhandling",
+    "Vendor Enforcement"
+  ],
+  "unmapped_types": [],
+  "rows_dropped_no_category": 54000,
+  "rows_dropped_empty_text": 0,
+  "total_rows": 306000,
+  "unique_complaint_texts": 1481,
+  "unique_text_category_pairs": 1481,
+  "mean_repetitions_per_text": 206.6,
+  "ambiguous_texts": 0,
+  "categories_dropped_too_small": {},
+  "prepared_at_utc": "2026-09-21T03:00:15+00:00",
+  "final_rows": 203000,
+  "final_categories": {
+    "Road Infrastructure": 25000,
+    "Parking & Vehicles": 25000,
+    "Public Health & Pests": 25000,
+    "Noise & Disturbance": 25000,
+    "Building Maintenance": 25000,
+    "Parks & Grounds": 24000,
+    "Waste & Sanitation": 24000,
+    "Street Lighting & Signals": 12000,
+    "Water & Sewer": 12000,
+    "Graffiti & Vandalism": 6000
+  },
+  "feature_source_columns": [
+    "descriptor",
+    "descriptor_2",
+    "location_type"
+  ],
+  "label_source_column": "complaint_type",
+  "excluded_from_features": [
+    "complaint_type",
+    "agency",
+    "agency_name",
+    "resolution_description"
+  ],
+  "seed": 42
+}

@@ -1,0 +1,130 @@
+{
+  "trained_at_utc": "2026-09-20T15:59:03+00:00",
+  "seed": 42,
+  "test_size": 0.2,
+  "tfidf_params": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "sublinear_tf": true,
+    "stop_words": "english",
+    "strip_accents": "unicode"
+  },
+  "total_rows": 203000,
+  "splits": {
+    "standard": {
+      "train_rows": 163513,
+      "test_rows": 39487,
+      "complaint_text_overlap": 0,
+      "descriptor_overlap": 129,
+      "train_categories": [
+        "Building Maintenance",
+        "Graffiti & Vandalism",
+        "Noise & Disturbance",
+        "Parking & Vehicles",
+        "Parks & Grounds",
+        "Public Health & Pests",
+        "Road Infrastructure",
+        "Street Lighting & Signals",
+        "Waste & Sanitation",
+        "Water & Sewer"
+      ],
+      "test_categories": [
+        "Building Maintenance",
+        "Graffiti & Vandalism",
+        "Noise & Disturbance",
+        "Parking & Vehicles",
+        "Parks & Grounds",
+        "Public Health & Pests",
+        "Road Infrastructure",
+        "Street Lighting & Signals",
+        "Waste & Sanitation",
+        "Water & Sewer"
+      ],
+      "categories_missing_from_train": [],
+      "categories_missing_from_test": [],
+      "train_distribution": {
+        "Road Infrastructure": 21492,
+        "Public Health & Pests": 21275,
+        "Waste & Sanitation": 21222,
+        "Building Maintenance": 20960,
+        "Noise & Disturbance": 18606,
+        "Parking & Vehicles": 17680,
+        "Parks & Grounds": 16868,
+        "Street Lighting & Signals": 10586,
+        "Water & Sewer": 10402,
+        "Graffiti & Vandalism": 4422
+      },
+      "test_distribution": {
+        "Parking & Vehicles": 7320,
+        "Parks & Grounds": 7132,
+        "Noise & Disturbance": 6394,
+        "Building Maintenance": 4040,
+        "Public Health & Pests": 3725,
+        "Road Infrastructure": 3508,
+        "Waste & Sanitation": 2778,
+        "Water & Sewer": 1598,
+        "Graffiti & Vandalism": 1578,
+        "Street Lighting & Signals": 1414
+      }
+    },
+    "descriptor_disjoint": {
+      "train_rows": 143984,
+      "test_rows": 59016,
+      "complaint_text_overlap": 0,
+      "descriptor_overlap": 0,
+      "train_categories": [
+        "Building Maintenance",
+        "Graffiti & Vandalism",
+        "Noise & Disturbance",
+        "Parking & Vehicles",
+        "Parks & Grounds",
+        "Public Health & Pests",
+        "Road Infrastructure",
+        "Street Lighting & Signals",
+        "Waste & Sanitation",
+        "Water & Sewer"
+      ],
+      "test_categories": [
+        "Building Maintenance",
+        "Graffiti & Vandalism",
+        "Noise & Disturbance",
+        "Parking & Vehicles",
+        "Parks & Grounds",
+        "Public Health & Pests",
+        "Road Infrastructure",
+        "Street Lighting & Signals",
+        "Waste & Sanitation",
+        "Water & Sewer"
+      ],
+      "categories_missing_from_train": [],
+      "categories_missing_from_test": [],
+      "train_distribution": {
+        "Parks & Grounds": 20792,
+        "Building Maintenance": 20305,
+        "Public Health & Pests": 19061,
+        "Noise & Disturbance": 18332,
+        "Road Infrastructure": 15570,
+        "Parking & Vehicles": 13630,
+        "Street Lighting & Signals": 11255,
+        "Water & Sewer": 10876,
+        "Waste & Sanitation": 8472,
+        "Graffiti & Vandalism": 5691
+      },
+      "test_distribution": {
+        "Waste & Sanitation": 15528,
+        "Parking & Vehicles": 11370,
+        "Road Infrastructure": 9430,
+        "Noise & Disturbance": 6668,
+        "Public Health & Pests": 5939,
+        "Building Maintenance": 4695,
+        "Parks & Grounds": 3208,
+        "Water & Sewer": 1124,
+        "Street Lighting & Signals": 745,
+        "Graffiti & Vandalism": 309
+      }
+    }
+  }
+}

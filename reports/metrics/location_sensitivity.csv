@@ -1,0 +1,9 @@
+split,model,model_label,reproduces_recorded_predictions,accuracy_as_trained,accuracy_stripped,accuracy_change,f1_macro_as_trained,f1_macro_stripped,f1_macro_change,distinct_texts_changed,rows_changed,change_rate,wrong_to_right,right_to_wrong,wrong_to_wrong,rows_without_active_feature_as_trained,rows_without_active_feature_stripped,texts_without_active_feature_stripped,intercept_only_prediction,stripped_rows_predicted_as_default_class,stripped_rows_predicted_as_default_class_correct
+descriptor_disjoint,logistic_regression,Logistic Regression,1.0,0.7261,0.6294,-0.0967,0.7839,0.6942,-0.0897,95,18061,0.306,3075,8781,6205,,,,,,
+descriptor_disjoint,decision_tree,Decision Tree,1.0,0.5002,0.2379,-0.2622,0.5788,0.3233,-0.2555,112,32565,0.5518,18,15493,17054,,,,,,
+descriptor_disjoint,random_forest,Random Forest,1.0,0.5653,0.1865,-0.3788,0.687,0.3383,-0.3486,231,48606,0.8236,1343,23701,23562,,,,,,
+descriptor_disjoint,linear_svm,Linear SVM,1.0,0.7232,0.614,-0.1092,0.8078,0.6648,-0.143,97,22855,0.3873,3029,9474,10352,77.0,10310.0,26.0,Street Lighting & Signals,11550.0,740.0
+standard,logistic_regression,Logistic Regression,1.0,0.9156,0.8121,-0.1035,0.8921,0.8101,-0.082,16,5352,0.1355,592,4679,81,,,,,,
+standard,decision_tree,Decision Tree,1.0,0.7266,0.3705,-0.356,0.7293,0.4017,-0.3276,135,23387,0.5923,574,14633,8180,,,,,,
+standard,random_forest,Random Forest,1.0,0.7228,0.678,-0.0448,0.7222,0.6479,-0.0743,94,15798,0.4001,6080,7849,1869,,,,,,
+standard,linear_svm,Linear SVM,1.0,0.9665,0.8918,-0.0748,0.9642,0.8792,-0.085,15,3179,0.0805,0,2952,227,0.0,599.0,2.0,Street Lighting & Signals,2141.0,1414.0

@@ -1,0 +1,9 @@
+split,model,model_label,n_test,accuracy,precision_macro,recall_macro,f1_macro,precision_weighted,recall_weighted,f1_weighted,fit_seconds
+standard,logistic_regression,Logistic Regression,39487,0.9156,0.9326,0.8823,0.8921,0.9238,0.9156,0.9123,4.49
+standard,decision_tree,Decision Tree,39487,0.7266,0.8008,0.761,0.7293,0.808,0.7266,0.7064,4.28
+standard,random_forest,Random Forest,39487,0.7228,0.8096,0.7625,0.7222,0.8024,0.7228,0.6877,18.86
+standard,linear_svm,Linear SVM,39487,0.9665,0.975,0.9573,0.9642,0.969,0.9665,0.9662,169.15
+descriptor_disjoint,logistic_regression,Logistic Regression,59016,0.7261,0.8137,0.8453,0.7839,0.8485,0.7261,0.7053,3.65
+descriptor_disjoint,decision_tree,Decision Tree,59016,0.5002,0.6784,0.6752,0.5788,0.7419,0.5002,0.4603,5.26
+descriptor_disjoint,random_forest,Random Forest,59016,0.5653,0.8133,0.7683,0.687,0.8316,0.5653,0.514,15.1
+descriptor_disjoint,linear_svm,Linear SVM,59016,0.7232,0.8546,0.8429,0.8078,0.8462,0.7232,0.7103,123.37

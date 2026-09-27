@@ -1,0 +1,81 @@
+split,model,variant,class,support,support_routed,referred,precision_before,recall_before,f1_before,precision_after,recall_after_routed,f1_after_routed,recall_after_all_rows
+descriptor_disjoint,logistic_regression,baseline,Building Maintenance,4695,4695,0,0.5638,1.0,0.721,0.569,1.0,0.7253,1.0
+descriptor_disjoint,logistic_regression,baseline,Graffiti & Vandalism,309,309,0,0.7964,1.0,0.8867,0.7964,1.0,0.8867,1.0
+descriptor_disjoint,logistic_regression,baseline,Noise & Disturbance,6668,6668,0,0.9601,0.7689,0.8539,0.9601,0.7689,0.8539,0.7689
+descriptor_disjoint,logistic_regression,baseline,Parking & Vehicles,11370,11370,0,0.9982,0.9987,0.9984,0.9982,0.9987,0.9984,0.9987
+descriptor_disjoint,logistic_regression,baseline,Parks & Grounds,3208,3208,0,0.5852,0.8554,0.6949,0.5852,0.8554,0.6949,0.8554
+descriptor_disjoint,logistic_regression,baseline,Public Health & Pests,5939,5864,75,0.9905,0.6496,0.7846,0.9905,0.6579,0.7907,0.6496
+descriptor_disjoint,logistic_regression,baseline,Road Infrastructure,9430,9430,0,0.4713,0.9475,0.6295,0.4713,0.9475,0.6295,0.9475
+descriptor_disjoint,logistic_regression,baseline,Street Lighting & Signals,745,743,2,0.772,0.9772,0.8626,0.772,0.9798,0.8636,0.9772
+descriptor_disjoint,logistic_regression,baseline,Waste & Sanitation,15528,15528,0,1.0,0.2559,0.4075,1.0,0.2559,0.4075,0.2559
+descriptor_disjoint,logistic_regression,baseline,Water & Sewer,1124,1124,0,0.9991,1.0,0.9996,0.9991,1.0,0.9996,1.0
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Building Maintenance,4695,3948,747,0.2612,0.8573,0.4004,0.643,0.8303,0.7247,0.6982
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Graffiti & Vandalism,309,309,0,0.6319,1.0,0.7744,0.6319,1.0,0.7744,1.0
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Noise & Disturbance,6668,4648,2020,0.956,0.6938,0.804,0.956,0.9953,0.9752,0.6938
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Parking & Vehicles,11370,6354,5016,0.9507,0.5229,0.6747,0.9507,0.9356,0.9431,0.5229
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Parks & Grounds,3208,3208,0,0.9334,0.769,0.8433,0.9334,0.769,0.8433,0.769
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Public Health & Pests,5939,3874,2065,0.2595,0.3381,0.2937,0.2595,0.5183,0.3459,0.3381
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Road Infrastructure,9430,8970,460,0.7301,0.9451,0.8238,0.7301,0.9935,0.8417,0.9451
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Street Lighting & Signals,745,743,2,0.6092,0.9772,0.7505,0.6092,0.9798,0.7513,0.9772
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Waste & Sanitation,15528,15528,0,0.9973,0.4507,0.6209,0.9973,0.4507,0.6209,0.4507
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Water & Sewer,1124,1124,0,0.9161,1.0,0.9562,0.9161,1.0,0.9562,1.0
+descriptor_disjoint,linear_svm,baseline,Building Maintenance,4695,4695,0,0.5692,0.9981,0.7249,0.5692,0.9981,0.7249,0.9981
+descriptor_disjoint,linear_svm,baseline,Graffiti & Vandalism,309,309,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+descriptor_disjoint,linear_svm,baseline,Noise & Disturbance,6668,6668,0,0.9602,0.7702,0.8548,0.9602,0.7702,0.8548,0.7702
+descriptor_disjoint,linear_svm,baseline,Parking & Vehicles,11370,11370,0,0.901,0.9997,0.9478,0.901,0.9997,0.9478,0.9997
+descriptor_disjoint,linear_svm,baseline,Parks & Grounds,3208,3208,0,0.9975,0.8831,0.9368,0.9975,0.8831,0.9368,0.8831
+descriptor_disjoint,linear_svm,baseline,Public Health & Pests,5939,5864,75,0.9967,0.6552,0.7906,0.9967,0.6635,0.7967,0.6552
+descriptor_disjoint,linear_svm,baseline,Road Infrastructure,9430,9430,0,0.4265,0.8661,0.5715,0.4265,0.8661,0.5715,0.8661
+descriptor_disjoint,linear_svm,baseline,Street Lighting & Signals,745,743,2,0.6948,0.9933,0.8177,0.747,0.9933,0.8527,0.9906
+descriptor_disjoint,linear_svm,baseline,Waste & Sanitation,15528,15528,0,1.0,0.2868,0.4457,1.0,0.2868,0.4457,0.2868
+descriptor_disjoint,linear_svm,baseline,Water & Sewer,1124,1124,0,1.0,0.9769,0.9883,1.0,0.9769,0.9883,0.9769
+descriptor_disjoint,linear_svm,descriptor_only_inference,Building Maintenance,4695,3948,747,0.8835,0.6963,0.7788,0.8835,0.828,0.8549,0.6963
+descriptor_disjoint,linear_svm,descriptor_only_inference,Graffiti & Vandalism,309,309,0,0.6119,1.0,0.7592,0.6119,1.0,0.7592,1.0
+descriptor_disjoint,linear_svm,descriptor_only_inference,Noise & Disturbance,6668,4648,2020,0.7594,0.6938,0.7251,0.7594,0.9953,0.8615,0.6938
+descriptor_disjoint,linear_svm,descriptor_only_inference,Parking & Vehicles,11370,6354,5016,0.9507,0.5229,0.6747,0.9507,0.9356,0.9431,0.5229
+descriptor_disjoint,linear_svm,descriptor_only_inference,Parks & Grounds,3208,3208,0,0.9236,0.7647,0.8366,0.9236,0.7647,0.8366,0.7647
+descriptor_disjoint,linear_svm,descriptor_only_inference,Public Health & Pests,5939,3874,2065,0.3428,0.5282,0.4158,0.3428,0.8098,0.4817,0.5282
+descriptor_disjoint,linear_svm,descriptor_only_inference,Road Infrastructure,9430,8970,460,0.7002,0.8122,0.752,0.7002,0.8538,0.7694,0.8122
+descriptor_disjoint,linear_svm,descriptor_only_inference,Street Lighting & Signals,745,743,2,0.0641,0.9933,0.1204,0.5952,0.9933,0.7443,0.9906
+descriptor_disjoint,linear_svm,descriptor_only_inference,Waste & Sanitation,15528,15528,0,0.9973,0.4507,0.6209,0.9973,0.4507,0.6209,0.4507
+descriptor_disjoint,linear_svm,descriptor_only_inference,Water & Sewer,1124,1124,0,0.9523,0.9769,0.9644,0.9523,0.9769,0.9644,0.9769
+standard,logistic_regression,baseline,Building Maintenance,4040,4040,0,0.9823,0.9889,0.9856,0.9823,0.9889,0.9856,0.9889
+standard,logistic_regression,baseline,Graffiti & Vandalism,1578,1578,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+standard,logistic_regression,baseline,Noise & Disturbance,6394,6394,0,0.994,0.9542,0.9737,0.994,0.9542,0.9737,0.9542
+standard,logistic_regression,baseline,Parking & Vehicles,7320,7320,0,0.9704,0.9402,0.955,0.9704,0.9402,0.955,0.9402
+standard,logistic_regression,baseline,Parks & Grounds,7132,7132,0,0.8705,1.0,0.9308,0.8705,1.0,0.9308,1.0
+standard,logistic_regression,baseline,Public Health & Pests,3725,3725,0,0.8346,0.7683,0.8001,0.8346,0.7683,0.8001,0.7683
+standard,logistic_regression,baseline,Road Infrastructure,3508,3508,0,0.6738,0.8167,0.7384,0.6738,0.8167,0.7384,0.8167
+standard,logistic_regression,baseline,Street Lighting & Signals,1414,1414,0,1.0,0.9958,0.9979,1.0,0.9958,0.9979,0.9958
+standard,logistic_regression,baseline,Waste & Sanitation,2778,2778,0,1.0,0.9813,0.9906,1.0,0.9813,0.9906,0.9813
+standard,logistic_regression,baseline,Water & Sewer,1598,1598,0,1.0,0.378,0.5486,1.0,0.378,0.5486,0.378
+standard,logistic_regression,descriptor_only_inference,Building Maintenance,4040,4040,0,0.6212,0.9005,0.7352,0.6212,0.9005,0.7352,0.9005
+standard,logistic_regression,descriptor_only_inference,Graffiti & Vandalism,1578,1578,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+standard,logistic_regression,descriptor_only_inference,Noise & Disturbance,6394,5795,599,0.9933,0.8583,0.9209,0.9933,0.947,0.9696,0.8583
+standard,logistic_regression,descriptor_only_inference,Parking & Vehicles,7320,7320,0,0.9486,0.734,0.8276,0.9486,0.734,0.8276,0.734
+standard,logistic_regression,descriptor_only_inference,Parks & Grounds,7132,7132,0,0.8219,0.6938,0.7524,0.8219,0.6938,0.7524,0.6938
+standard,logistic_regression,descriptor_only_inference,Public Health & Pests,3725,3725,0,0.7382,0.9243,0.8208,0.847,0.9243,0.884,0.9243
+standard,logistic_regression,descriptor_only_inference,Road Infrastructure,3508,3508,0,0.7958,0.8153,0.8054,0.7958,0.8153,0.8054,0.8153
+standard,logistic_regression,descriptor_only_inference,Street Lighting & Signals,1414,1414,0,0.9167,0.9958,0.9546,0.9167,0.9958,0.9546,0.9958
+standard,logistic_regression,descriptor_only_inference,Waste & Sanitation,2778,2778,0,0.9459,0.9813,0.9633,0.9459,0.9813,0.9633,0.9813
+standard,logistic_regression,descriptor_only_inference,Water & Sewer,1598,1598,0,0.2786,0.378,0.3208,0.2786,0.378,0.3208,0.378
+standard,linear_svm,baseline,Building Maintenance,4040,4040,0,1.0,0.9889,0.9944,1.0,0.9889,0.9944,0.9889
+standard,linear_svm,baseline,Graffiti & Vandalism,1578,1578,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+standard,linear_svm,baseline,Noise & Disturbance,6394,6394,0,0.994,0.9553,0.9742,0.994,0.9553,0.9742,0.9553
+standard,linear_svm,baseline,Parking & Vehicles,7320,7320,0,0.9973,1.0,0.9986,0.9973,1.0,0.9986,1.0
+standard,linear_svm,baseline,Parks & Grounds,7132,7132,0,0.9197,1.0,0.9582,0.9197,1.0,0.9582,1.0
+standard,linear_svm,baseline,Public Health & Pests,3725,3725,0,0.8668,0.9783,0.9192,0.8668,0.9783,0.9192,0.9783
+standard,linear_svm,baseline,Road Infrastructure,3508,3508,0,0.9725,0.8167,0.8878,0.9725,0.8167,0.8878,0.8167
+standard,linear_svm,baseline,Street Lighting & Signals,1414,1414,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+standard,linear_svm,baseline,Waste & Sanitation,2778,2778,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+standard,linear_svm,baseline,Water & Sewer,1598,1598,0,1.0,0.8335,0.9092,1.0,0.8335,0.9092,0.8335
+standard,linear_svm,descriptor_only_inference,Building Maintenance,4040,4040,0,0.9615,0.9027,0.9312,0.9615,0.9027,0.9312,0.9027
+standard,linear_svm,descriptor_only_inference,Graffiti & Vandalism,1578,1578,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+standard,linear_svm,descriptor_only_inference,Noise & Disturbance,6394,5795,599,0.9933,0.8616,0.9228,0.9933,0.9506,0.9715,0.8616
+standard,linear_svm,descriptor_only_inference,Parking & Vehicles,7320,7320,0,0.95,0.7556,0.8417,0.95,0.7556,0.8417,0.7556
+standard,linear_svm,descriptor_only_inference,Parks & Grounds,7132,7132,0,0.9038,0.9975,0.9483,0.9038,0.9975,0.9483,0.9975
+standard,linear_svm,descriptor_only_inference,Public Health & Pests,3725,3725,0,0.8517,0.9264,0.8875,0.8517,0.9264,0.8875,0.9264
+standard,linear_svm,descriptor_only_inference,Road Infrastructure,3508,3508,0,0.999,0.8153,0.8978,0.999,0.8153,0.8978,0.8153
+standard,linear_svm,descriptor_only_inference,Street Lighting & Signals,1414,1414,0,0.6604,1.0,0.7955,0.917,1.0,0.9567,1.0
+standard,linear_svm,descriptor_only_inference,Waste & Sanitation,2778,2778,0,0.9468,1.0,0.9727,0.9468,1.0,0.9727,1.0
+standard,linear_svm,descriptor_only_inference,Water & Sewer,1598,1598,0,0.4614,0.8335,0.594,0.4614,0.8335,0.594,0.8335

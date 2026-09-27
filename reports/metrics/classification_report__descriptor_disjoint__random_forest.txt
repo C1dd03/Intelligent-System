@@ -1,0 +1,20 @@
+Split : B - descriptor-disjoint
+Model : Random Forest
+Test rows: 59,016
+
+                           precision    recall  f1-score   support
+
+     Building Maintenance     0.9987    0.6679    0.8005      4695
+     Graffiti & Vandalism     0.7518    1.0000    0.8583       309
+      Noise & Disturbance     0.9978    0.9981    0.9979      6668
+       Parking & Vehicles     1.0000    0.0558    0.1058     11370
+          Parks & Grounds     0.9989    0.8485    0.9176      3208
+    Public Health & Pests     0.3144    0.9768    0.4757      5939
+      Road Infrastructure     0.4159    0.9429    0.5772      9430
+Street Lighting & Signals     0.6561    0.9987    0.7919       745
+       Waste & Sanitation     1.0000    0.2171    0.3567     15528
+            Water & Sewer     0.9991    0.9769    0.9879      1124
+
+                 accuracy                         0.5653     59016
+                macro avg     0.8133    0.7683    0.6870     59016
+             weighted avg     0.8316    0.5653    0.5140     59016

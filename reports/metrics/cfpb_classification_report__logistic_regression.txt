@@ -1,0 +1,18 @@
+CFPB secondary check -- Logistic Regression
+Archived snapshot; CFPB ceased publishing narratives 2026-08-14.
+Test rows: 1,596
+
+                  precision    recall  f1-score   support
+
+    Bank Account     0.7080    0.7375    0.7224       240
+     Credit Card     0.7326    0.7683    0.7500       164
+Credit Reporting     0.8200    0.8586    0.8389       191
+ Debt Collection     0.8857    0.8017    0.8416       232
+  Money Transfer     0.7811    0.7583    0.7696       240
+        Mortgage     0.9190    0.9458    0.9322       240
+    Prepaid Card     0.8000    0.7347    0.7660        49
+    Student Loan     0.9665    0.9625    0.9645       240
+
+        accuracy                         0.8327      1596
+       macro avg     0.8266    0.8209    0.8232      1596
+    weighted avg     0.8342    0.8327    0.8329      1596

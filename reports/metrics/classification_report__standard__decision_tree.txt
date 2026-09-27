@@ -1,0 +1,20 @@
+Split : A - text-grouped hold-out
+Model : Decision Tree
+Test rows: 39,487
+
+                           precision    recall  f1-score   support
+
+     Building Maintenance     0.9877    0.9114    0.9480      4040
+     Graffiti & Vandalism     1.0000    1.0000    1.0000      1578
+      Noise & Disturbance     1.0000    0.9983    0.9991      6394
+       Parking & Vehicles     0.7672    0.1220    0.2105      7320
+          Parks & Grounds     0.9873    0.9236    0.9544      7132
+    Public Health & Pests     0.5660    0.9141    0.6991      3725
+      Road Infrastructure     0.2399    0.4607    0.3155      3508
+Street Lighting & Signals     0.9687    0.9844    0.9765      1414
+       Waste & Sanitation     0.4934    0.9179    0.6418      2778
+            Water & Sewer     0.9983    0.3780    0.5483      1598
+
+                 accuracy                         0.7266     39487
+                macro avg     0.8008    0.7610    0.7293     39487
+             weighted avg     0.8080    0.7266    0.7064     39487

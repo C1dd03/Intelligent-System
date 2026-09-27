@@ -1,0 +1,38 @@
+text,side,feature,tfidf,mean_contribution,training_location_share,train_rows_in_predicted,train_rows_in_reference,train_rows_total,predicted_class_sources,reference_class_sources
+there is a large pothole on the main road near the bus stop,toward_predicted,pothole,0.2988,0.5348,0.0,2782,0,2782,"Street Condition / DOT (2,782)",
+there is a large pothole on the main road near the bus stop,toward_predicted,bus stop,0.5548,0.1161,0.0,5,24,29,Snow or Ice / DSNY (5),Illegal Parking / NYPD (24)
+there is a large pothole on the main road near the bus stop,toward_predicted,stop,0.469,0.0479,0.0,5,24,136,Snow or Ice / DSNY (5),Illegal Parking / NYPD (24)
+there is a large pothole on the main road near the bus stop,toward_reference,bus,0.4933,-0.2447,0.0,5,83,88,Snow or Ice / DSNY (5),Illegal Parking / NYPD (83)
+there is a large pothole on the main road near the bus stop,toward_reference,main,0.3736,-0.0057,0.0,0,0,740,,
+the street light on the corner of our block has been out for a week,toward_predicted,light,0.6745,0.4013,0.0,5109,206,5529,"Street Light Condition / DOT (5,098); Traffic Signal Condition / DOT (11)",Overgrown Tree/Branches / DPR (206)
+the street light on the corner of our block has been out for a week,toward_predicted,street light,0.6833,0.3497,0.0,5001,206,5207,"Street Light Condition / DOT (4,990); Traffic Signal Condition / DOT (11)",Overgrown Tree/Branches / DPR (206)
+the street light on the corner of our block has been out for a week,toward_reference,street,0.2794,-0.519,0.8229,5162,19064,81976,"Street Light Condition / DOT (5,151); Traffic Signal Condition / DOT (11)","Overgrown Tree/Branches / DPR (5,951); Dead/Dying Tree / DPR (5,909); Damaged Tree / DPR (5,907)"
+garbage has not been collected from our building for three days,toward_predicted,garbage,0.8917,1.1117,0.0,1887,0,2684,"Food Establishment / DOHMH (1,037); UNSANITARY CONDITION / HPD (634); Rodent / DOHMH (216)",
+garbage has not been collected from our building for three days,toward_predicted,building,0.4526,0.4805,0.8361,9479,305,36961,"UNSANITARY CONDITION / HPD (3,621); Indoor Air Quality / DOHMH (2,870); Rodent / DOHMH (2,420)",Residential Disposal Complaint / DSNY (305)
+water is leaking from a burst pipe in the hallway of our apartment building,toward_predicted,building,0.2021,0.5434,0.8361,21317,0,36961,"HEAT/HOT WATER / HPD (1,938); FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932)",
+water is leaking from a burst pipe in the hallway of our apartment building,toward_predicted,pipe,0.5284,0.3372,0.0,416,0,469,PLUMBING / HPD (264); General Construction/Plumbing / DOB (152),
+water is leaking from a burst pipe in the hallway of our apartment building,toward_predicted,apartment,0.3901,0.1066,0.6823,950,0,2990,HEAT/HOT WATER / HPD (651); ELECTRIC / HPD (274); PLUMBING / HPD (25),
+water is leaking from a burst pipe in the hallway of our apartment building,toward_predicted,leaking,0.4659,0.0395,0.0,481,603,1084,PLUMBING / HPD (481),Water System / DEP (603)
+water is leaking from a burst pipe in the hallway of our apartment building,toward_reference,water,0.368,-0.3933,0.0,1608,2399,4015,HEAT/HOT WATER / HPD (917); PLUMBING / HPD (686); SAFETY / HPD (5),"Water System / DEP (2,399)"
+water is leaking from a burst pipe in the hallway of our apartment building,toward_reference,apartment building,0.4186,-0.1245,1.0,0,0,2040,,
+a tree branch has fallen down and is blocking the sidewalk,toward_predicted,tree,0.3926,0.9951,0.0,3925,0,3925,"Damaged Tree / DPR (2,257); Overgrown Tree/Branches / DPR (1,123); Maintenance or Facility / DPR (545)",
+a tree branch has fallen down and is blocking the sidewalk,toward_predicted,blocking,0.3664,0.6578,0.0,3979,1038,5458,"Damaged Tree / DPR (2,783); Overgrown Tree/Branches / DPR (1,196)","Obstruction / DSNY (1,038)"
+a tree branch has fallen down and is blocking the sidewalk,toward_predicted,branch,0.3963,0.6389,0.0,3743,0,3743,"Damaged Tree / DPR (3,743)",
+a tree branch has fallen down and is blocking the sidewalk,toward_predicted,fallen,0.3933,0.573,0.0,3890,0,3890,"Damaged Tree / DPR (3,890)",
+a tree branch has fallen down and is blocking the sidewalk,toward_predicted,fallen blocking,0.4199,0.3008,0.0,2783,0,2783,"Damaged Tree / DPR (2,783)",
+a tree branch has fallen down and is blocking the sidewalk,toward_predicted,blocking sidewalk,0.4362,0.0177,0.0,1565,699,2264,"Damaged Tree / DPR (1,565)",Obstruction / DSNY (699)
+a tree branch has fallen down and is blocking the sidewalk,toward_reference,sidewalk,0.1824,-0.5685,0.7534,2134,12861,55433,"Damaged Tree / DPR (1,565); Maintenance or Facility / DPR (569)","Sidewalk Condition / DOT (4,166); Traffic / NYPD (3,868); Snow or Ice / DSNY (2,959)"
+rats were seen near the trash bins behind the restaurant,toward_predicted,restaurant,0.7764,1.315,0.9314,3456,0,4945,"Food Establishment / DOHMH (3,098); Air Quality / DEP (339); Indoor Air Quality / DOHMH (19)",
+rats were seen near the trash bins behind the restaurant,toward_reference,trash,0.6303,-1.4023,0.0,19,10668,12007,Food Establishment / DOHMH (19),"Dirty Condition / DSNY (5,211); Residential Disposal Complaint / DSNY (2,787); Missed Collection / DSNY (2,670)"
+loud music from the next building every night,toward_predicted,loud,0.522,1.222,0.0,12155,0,12155,"Noise - Street/Sidewalk / NYPD (3,567); Noise - Park / NYPD (3,538); Noise - Commercial / NYPD (3,019)",
+loud music from the next building every night,toward_predicted,music,0.5349,0.8156,0.0,11064,0,11064,"Noise - Park / NYPD (2,914); Noise - Commercial / NYPD (2,729); Noise - Street/Sidewalk / NYPD (2,549)",
+loud music from the next building every night,toward_predicted,loud music,0.5519,0.5132,0.0,9772,0,9772,"Noise - Park / NYPD (2,914); Noise - Commercial / NYPD (2,688); Noise - Street/Sidewalk / NYPD (2,549)",
+loud music from the next building every night,toward_reference,building,0.3699,-0.791,0.8361,3613,21317,36961,"Noise - Residential / NYPD (3,550); Noise / DEP (63)","HEAT/HOT WATER / HPD (1,938); FLOORING/STAIRS / HPD (1,938); PAINT/PLASTER / HPD (1,932)"
+a car has been parked in front of the driveway for days,toward_predicted,parked,0.6011,0.7803,0.0,557,0,557,Illegal Parking / NYPD (557),
+a car has been parked in front of the driveway for days,toward_predicted,driveway,0.6606,0.0326,0.0,3,0,281,Illegal Parking / NYPD (3),
+a car has been parked in front of the driveway for days,toward_reference,car,0.4496,-0.2609,0.0,206,2912,3172,For Hire Vehicle Complaint / TLC (206),"Noise - Vehicle / NYPD (2,818); Noise - Commercial / NYPD (94)"
+someone spray painted the wall of the store on our street,toward_predicted,wall,0.3272,0.3699,0.0,3033,0,3036,"WATER LEAK / HPD (1,874); PAINT/PLASTER / HPD (968); GENERAL / HPD (97)",
+someone spray painted the wall of the store on our street,toward_predicted,painted,0.7444,0.2236,0.0,3,0,3,SAFETY / HPD (3),
+someone spray painted the wall of the store on our street,toward_reference,street,0.1199,-0.1318,0.8229,1,150,81976,GENERAL / HPD (1),Graffiti / NYPD (150)
+someone spray painted the wall of the store on our street,toward_reference,store,0.344,-0.0701,1.0,0,199,2324,,Graffiti / NYPD (199)
+someone spray painted the wall of the store on our street,toward_reference,spray,0.4539,-0.0482,0.0,0,0,404,,

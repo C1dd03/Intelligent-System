@@ -1,0 +1,71 @@
+{
+  "created_at_utc": "2026-09-20T22:50:32+00:00",
+  "selected_model": "linear_svm",
+  "selection_rationale": {
+    "selection_split": "descriptor_disjoint",
+    "selection_metric": "f1_macro",
+    "selected_model": "linear_svm",
+    "score_on_selection_split": 0.8078,
+    "accuracy_on_selection_split": 0.7232,
+    "ranking": [
+      {
+        "model": "linear_svm",
+        "f1_macro": 0.8078,
+        "accuracy": 0.7232
+      },
+      {
+        "model": "logistic_regression",
+        "f1_macro": 0.7839,
+        "accuracy": 0.7261
+      },
+      {
+        "model": "random_forest",
+        "f1_macro": 0.687,
+        "accuracy": 0.5653
+      },
+      {
+        "model": "decision_tree",
+        "f1_macro": 0.5788,
+        "accuracy": 0.5002
+      }
+    ],
+    "score_on_standard_split": 0.9642,
+    "accuracy_on_standard_split": 0.9665
+  },
+  "confidence_type": "calibrated_probability",
+  "calibrated": true,
+  "low_confidence_threshold": 0.65,
+  "threshold_target_accuracy": 0.95,
+  "threshold_tuned_on": "descriptor-disjoint validation slice (GroupShuffleSplit on descriptor_group via train_models.split_descriptor_disjoint; test_size=0.20 applies to descriptor GROUPS, giving 59,016 of 203,000 rows = 29.1%), held out from the threshold-fitting run",
+  "calibration_method": "sigmoid (Platt scaling) via CalibratedClassifierCV, cv=3",
+  "categories": [
+    "Building Maintenance",
+    "Graffiti & Vandalism",
+    "Noise & Disturbance",
+    "Parking & Vehicles",
+    "Parks & Grounds",
+    "Public Health & Pests",
+    "Road Infrastructure",
+    "Street Lighting & Signals",
+    "Waste & Sanitation",
+    "Water & Sewer"
+  ],
+  "routing_check": {
+    "missing_from_routing_table": [],
+    "unreachable_table_entries": []
+  },
+  "training_rows": 203000,
+  "seed": 42,
+  "tfidf_params": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "sublinear_tf": true,
+    "stop_words": "english",
+    "strip_accents": "unicode"
+  },
+  "refit_note": "Refitted on 100% of the prepared dataset for deployment. All reported metrics come from the held-out evaluation in reports/metrics/model_comparison.md and were NOT recomputed on data this final model has seen.",
+  "dataset_note": "Trained on public NYC 311 municipal service-request data. NOT university data and NOT confidential institutional complaints."
+}

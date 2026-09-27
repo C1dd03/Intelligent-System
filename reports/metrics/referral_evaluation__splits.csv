@@ -1,0 +1,9 @@
+split,model,variant,intercept_class,n_rows,accuracy_all_rows,f1_macro_all_rows,referred_rows,coverage,referred_wrong,referred_right,sink_predicted_before,sink_predicted_after,sink_true,sink_wrong_before,sink_wrong_after,routing_accuracy_after,f1_macro_routed_after,auto_accuracy_all_rows_after,curve_threshold_at_matched_coverage,curve_accuracy_at_matched_coverage
+descriptor_disjoint,logistic_regression,baseline,Building Maintenance,59016,0.7261,0.7839,77,0.9987,77,0,8328,8251,4695,3633,3556,0.727,0.785,0.7261,0.0,0.731
+descriptor_disjoint,logistic_regression,descriptor_only_inference,Building Maintenance,59016,0.6294,0.6942,10310,0.8253,9563,747,15408,5098,4695,11383,1820,0.7473,0.7777,0.6167,0.7,0.8047
+descriptor_disjoint,linear_svm,baseline,Street Lighting & Signals,59016,0.7232,0.8078,77,0.9987,75,2,8233,8233,4695,3547,3547,0.7241,0.8119,0.7232,0.0,0.731
+descriptor_disjoint,linear_svm,descriptor_only_inference,Street Lighting & Signals,59016,0.614,0.6648,10310,0.8253,10308,2,3700,3700,4695,431,431,0.7439,0.7836,0.614,0.7,0.8047
+standard,logistic_regression,baseline,Public Health & Pests,39487,0.9156,0.8921,0,1.0,0,0,4067,4067,4040,72,72,0.9156,0.8921,0.9156,0.0,0.731
+standard,logistic_regression,descriptor_only_inference,Public Health & Pests,39487,0.8121,0.8101,599,0.9848,599,0,5856,5856,4040,2218,2218,0.8246,0.8213,0.8121,0.4,0.7353
+standard,linear_svm,baseline,Street Lighting & Signals,39487,0.9665,0.9642,0,1.0,0,0,3995,3995,4040,0,0,0.9665,0.9642,0.9665,0.0,0.731
+standard,linear_svm,descriptor_only_inference,Street Lighting & Signals,39487,0.8918,0.8792,599,0.9848,599,0,3793,3793,4040,146,146,0.9055,0.9001,0.8918,0.4,0.7353

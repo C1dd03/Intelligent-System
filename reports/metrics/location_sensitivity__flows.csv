@@ -1,0 +1,25 @@
+split,actual,before,after,rows,distinct_texts,example,transition
+descriptor_disjoint,Waste & Sanitation,Road Infrastructure,Public Health & Pests,5633,3,removal request sidewalk,wrong->wrong
+descriptor_disjoint,Parking & Vehicles,Parking & Vehicles,Street Lighting & Signals,5016,2,no access street sidewalk,right->wrong
+descriptor_disjoint,Waste & Sanitation,Road Infrastructure,Waste & Sanitation,3025,2,trash littering sidewalk,wrong->right
+descriptor_disjoint,Public Health & Pests,Building Maintenance,Street Lighting & Signals,1882,6,pests mice residential building,wrong->wrong
+descriptor_disjoint,Noise & Disturbance,Building Maintenance,Street Lighting & Signals,1519,1,banging pounding residential building house,wrong->wrong
+descriptor_disjoint,Road Infrastructure,Parking & Vehicles,Noise & Disturbance,1228,1,truck route violation street sidewalk,wrong->wrong
+descriptor_disjoint,Building Maintenance,Building Maintenance,Street Lighting & Signals,986,8,electric gas range no gas or electricity residential building,right->wrong
+descriptor_disjoint,Noise & Disturbance,Noise & Disturbance,Street Lighting & Signals,501,2,banging pounding store commercial,right->wrong
+descriptor_disjoint,Waste & Sanitation,Waste & Sanitation,Road Infrastructure,479,2,trash not cleaned by property owner yard,right->wrong
+descriptor_disjoint,Road Infrastructure,Road Infrastructure,Street Lighting & Signals,470,2,cave in street,right->wrong
+descriptor_disjoint,Building Maintenance,Building Maintenance,Public Health & Pests,367,2,apartment only no heat residential building,right->wrong
+descriptor_disjoint,Parking & Vehicles,Parking & Vehicles,Road Infrastructure,289,1,blocked crosswalk street sidewalk,right->wrong
+standard,Parking & Vehicles,Parking & Vehicles,Water & Sewer,1468,1,blocked hydrant street sidewalk,right->wrong
+standard,Noise & Disturbance,Noise & Disturbance,Street Lighting & Signals,599,2,passing by above address,right->wrong
+standard,Parking & Vehicles,Parking & Vehicles,Parks & Grounds,280,1,double parked blocking traffic street sidewalk,right->wrong
+standard,Public Health & Pests,Public Health & Pests,Parking & Vehicles,190,1,street or sidewalk street,right->wrong
+standard,Road Infrastructure,Parks & Grounds,Building Maintenance,146,1,rough pitted or cracked roads street,wrong->wrong
+standard,Building Maintenance,Building Maintenance,Waste & Sanitation,133,1,janitor super no janitor available residential building,right->wrong
+standard,Building Maintenance,Building Maintenance,Street Lighting & Signals,128,1,wiring exposed residential building,right->wrong
+standard,Building Maintenance,Building Maintenance,Water & Sewer,87,1,water supply low water pressure residential building,right->wrong
+standard,Public Health & Pests,Road Infrastructure,Parking & Vehicles,81,1,street or sidewalk sidewalk,wrong->wrong
+standard,Parking & Vehicles,Parking & Vehicles,Public Health & Pests,41,1,overnight commercial storage street sidewalk,right->wrong
+standard,Parks & Grounds,Parks & Grounds,Waste & Sanitation,18,2,broken glass playground equipment park,right->wrong
+standard,Road Infrastructure,Road Infrastructure,Waste & Sanitation,5,1,donation collection bin sidewalk sidewalk,right->wrong

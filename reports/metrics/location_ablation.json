@@ -1,0 +1,602 @@
+{
+  "created_at_utc": "2026-09-25T17:23:26+00:00",
+  "evaluation_only": true,
+  "deployed_model_touched": false,
+  "design": {
+    "partitions": "identical to repeated_cv.py (assign_folds, seeds 42-46, 5 folds, grouped by descriptor_group)",
+    "variants": {
+      "baseline": "descriptor + descriptor_2 + location_type",
+      "descriptor_only": "descriptor + descriptor_2"
+    },
+    "models": [
+      "logistic_regression",
+      "linear_svm"
+    ],
+    "model_random_state": 42
+  },
+  "complete": true,
+  "runs_recorded": 100,
+  "runs_expected": 100,
+  "partition_fingerprints": {
+    "42": "e45e2125f48ea0fc",
+    "43": "4b9a1a84c56b21d1",
+    "44": "196791361b41b8a2",
+    "45": "dce1f0888251dbfb",
+    "46": "99f80822952fa0c5"
+  },
+  "baseline_matches_phase8": {
+    "checked": 50,
+    "matched": 50
+  },
+  "summary": [
+    {
+      "model": "logistic_regression",
+      "model_label": "Logistic Regression",
+      "variant": "baseline",
+      "runs": 25,
+      "accuracy_mean": 0.7063,
+      "accuracy_sd": 0.1218,
+      "accuracy_min": 0.4206,
+      "accuracy_max": 0.8695,
+      "f1_macro_mean": 0.6872,
+      "f1_macro_sd": 0.0899,
+      "f1_macro_min": 0.4666,
+      "f1_macro_max": 0.8382,
+      "vocabulary_mean": 2516.3,
+      "test_rows_no_feature_mean": 693.0,
+      "test_rows_no_feature_share_mean": 0.0173,
+      "no_feature_rows_correct_share": 0.006,
+      "fit_seconds_mean": 7.9
+    },
+    {
+      "model": "logistic_regression",
+      "model_label": "Logistic Regression",
+      "variant": "descriptor_only",
+      "runs": 25,
+      "accuracy_mean": 0.6615,
+      "accuracy_sd": 0.12,
+      "accuracy_min": 0.3575,
+      "accuracy_max": 0.8507,
+      "f1_macro_mean": 0.6152,
+      "f1_macro_sd": 0.093,
+      "f1_macro_min": 0.4132,
+      "f1_macro_max": 0.8053,
+      "vocabulary_mean": 1994.4,
+      "test_rows_no_feature_mean": 3992.0,
+      "test_rows_no_feature_share_mean": 0.0982,
+      "no_feature_rows_correct_share": 0.0166,
+      "fit_seconds_mean": 7.2
+    },
+    {
+      "model": "linear_svm",
+      "model_label": "Linear SVM",
+      "variant": "baseline",
+      "runs": 25,
+      "accuracy_mean": 0.6963,
+      "accuracy_sd": 0.1158,
+      "accuracy_min": 0.4104,
+      "accuracy_max": 0.8892,
+      "f1_macro_mean": 0.6768,
+      "f1_macro_sd": 0.0974,
+      "f1_macro_min": 0.4904,
+      "f1_macro_max": 0.8266,
+      "vocabulary_mean": 2516.3,
+      "test_rows_no_feature_mean": 693.0,
+      "test_rows_no_feature_share_mean": 0.0173,
+      "no_feature_rows_correct_share": 0.0164,
+      "fit_seconds_mean": 260.2
+    },
+    {
+      "model": "linear_svm",
+      "model_label": "Linear SVM",
+      "variant": "descriptor_only",
+      "runs": 25,
+      "accuracy_mean": 0.6662,
+      "accuracy_sd": 0.123,
+      "accuracy_min": 0.3615,
+      "accuracy_max": 0.8586,
+      "f1_macro_mean": 0.6157,
+      "f1_macro_sd": 0.0975,
+      "f1_macro_min": 0.4344,
+      "f1_macro_max": 0.7928,
+      "vocabulary_mean": 1994.4,
+      "test_rows_no_feature_mean": 3992.0,
+      "test_rows_no_feature_share_mean": 0.0982,
+      "no_feature_rows_correct_share": 0.0166,
+      "fit_seconds_mean": 260.8
+    }
+  ],
+  "paired_descriptor_only_minus_baseline": {
+    "logistic_regression": {
+      "accuracy": {
+        "mean": -0.0447,
+        "sd": 0.0772,
+        "min": -0.1848,
+        "max": 0.121,
+        "folds_higher": 5,
+        "folds_lower": 19,
+        "folds_tied": 1
+      },
+      "f1_macro": {
+        "mean": -0.072,
+        "sd": 0.0924,
+        "min": -0.3833,
+        "max": 0.0887,
+        "folds_higher": 5,
+        "folds_lower": 20,
+        "folds_tied": 0
+      },
+      "per_seed_f1_macro": {
+        "42": -0.0721,
+        "43": -0.0823,
+        "44": -0.0704,
+        "45": -0.0494,
+        "46": -0.0858
+      }
+    },
+    "linear_svm": {
+      "accuracy": {
+        "mean": -0.0301,
+        "sd": 0.075,
+        "min": -0.1924,
+        "max": 0.1241,
+        "folds_higher": 8,
+        "folds_lower": 17,
+        "folds_tied": 0
+      },
+      "f1_macro": {
+        "mean": -0.0611,
+        "sd": 0.0764,
+        "min": -0.1756,
+        "max": 0.0921,
+        "folds_higher": 5,
+        "folds_lower": 20,
+        "folds_tied": 0
+      },
+      "per_seed_f1_macro": {
+        "42": -0.09,
+        "43": -0.0546,
+        "44": -0.0753,
+        "45": -0.0397,
+        "46": -0.0459
+      }
+    }
+  },
+  "class_changes": {
+    "logistic_regression": {
+      "Waste & Sanitation recall": {
+        "baseline_mean": 0.477,
+        "descriptor_only_mean": 0.5021,
+        "mean": 0.0251,
+        "sd": 0.1969,
+        "min": -0.4967,
+        "max": 0.3955,
+        "folds_higher": 7,
+        "folds_lower": 6,
+        "folds_tied": 11,
+        "folds_with_support": 24
+      },
+      "Building Maintenance precision": {
+        "baseline_mean": 0.7178,
+        "descriptor_only_mean": 0.4432,
+        "mean": -0.2746,
+        "sd": 0.2092,
+        "min": -0.8635,
+        "max": -0.0424,
+        "folds_higher": 0,
+        "folds_lower": 25,
+        "folds_tied": 0,
+        "folds_with_support": 25
+      },
+      "Road Infrastructure precision": {
+        "baseline_mean": 0.4206,
+        "descriptor_only_mean": 0.6163,
+        "mean": 0.1958,
+        "sd": 0.3321,
+        "min": -0.4566,
+        "max": 0.9091,
+        "folds_higher": 18,
+        "folds_lower": 7,
+        "folds_tied": 0,
+        "folds_with_support": 25
+      },
+      "Public Health & Pests precision": {
+        "baseline_mean": 0.6649,
+        "descriptor_only_mean": 0.633,
+        "mean": -0.0319,
+        "sd": 0.2852,
+        "min": -0.7298,
+        "max": 0.4256,
+        "folds_higher": 10,
+        "folds_lower": 14,
+        "folds_tied": 1,
+        "folds_with_support": 25
+      },
+      "Parking & Vehicles recall": {
+        "baseline_mean": 0.6905,
+        "descriptor_only_mean": 0.4659,
+        "mean": -0.2246,
+        "sd": 0.3608,
+        "min": -1.0,
+        "max": 0.0016,
+        "folds_higher": 1,
+        "folds_lower": 17,
+        "folds_tied": 7,
+        "folds_with_support": 25
+      },
+      "Street Lighting & Signals precision": {
+        "baseline_mean": 0.8415,
+        "descriptor_only_mean": 0.7965,
+        "mean": -0.0449,
+        "sd": 0.2588,
+        "min": -0.6184,
+        "max": 0.6391,
+        "folds_higher": 4,
+        "folds_lower": 19,
+        "folds_tied": 2,
+        "folds_with_support": 25
+      }
+    },
+    "linear_svm": {
+      "Waste & Sanitation recall": {
+        "baseline_mean": 0.4852,
+        "descriptor_only_mean": 0.5562,
+        "mean": 0.071,
+        "sd": 0.1554,
+        "min": -0.189,
+        "max": 0.4295,
+        "folds_higher": 7,
+        "folds_lower": 11,
+        "folds_tied": 6,
+        "folds_with_support": 24
+      },
+      "Building Maintenance precision": {
+        "baseline_mean": 0.7641,
+        "descriptor_only_mean": 0.4738,
+        "mean": -0.2903,
+        "sd": 0.2419,
+        "min": -0.8902,
+        "max": 0.0711,
+        "folds_higher": 1,
+        "folds_lower": 24,
+        "folds_tied": 0,
+        "folds_with_support": 25
+      },
+      "Road Infrastructure precision": {
+        "baseline_mean": 0.3916,
+        "descriptor_only_mean": 0.6003,
+        "mean": 0.2087,
+        "sd": 0.3186,
+        "min": -0.328,
+        "max": 0.9067,
+        "folds_higher": 20,
+        "folds_lower": 5,
+        "folds_tied": 0,
+        "folds_with_support": 25
+      },
+      "Public Health & Pests precision": {
+        "baseline_mean": 0.6445,
+        "descriptor_only_mean": 0.6462,
+        "mean": 0.0017,
+        "sd": 0.2961,
+        "min": -0.7479,
+        "max": 0.6405,
+        "folds_higher": 16,
+        "folds_lower": 9,
+        "folds_tied": 0,
+        "folds_with_support": 25
+      },
+      "Parking & Vehicles recall": {
+        "baseline_mean": 0.6217,
+        "descriptor_only_mean": 0.4665,
+        "mean": -0.1553,
+        "sd": 0.3043,
+        "min": -1.0,
+        "max": 0.0106,
+        "folds_higher": 4,
+        "folds_lower": 13,
+        "folds_tied": 8,
+        "folds_with_support": 25
+      },
+      "Street Lighting & Signals precision": {
+        "baseline_mean": 0.6782,
+        "descriptor_only_mean": 0.6955,
+        "mean": 0.0173,
+        "sd": 0.2186,
+        "min": -0.3812,
+        "max": 0.6119,
+        "folds_higher": 8,
+        "folds_lower": 16,
+        "folds_tied": 1,
+        "folds_with_support": 25
+      }
+    }
+  },
+  "error_patterns": {
+    "logistic_regression": {
+      "Waste & Sanitation -> Road Infrastructure": {
+        "rows_per_fold_baseline_mean": 2201.9,
+        "rows_per_fold_descriptor_only_mean": 585.2,
+        "share_of_actual_baseline_mean": 0.4121,
+        "share_of_actual_descriptor_only_mean": 0.1276,
+        "folds_fewer_rows": 24,
+        "folds_more_rows": 0,
+        "total_rows_baseline": 55048,
+        "total_rows_descriptor_only": 14630
+      },
+      "Public Health & Pests -> Building Maintenance": {
+        "rows_per_fold_baseline_mean": 838.7,
+        "rows_per_fold_descriptor_only_mean": 866.5,
+        "share_of_actual_baseline_mean": 0.173,
+        "share_of_actual_descriptor_only_mean": 0.1938,
+        "folds_fewer_rows": 11,
+        "folds_more_rows": 14,
+        "total_rows_baseline": 20967,
+        "total_rows_descriptor_only": 21662
+      },
+      "Noise & Disturbance -> Building Maintenance": {
+        "rows_per_fold_baseline_mean": 327.1,
+        "rows_per_fold_descriptor_only_mean": 408.2,
+        "share_of_actual_baseline_mean": 0.0589,
+        "share_of_actual_descriptor_only_mean": 0.0687,
+        "folds_fewer_rows": 6,
+        "folds_more_rows": 10,
+        "total_rows_baseline": 8178,
+        "total_rows_descriptor_only": 10206
+      },
+      "Road Infrastructure -> Parking & Vehicles": {
+        "rows_per_fold_baseline_mean": 638.5,
+        "rows_per_fold_descriptor_only_mean": 151.5,
+        "share_of_actual_baseline_mean": 0.1494,
+        "share_of_actual_descriptor_only_mean": 0.0428,
+        "folds_fewer_rows": 11,
+        "folds_more_rows": 7,
+        "total_rows_baseline": 15963,
+        "total_rows_descriptor_only": 3788
+      },
+      "largest_increases": [
+        {
+          "pair": "Road Infrastructure -> Building Maintenance",
+          "baseline": 7532,
+          "descriptor_only": 43407,
+          "change": 35875
+        },
+        {
+          "pair": "Parking & Vehicles -> Building Maintenance",
+          "baseline": 171,
+          "descriptor_only": 35996,
+          "change": 35825
+        },
+        {
+          "pair": "Waste & Sanitation -> Public Health & Pests",
+          "baseline": 10461,
+          "descriptor_only": 24805,
+          "change": 14344
+        },
+        {
+          "pair": "Graffiti & Vandalism -> Parks & Grounds",
+          "baseline": 10140,
+          "descriptor_only": 22480,
+          "change": 12340
+        },
+        {
+          "pair": "Parks & Grounds -> Building Maintenance",
+          "baseline": 6498,
+          "descriptor_only": 17265,
+          "change": 10767
+        },
+        {
+          "pair": "Waste & Sanitation -> Building Maintenance",
+          "baseline": 1107,
+          "descriptor_only": 11621,
+          "change": 10514
+        }
+      ],
+      "largest_decreases": [
+        {
+          "pair": "Waste & Sanitation -> Road Infrastructure",
+          "baseline": 55048,
+          "descriptor_only": 14630,
+          "change": -40418
+        },
+        {
+          "pair": "Parking & Vehicles -> Parks & Grounds",
+          "baseline": 25450,
+          "descriptor_only": 876,
+          "change": -24574
+        },
+        {
+          "pair": "Road Infrastructure -> Parking & Vehicles",
+          "baseline": 15963,
+          "descriptor_only": 3788,
+          "change": -12175
+        },
+        {
+          "pair": "Graffiti & Vandalism -> Public Health & Pests",
+          "baseline": 11430,
+          "descriptor_only": 380,
+          "change": -11050
+        },
+        {
+          "pair": "Road Infrastructure -> Parks & Grounds",
+          "baseline": 14554,
+          "descriptor_only": 5048,
+          "change": -9506
+        },
+        {
+          "pair": "Parking & Vehicles -> Public Health & Pests",
+          "baseline": 12907,
+          "descriptor_only": 5194,
+          "change": -7713
+        }
+      ]
+    },
+    "linear_svm": {
+      "Waste & Sanitation -> Road Infrastructure": {
+        "rows_per_fold_baseline_mean": 2447.2,
+        "rows_per_fold_descriptor_only_mean": 551.5,
+        "share_of_actual_baseline_mean": 0.4492,
+        "share_of_actual_descriptor_only_mean": 0.1511,
+        "folds_fewer_rows": 22,
+        "folds_more_rows": 0,
+        "total_rows_baseline": 61179,
+        "total_rows_descriptor_only": 13788
+      },
+      "Public Health & Pests -> Building Maintenance": {
+        "rows_per_fold_baseline_mean": 807.4,
+        "rows_per_fold_descriptor_only_mean": 796.6,
+        "share_of_actual_baseline_mean": 0.1647,
+        "share_of_actual_descriptor_only_mean": 0.1807,
+        "folds_fewer_rows": 11,
+        "folds_more_rows": 14,
+        "total_rows_baseline": 20186,
+        "total_rows_descriptor_only": 19914
+      },
+      "Noise & Disturbance -> Building Maintenance": {
+        "rows_per_fold_baseline_mean": 312.3,
+        "rows_per_fold_descriptor_only_mean": 407.1,
+        "share_of_actual_baseline_mean": 0.0566,
+        "share_of_actual_descriptor_only_mean": 0.0666,
+        "folds_fewer_rows": 6,
+        "folds_more_rows": 8,
+        "total_rows_baseline": 7807,
+        "total_rows_descriptor_only": 10178
+      },
+      "Road Infrastructure -> Parking & Vehicles": {
+        "rows_per_fold_baseline_mean": 406.3,
+        "rows_per_fold_descriptor_only_mean": 151.6,
+        "share_of_actual_baseline_mean": 0.0946,
+        "share_of_actual_descriptor_only_mean": 0.0428,
+        "folds_fewer_rows": 6,
+        "folds_more_rows": 7,
+        "total_rows_baseline": 10157,
+        "total_rows_descriptor_only": 3789
+      },
+      "largest_increases": [
+        {
+          "pair": "Parking & Vehicles -> Building Maintenance",
+          "baseline": 59,
+          "descriptor_only": 35328,
+          "change": 35269
+        },
+        {
+          "pair": "Road Infrastructure -> Building Maintenance",
+          "baseline": 6001,
+          "descriptor_only": 38811,
+          "change": 32810
+        },
+        {
+          "pair": "Waste & Sanitation -> Public Health & Pests",
+          "baseline": 6845,
+          "descriptor_only": 27969,
+          "change": 21124
+        },
+        {
+          "pair": "Parks & Grounds -> Building Maintenance",
+          "baseline": 4332,
+          "descriptor_only": 16176,
+          "change": 11844
+        },
+        {
+          "pair": "Public Health & Pests -> Parks & Grounds",
+          "baseline": 192,
+          "descriptor_only": 10343,
+          "change": 10151
+        },
+        {
+          "pair": "Parks & Grounds -> Public Health & Pests",
+          "baseline": 234,
+          "descriptor_only": 8355,
+          "change": 8121
+        }
+      ],
+      "largest_decreases": [
+        {
+          "pair": "Waste & Sanitation -> Road Infrastructure",
+          "baseline": 61179,
+          "descriptor_only": 13788,
+          "change": -47391
+        },
+        {
+          "pair": "Parking & Vehicles -> Public Health & Pests",
+          "baseline": 19931,
+          "descriptor_only": 106,
+          "change": -19825
+        },
+        {
+          "pair": "Road Infrastructure -> Public Health & Pests",
+          "baseline": 23990,
+          "descriptor_only": 7423,
+          "change": -16567
+        },
+        {
+          "pair": "Road Infrastructure -> Street Lighting & Signals",
+          "baseline": 14276,
+          "descriptor_only": 425,
+          "change": -13851
+        },
+        {
+          "pair": "Parking & Vehicles -> Parks & Grounds",
+          "baseline": 10236,
+          "descriptor_only": 560,
+          "change": -9676
+        },
+        {
+          "pair": "Parking & Vehicles -> Waste & Sanitation",
+          "baseline": 9956,
+          "descriptor_only": 424,
+          "change": -9532
+        }
+      ]
+    }
+  },
+  "no_active_feature": {
+    "logistic_regression/baseline": {
+      "test_rows_total": 1015000,
+      "rows_no_feature_total": 17326,
+      "share": 0.0171,
+      "per_fold_min": 0,
+      "per_fold_max": 2815,
+      "rows_no_feature_correct": 104,
+      "intercept_classes": [
+        "Building Maintenance",
+        "Public Health & Pests",
+        "Road Infrastructure",
+        "Street Lighting & Signals"
+      ]
+    },
+    "logistic_regression/descriptor_only": {
+      "test_rows_total": 1015000,
+      "rows_no_feature_total": 99799,
+      "share": 0.0983,
+      "per_fold_min": 48,
+      "per_fold_max": 11643,
+      "rows_no_feature_correct": 1657,
+      "intercept_classes": [
+        "Building Maintenance"
+      ]
+    },
+    "linear_svm/baseline": {
+      "test_rows_total": 1015000,
+      "rows_no_feature_total": 17326,
+      "share": 0.0171,
+      "per_fold_min": 0,
+      "per_fold_max": 2815,
+      "rows_no_feature_correct": 285,
+      "intercept_classes": [
+        "Street Lighting & Signals"
+      ]
+    },
+    "linear_svm/descriptor_only": {
+      "test_rows_total": 1015000,
+      "rows_no_feature_total": 99799,
+      "share": 0.0983,
+      "per_fold_min": 48,
+      "per_fold_max": 11643,
+      "rows_no_feature_correct": 1657,
+      "intercept_classes": [
+        "Building Maintenance"
+      ]
+    }
+  }
+}

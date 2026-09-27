@@ -1,0 +1,20 @@
+Split : B - descriptor-disjoint
+Model : Linear SVM
+Test rows: 59,016
+
+                           precision    recall  f1-score   support
+
+     Building Maintenance     0.5692    0.9981    0.7249      4695
+     Graffiti & Vandalism     1.0000    1.0000    1.0000       309
+      Noise & Disturbance     0.9602    0.7702    0.8548      6668
+       Parking & Vehicles     0.9010    0.9997    0.9478     11370
+          Parks & Grounds     0.9975    0.8831    0.9368      3208
+    Public Health & Pests     0.9967    0.6552    0.7906      5939
+      Road Infrastructure     0.4265    0.8661    0.5715      9430
+Street Lighting & Signals     0.6948    0.9933    0.8177       745
+       Waste & Sanitation     1.0000    0.2868    0.4457     15528
+            Water & Sewer     1.0000    0.9769    0.9883      1124
+
+                 accuracy                         0.7232     59016
+                macro avg     0.8546    0.8429    0.8078     59016
+             weighted avg     0.8462    0.7232    0.7103     59016

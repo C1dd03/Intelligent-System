@@ -1,0 +1,27 @@
+{
+  "dataset_name": "311 Service Requests from 2020 to Present",
+  "source": "NYC Open Data",
+  "dataset_id": "erm2-nwe9",
+  "endpoint": "https://data.cityofnewyork.us/resource/erm2-nwe9.json",
+  "portal_url": "https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9",
+  "downloaded_at_utc": "2026-09-20T15:57:02+00:00",
+  "date_filter_min": "2024-01-01T00:00:00",
+  "top_n_complaint_types": 60,
+  "rows_per_type_cap": 6000,
+  "rows_downloaded": 360000,
+  "columns": [
+    "unique_key",
+    "created_date",
+    "complaint_type",
+    "descriptor",
+    "descriptor_2",
+    "location_type",
+    "agency",
+    "agency_name",
+    "borough",
+    "status",
+    "open_data_channel_type"
+  ],
+  "distinct_complaint_types": 60,
+  "note": "Public municipal service-request data. NOT university data and NOT confidential institutional complaint records."
+}

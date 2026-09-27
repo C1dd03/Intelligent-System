@@ -1,0 +1,5 @@
+model,model_label,n_test,accuracy,precision_macro,recall_macro,f1_macro,precision_weighted,recall_weighted,f1_weighted,vocabulary
+logistic_regression,Logistic Regression,1596,0.8327,0.8266,0.8209,0.8232,0.8342,0.8327,0.8329,74270
+decision_tree,Decision Tree,1596,0.6454,0.6236,0.6357,0.6287,0.6431,0.6454,0.6434,74270
+random_forest,Random Forest,1596,0.8039,0.8094,0.7771,0.788,0.8055,0.8039,0.8025,74270
+linear_svm,Linear SVM,1596,0.8415,0.837,0.8227,0.8285,0.842,0.8415,0.8411,74270

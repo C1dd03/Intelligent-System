@@ -1,0 +1,27 @@
+split,actual,predicted,rows,distinct_texts,distinct_descriptors,complaint_types,agencies,pct_of_actual
+descriptor_disjoint,Waste & Sanitation,Road Infrastructure,10797,12,5,"Illegal Dumping (6,000); Dirty Condition (4,797)","DSNY (10,797)",69.5
+descriptor_disjoint,Public Health & Pests,Building Maintenance,1972,8,2,"UNSANITARY CONDITION (1,970); Food Establishment (2)","HPD (1,970); DOHMH (2)",33.2
+descriptor_disjoint,Noise & Disturbance,Building Maintenance,1519,1,1,"Noise - Residential (1,519)","NYPD (1,519)",22.8
+descriptor_disjoint,Road Infrastructure,Parking & Vehicles,1249,3,3,"Traffic (1,228); Sidewalk Condition (20); Snow or Ice (1)","NYPD (1,228); DOT (19); NYC311-PRD (1)",13.2
+descriptor_disjoint,Waste & Sanitation,Noise & Disturbance,213,2,1,Dirty Condition (213),DSNY (213),1.4
+descriptor_disjoint,Parks & Grounds,Street Lighting & Signals,204,1,1,Overgrown Tree/Branches (204),DPR (204),6.4
+descriptor_disjoint,Parks & Grounds,Road Infrastructure,171,5,1,Maintenance or Facility (171),DPR (171),5.3
+descriptor_disjoint,Public Health & Pests,Street Lighting & Signals,75,1,1,Air Quality (75),DEP (75),1.3
+descriptor_disjoint,Waste & Sanitation,Building Maintenance,52,1,1,Dirty Condition (52),DSNY (52),0.3
+descriptor_disjoint,Water & Sewer,Street Lighting & Signals,26,1,1,Water System (26),DEP (26),2.3
+descriptor_disjoint,Noise & Disturbance,Road Infrastructure,13,1,1,Noise (13),DEP (13),0.2
+descriptor_disjoint,Waste & Sanitation,Public Health & Pests,13,1,1,Dirty Condition (13),DSNY (13),0.1
+descriptor_disjoint,Road Infrastructure,Street Lighting & Signals,11,3,1,Snow or Ice (11),DSNY (11),0.1
+descriptor_disjoint,Building Maintenance,Street Lighting & Signals,9,1,1,General Construction/Plumbing (9),DOB (9),0.2
+descriptor_disjoint,Street Lighting & Signals,Parks & Grounds,4,3,1,Traffic Signal Condition (4),DOT (4),0.5
+descriptor_disjoint,Parking & Vehicles,Building Maintenance,3,1,1,Illegal Parking (3),NYPD (3),0.0
+descriptor_disjoint,Road Infrastructure,Parks & Grounds,3,1,1,Root/Sewer/Sidewalk Condition (3),DPR (3),0.0
+descriptor_disjoint,Public Health & Pests,Road Infrastructure,1,1,1,Rodent (1),DOHMH (1),0.0
+descriptor_disjoint,Street Lighting & Signals,Building Maintenance,1,1,1,Traffic Signal Condition (1),DOT (1),0.1
+standard,Road Infrastructure,Parks & Grounds,623,2,2,Snow or Ice (477); Street Condition (146),DSNY (477); DOT (146),17.8
+standard,Noise & Disturbance,Public Health & Pests,286,1,1,Noise (286),DEP (286),4.5
+standard,Water & Sewer,Public Health & Pests,266,1,1,Sewer (266),DEP (266),16.6
+standard,Public Health & Pests,Road Infrastructure,81,1,1,Dead Animal (81),DSNY (81),2.2
+standard,Building Maintenance,Noise & Disturbance,37,1,1,General Construction/Plumbing (37),DOB (37),0.9
+standard,Road Infrastructure,Parking & Vehicles,20,1,1,Sidewalk Condition (20),DOT (19); NYC311-PRD (1),0.6
+standard,Building Maintenance,Public Health & Pests,8,1,1,General Construction/Plumbing (8),DOB (8),0.2

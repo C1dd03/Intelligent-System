@@ -1,0 +1,409 @@
+seed,fold,model,variant,actual,predicted,rows,actual_rows
+44,0,logistic_regression,baseline,Building Maintenance,Road Infrastructure,8,5398
+44,0,logistic_regression,baseline,Building Maintenance,Water & Sewer,87,5398
+44,0,logistic_regression,baseline,Noise & Disturbance,Building Maintenance,1519,5994
+44,0,logistic_regression,baseline,Noise & Disturbance,Public Health & Pests,15,5994
+44,0,logistic_regression,baseline,Noise & Disturbance,Road Infrastructure,13,5994
+44,0,logistic_regression,baseline,Parking & Vehicles,Parks & Grounds,280,6590
+44,0,logistic_regression,baseline,Parking & Vehicles,Public Health & Pests,15,6590
+44,0,logistic_regression,baseline,Parking & Vehicles,Road Infrastructure,1138,6590
+44,0,logistic_regression,baseline,Public Health & Pests,Building Maintenance,713,3001
+44,0,logistic_regression,baseline,Public Health & Pests,Road Infrastructure,22,3001
+44,0,logistic_regression,baseline,Public Health & Pests,Waste & Sanitation,2,3001
+44,0,logistic_regression,baseline,Road Infrastructure,Building Maintenance,7,6468
+44,0,logistic_regression,baseline,Road Infrastructure,Parks & Grounds,2287,6468
+44,0,logistic_regression,baseline,Street Lighting & Signals,Building Maintenance,14,5771
+44,0,logistic_regression,baseline,Street Lighting & Signals,Parks & Grounds,13,5771
+44,0,logistic_regression,baseline,Street Lighting & Signals,Public Health & Pests,3,5771
+44,0,logistic_regression,baseline,Street Lighting & Signals,Water & Sewer,70,5771
+44,0,logistic_regression,baseline,Waste & Sanitation,Building Maintenance,1,3838
+44,0,logistic_regression,baseline,Waste & Sanitation,Parks & Grounds,12,3838
+44,0,logistic_regression,baseline,Waste & Sanitation,Road Infrastructure,2640,3838
+44,0,logistic_regression,baseline,Water & Sewer,Parking & Vehicles,103,2424
+44,0,logistic_regression,descriptor_only,Building Maintenance,Parking & Vehicles,75,5398
+44,0,logistic_regression,descriptor_only,Building Maintenance,Parks & Grounds,3,5398
+44,0,logistic_regression,descriptor_only,Building Maintenance,Public Health & Pests,152,5398
+44,0,logistic_regression,descriptor_only,Building Maintenance,Road Infrastructure,8,5398
+44,0,logistic_regression,descriptor_only,Building Maintenance,Water & Sewer,665,5398
+44,0,logistic_regression,descriptor_only,Noise & Disturbance,Building Maintenance,2020,5994
+44,0,logistic_regression,descriptor_only,Noise & Disturbance,Public Health & Pests,6,5994
+44,0,logistic_regression,descriptor_only,Noise & Disturbance,Road Infrastructure,22,5994
+44,0,logistic_regression,descriptor_only,Parking & Vehicles,Parks & Grounds,438,6590
+44,0,logistic_regression,descriptor_only,Parking & Vehicles,Road Infrastructure,1138,6590
+44,0,logistic_regression,descriptor_only,Parks & Grounds,Building Maintenance,257,3233
+44,0,logistic_regression,descriptor_only,Parks & Grounds,Public Health & Pests,323,3233
+44,0,logistic_regression,descriptor_only,Public Health & Pests,Building Maintenance,1082,3001
+44,0,logistic_regression,descriptor_only,Public Health & Pests,Street Lighting & Signals,1,3001
+44,0,logistic_regression,descriptor_only,Public Health & Pests,Waste & Sanitation,376,3001
+44,0,logistic_regression,descriptor_only,Road Infrastructure,Building Maintenance,756,6468
+44,0,logistic_regression,descriptor_only,Road Infrastructure,Parking & Vehicles,20,6468
+44,0,logistic_regression,descriptor_only,Road Infrastructure,Parks & Grounds,498,6468
+44,0,logistic_regression,descriptor_only,Road Infrastructure,Public Health & Pests,1957,6468
+44,0,logistic_regression,descriptor_only,Road Infrastructure,Water & Sewer,6,6468
+44,0,logistic_regression,descriptor_only,Street Lighting & Signals,Building Maintenance,129,5771
+44,0,logistic_regression,descriptor_only,Street Lighting & Signals,Parks & Grounds,13,5771
+44,0,logistic_regression,descriptor_only,Street Lighting & Signals,Water & Sewer,1,5771
+44,0,logistic_regression,descriptor_only,Waste & Sanitation,Building Maintenance,135,3838
+44,0,logistic_regression,descriptor_only,Waste & Sanitation,Public Health & Pests,794,3838
+44,0,logistic_regression,descriptor_only,Waste & Sanitation,Road Infrastructure,1730,3838
+44,0,logistic_regression,descriptor_only,Water & Sewer,Building Maintenance,158,2424
+44,0,logistic_regression,descriptor_only,Water & Sewer,Parking & Vehicles,103,2424
+44,0,logistic_regression,descriptor_only,Water & Sewer,Public Health & Pests,1255,2424
+44,0,linear_svm,baseline,Building Maintenance,Noise & Disturbance,8,5398
+44,0,linear_svm,baseline,Building Maintenance,Waste & Sanitation,1,5398
+44,0,linear_svm,baseline,Building Maintenance,Water & Sewer,87,5398
+44,0,linear_svm,baseline,Noise & Disturbance,Building Maintenance,1519,5994
+44,0,linear_svm,baseline,Noise & Disturbance,Public Health & Pests,15,5994
+44,0,linear_svm,baseline,Noise & Disturbance,Road Infrastructure,13,5994
+44,0,linear_svm,baseline,Parking & Vehicles,Road Infrastructure,1138,6590
+44,0,linear_svm,baseline,Public Health & Pests,Building Maintenance,258,3001
+44,0,linear_svm,baseline,Public Health & Pests,Street Lighting & Signals,75,3001
+44,0,linear_svm,baseline,Public Health & Pests,Waste & Sanitation,2,3001
+44,0,linear_svm,baseline,Road Infrastructure,Parks & Grounds,2287,6468
+44,0,linear_svm,baseline,Road Infrastructure,Street Lighting & Signals,7,6468
+44,0,linear_svm,baseline,Road Infrastructure,Water & Sewer,6,6468
+44,0,linear_svm,baseline,Street Lighting & Signals,Parks & Grounds,2,5771
+44,0,linear_svm,baseline,Street Lighting & Signals,Water & Sewer,80,5771
+44,0,linear_svm,baseline,Waste & Sanitation,Parks & Grounds,12,3838
+44,0,linear_svm,baseline,Waste & Sanitation,Road Infrastructure,2608,3838
+44,0,linear_svm,baseline,Water & Sewer,Building Maintenance,132,2424
+44,0,linear_svm,baseline,Water & Sewer,Parking & Vehicles,103,2424
+44,0,linear_svm,baseline,Water & Sewer,Street Lighting & Signals,26,2424
+44,0,linear_svm,descriptor_only,Building Maintenance,Parking & Vehicles,75,5398
+44,0,linear_svm,descriptor_only,Building Maintenance,Parks & Grounds,3,5398
+44,0,linear_svm,descriptor_only,Building Maintenance,Public Health & Pests,174,5398
+44,0,linear_svm,descriptor_only,Building Maintenance,Road Infrastructure,8,5398
+44,0,linear_svm,descriptor_only,Building Maintenance,Water & Sewer,520,5398
+44,0,linear_svm,descriptor_only,Noise & Disturbance,Building Maintenance,2020,5994
+44,0,linear_svm,descriptor_only,Noise & Disturbance,Public Health & Pests,6,5994
+44,0,linear_svm,descriptor_only,Noise & Disturbance,Road Infrastructure,22,5994
+44,0,linear_svm,descriptor_only,Parking & Vehicles,Parks & Grounds,280,6590
+44,0,linear_svm,descriptor_only,Parking & Vehicles,Road Infrastructure,1138,6590
+44,0,linear_svm,descriptor_only,Parks & Grounds,Building Maintenance,93,3233
+44,0,linear_svm,descriptor_only,Parks & Grounds,Noise & Disturbance,18,3233
+44,0,linear_svm,descriptor_only,Parks & Grounds,Public Health & Pests,305,3233
+44,0,linear_svm,descriptor_only,Public Health & Pests,Building Maintenance,1082,3001
+44,0,linear_svm,descriptor_only,Public Health & Pests,Street Lighting & Signals,1,3001
+44,0,linear_svm,descriptor_only,Public Health & Pests,Waste & Sanitation,376,3001
+44,0,linear_svm,descriptor_only,Road Infrastructure,Building Maintenance,756,6468
+44,0,linear_svm,descriptor_only,Road Infrastructure,Parking & Vehicles,20,6468
+44,0,linear_svm,descriptor_only,Road Infrastructure,Parks & Grounds,498,6468
+44,0,linear_svm,descriptor_only,Road Infrastructure,Public Health & Pests,1790,6468
+44,0,linear_svm,descriptor_only,Road Infrastructure,Water & Sewer,6,6468
+44,0,linear_svm,descriptor_only,Street Lighting & Signals,Building Maintenance,20,5771
+44,0,linear_svm,descriptor_only,Street Lighting & Signals,Parks & Grounds,3,5771
+44,0,linear_svm,descriptor_only,Street Lighting & Signals,Road Infrastructure,22,5771
+44,0,linear_svm,descriptor_only,Street Lighting & Signals,Water & Sewer,80,5771
+44,0,linear_svm,descriptor_only,Waste & Sanitation,Building Maintenance,135,3838
+44,0,linear_svm,descriptor_only,Waste & Sanitation,Road Infrastructure,2524,3838
+44,0,linear_svm,descriptor_only,Water & Sewer,Building Maintenance,132,2424
+44,0,linear_svm,descriptor_only,Water & Sewer,Parking & Vehicles,103,2424
+44,0,linear_svm,descriptor_only,Water & Sewer,Public Health & Pests,1255,2424
+44,0,linear_svm,descriptor_only,Water & Sewer,Street Lighting & Signals,26,2424
+44,1,logistic_regression,baseline,Building Maintenance,Public Health & Pests,569,3858
+44,1,logistic_regression,baseline,Graffiti & Vandalism,Building Maintenance,3334,5620
+44,1,logistic_regression,baseline,Graffiti & Vandalism,Public Health & Pests,2286,5620
+44,1,logistic_regression,baseline,Noise & Disturbance,Parking & Vehicles,1018,5540
+44,1,logistic_regression,baseline,Noise & Disturbance,Parks & Grounds,624,5540
+44,1,logistic_regression,baseline,Noise & Disturbance,Public Health & Pests,766,5540
+44,1,logistic_regression,baseline,Parking & Vehicles,Parks & Grounds,4978,5443
+44,1,logistic_regression,baseline,Public Health & Pests,Building Maintenance,905,3324
+44,1,logistic_regression,baseline,Road Infrastructure,Building Maintenance,15,7442
+44,1,logistic_regression,baseline,Road Infrastructure,Parking & Vehicles,2314,7442
+44,1,logistic_regression,baseline,Road Infrastructure,Parks & Grounds,517,7442
+44,1,logistic_regression,baseline,Road Infrastructure,Public Health & Pests,109,7442
+44,1,logistic_regression,baseline,Road Infrastructure,Street Lighting & Signals,21,7442
+44,1,logistic_regression,baseline,Street Lighting & Signals,Building Maintenance,8,127
+44,1,logistic_regression,baseline,Street Lighting & Signals,Parks & Grounds,6,127
+44,1,logistic_regression,baseline,Waste & Sanitation,Building Maintenance,13,545
+44,1,logistic_regression,baseline,Waste & Sanitation,Parks & Grounds,101,545
+44,1,logistic_regression,baseline,Waste & Sanitation,Road Infrastructure,43,545
+44,1,logistic_regression,baseline,Water & Sewer,Public Health & Pests,23,1127
+44,1,logistic_regression,descriptor_only,Building Maintenance,Street Lighting & Signals,365,3858
+44,1,logistic_regression,descriptor_only,Graffiti & Vandalism,Building Maintenance,5620,5620
+44,1,logistic_regression,descriptor_only,Noise & Disturbance,Public Health & Pests,766,5540
+44,1,logistic_regression,descriptor_only,Parking & Vehicles,Building Maintenance,5036,5443
+44,1,logistic_regression,descriptor_only,Parks & Grounds,Building Maintenance,3418,6913
+44,1,logistic_regression,descriptor_only,Public Health & Pests,Building Maintenance,22,3324
+44,1,logistic_regression,descriptor_only,Public Health & Pests,Parking & Vehicles,1,3324
+44,1,logistic_regression,descriptor_only,Public Health & Pests,Water & Sewer,5,3324
+44,1,logistic_regression,descriptor_only,Road Infrastructure,Building Maintenance,819,7442
+44,1,logistic_regression,descriptor_only,Road Infrastructure,Parks & Grounds,531,7442
+44,1,logistic_regression,descriptor_only,Road Infrastructure,Street Lighting & Signals,21,7442
+44,1,logistic_regression,descriptor_only,Street Lighting & Signals,Building Maintenance,8,127
+44,1,logistic_regression,descriptor_only,Street Lighting & Signals,Parks & Grounds,7,127
+44,1,logistic_regression,descriptor_only,Waste & Sanitation,Building Maintenance,157,545
+44,1,logistic_regression,descriptor_only,Water & Sewer,Public Health & Pests,23,1127
+44,1,linear_svm,baseline,Building Maintenance,Public Health & Pests,621,3858
+44,1,linear_svm,baseline,Graffiti & Vandalism,Building Maintenance,799,5620
+44,1,linear_svm,baseline,Graffiti & Vandalism,Public Health & Pests,2286,5620
+44,1,linear_svm,baseline,Graffiti & Vandalism,Street Lighting & Signals,2535,5620
+44,1,linear_svm,baseline,Noise & Disturbance,Parks & Grounds,624,5540
+44,1,linear_svm,baseline,Noise & Disturbance,Public Health & Pests,1784,5540
+44,1,linear_svm,baseline,Parking & Vehicles,Public Health & Pests,58,5443
+44,1,linear_svm,baseline,Parking & Vehicles,Waste & Sanitation,4978,5443
+44,1,linear_svm,baseline,Public Health & Pests,Building Maintenance,905,3324
+44,1,linear_svm,baseline,Road Infrastructure,Parking & Vehicles,1634,7442
+44,1,linear_svm,baseline,Road Infrastructure,Parks & Grounds,511,7442
+44,1,linear_svm,baseline,Road Infrastructure,Public Health & Pests,799,7442
+44,1,linear_svm,baseline,Road Infrastructure,Street Lighting & Signals,26,7442
+44,1,linear_svm,baseline,Road Infrastructure,Waste & Sanitation,6,7442
+44,1,linear_svm,baseline,Street Lighting & Signals,Parks & Grounds,6,127
+44,1,linear_svm,baseline,Waste & Sanitation,Building Maintenance,13,545
+44,1,linear_svm,baseline,Waste & Sanitation,Road Infrastructure,41,545
+44,1,linear_svm,baseline,Water & Sewer,Public Health & Pests,23,1127
+44,1,linear_svm,descriptor_only,Building Maintenance,Public Health & Pests,569,3858
+44,1,linear_svm,descriptor_only,Building Maintenance,Street Lighting & Signals,365,3858
+44,1,linear_svm,descriptor_only,Graffiti & Vandalism,Building Maintenance,5620,5620
+44,1,linear_svm,descriptor_only,Noise & Disturbance,Public Health & Pests,766,5540
+44,1,linear_svm,descriptor_only,Parking & Vehicles,Building Maintenance,4978,5443
+44,1,linear_svm,descriptor_only,Parks & Grounds,Building Maintenance,3431,6913
+44,1,linear_svm,descriptor_only,Parks & Grounds,Street Lighting & Signals,404,6913
+44,1,linear_svm,descriptor_only,Public Health & Pests,Building Maintenance,22,3324
+44,1,linear_svm,descriptor_only,Public Health & Pests,Parking & Vehicles,1,3324
+44,1,linear_svm,descriptor_only,Public Health & Pests,Water & Sewer,5,3324
+44,1,linear_svm,descriptor_only,Road Infrastructure,Building Maintenance,819,7442
+44,1,linear_svm,descriptor_only,Road Infrastructure,Noise & Disturbance,1253,7442
+44,1,linear_svm,descriptor_only,Road Infrastructure,Parks & Grounds,531,7442
+44,1,linear_svm,descriptor_only,Road Infrastructure,Street Lighting & Signals,21,7442
+44,1,linear_svm,descriptor_only,Street Lighting & Signals,Building Maintenance,8,127
+44,1,linear_svm,descriptor_only,Street Lighting & Signals,Parking & Vehicles,1,127
+44,1,linear_svm,descriptor_only,Street Lighting & Signals,Parks & Grounds,6,127
+44,1,linear_svm,descriptor_only,Waste & Sanitation,Building Maintenance,157,545
+44,1,linear_svm,descriptor_only,Water & Sewer,Public Health & Pests,23,1127
+44,2,logistic_regression,baseline,Building Maintenance,Public Health & Pests,99,4672
+44,2,logistic_regression,baseline,Building Maintenance,Road Infrastructure,152,4672
+44,2,logistic_regression,baseline,Building Maintenance,Street Lighting & Signals,42,4672
+44,2,logistic_regression,baseline,Building Maintenance,Water & Sewer,50,4672
+44,2,logistic_regression,baseline,Noise & Disturbance,Building Maintenance,37,1736
+44,2,logistic_regression,baseline,Noise & Disturbance,Public Health & Pests,3,1736
+44,2,logistic_regression,baseline,Parking & Vehicles,Public Health & Pests,578,6173
+44,2,logistic_regression,baseline,Parks & Grounds,Road Infrastructure,96,2222
+44,2,logistic_regression,baseline,Parks & Grounds,Street Lighting & Signals,59,2222
+44,2,logistic_regression,baseline,Public Health & Pests,Building Maintenance,531,3708
+44,2,logistic_regression,baseline,Road Infrastructure,Parking & Vehicles,1019,4970
+44,2,logistic_regression,baseline,Road Infrastructure,Parks & Grounds,469,4970
+44,2,logistic_regression,baseline,Road Infrastructure,Public Health & Pests,127,4970
+44,2,logistic_regression,baseline,Road Infrastructure,Street Lighting & Signals,2782,4970
+44,2,logistic_regression,baseline,Road Infrastructure,Waste & Sanitation,23,4970
+44,2,logistic_regression,baseline,Street Lighting & Signals,Building Maintenance,1,1279
+44,2,logistic_regression,baseline,Street Lighting & Signals,Waste & Sanitation,5,1279
+44,2,logistic_regression,baseline,Waste & Sanitation,Public Health & Pests,226,10962
+44,2,logistic_regression,baseline,Waste & Sanitation,Road Infrastructure,5970,10962
+44,2,logistic_regression,baseline,Water & Sewer,Building Maintenance,846,3778
+44,2,logistic_regression,baseline,Water & Sewer,Public Health & Pests,266,3778
+44,2,logistic_regression,baseline,Water & Sewer,Street Lighting & Signals,6,3778
+44,2,logistic_regression,descriptor_only,Building Maintenance,Public Health & Pests,99,4672
+44,2,logistic_regression,descriptor_only,Building Maintenance,Road Infrastructure,152,4672
+44,2,logistic_regression,descriptor_only,Building Maintenance,Street Lighting & Signals,9,4672
+44,2,logistic_regression,descriptor_only,Building Maintenance,Water & Sewer,50,4672
+44,2,logistic_regression,descriptor_only,Noise & Disturbance,Public Health & Pests,7,1736
+44,2,logistic_regression,descriptor_only,Parking & Vehicles,Road Infrastructure,578,6173
+44,2,logistic_regression,descriptor_only,Parks & Grounds,Parking & Vehicles,96,2222
+44,2,logistic_regression,descriptor_only,Parks & Grounds,Public Health & Pests,788,2222
+44,2,logistic_regression,descriptor_only,Parks & Grounds,Street Lighting & Signals,59,2222
+44,2,logistic_regression,descriptor_only,Public Health & Pests,Building Maintenance,863,3708
+44,2,logistic_regression,descriptor_only,Road Infrastructure,Building Maintenance,4877,4970
+44,2,logistic_regression,descriptor_only,Road Infrastructure,Public Health & Pests,9,4970
+44,2,logistic_regression,descriptor_only,Road Infrastructure,Waste & Sanitation,1,4970
+44,2,logistic_regression,descriptor_only,Street Lighting & Signals,Building Maintenance,2,1279
+44,2,logistic_regression,descriptor_only,Street Lighting & Signals,Road Infrastructure,5,1279
+44,2,logistic_regression,descriptor_only,Waste & Sanitation,Noise & Disturbance,497,10962
+44,2,logistic_regression,descriptor_only,Waste & Sanitation,Road Infrastructure,2692,10962
+44,2,logistic_regression,descriptor_only,Water & Sewer,Building Maintenance,1447,3778
+44,2,logistic_regression,descriptor_only,Water & Sewer,Public Health & Pests,266,3778
+44,2,logistic_regression,descriptor_only,Water & Sewer,Street Lighting & Signals,6,3778
+44,2,linear_svm,baseline,Building Maintenance,Public Health & Pests,99,4672
+44,2,linear_svm,baseline,Building Maintenance,Road Infrastructure,152,4672
+44,2,linear_svm,baseline,Building Maintenance,Street Lighting & Signals,42,4672
+44,2,linear_svm,baseline,Building Maintenance,Water & Sewer,50,4672
+44,2,linear_svm,baseline,Noise & Disturbance,Building Maintenance,4,1736
+44,2,linear_svm,baseline,Noise & Disturbance,Public Health & Pests,18,1736
+44,2,linear_svm,baseline,Parking & Vehicles,Public Health & Pests,578,6173
+44,2,linear_svm,baseline,Parks & Grounds,Road Infrastructure,96,2222
+44,2,linear_svm,baseline,Parks & Grounds,Street Lighting & Signals,59,2222
+44,2,linear_svm,baseline,Public Health & Pests,Building Maintenance,519,3708
+44,2,linear_svm,baseline,Public Health & Pests,Noise & Disturbance,56,3708
+44,2,linear_svm,baseline,Road Infrastructure,Parks & Grounds,9,4970
+44,2,linear_svm,baseline,Road Infrastructure,Public Health & Pests,1606,4970
+44,2,linear_svm,baseline,Road Infrastructure,Street Lighting & Signals,2782,4970
+44,2,linear_svm,baseline,Road Infrastructure,Waste & Sanitation,23,4970
+44,2,linear_svm,baseline,Street Lighting & Signals,Waste & Sanitation,4,1279
+44,2,linear_svm,baseline,Street Lighting & Signals,Water & Sewer,1,1279
+44,2,linear_svm,baseline,Waste & Sanitation,Noise & Disturbance,484,10962
+44,2,linear_svm,baseline,Waste & Sanitation,Public Health & Pests,13,10962
+44,2,linear_svm,baseline,Waste & Sanitation,Road Infrastructure,5233,10962
+44,2,linear_svm,baseline,Water & Sewer,Building Maintenance,1447,3778
+44,2,linear_svm,baseline,Water & Sewer,Public Health & Pests,266,3778
+44,2,linear_svm,baseline,Water & Sewer,Street Lighting & Signals,470,3778
+44,2,linear_svm,descriptor_only,Building Maintenance,Public Health & Pests,99,4672
+44,2,linear_svm,descriptor_only,Building Maintenance,Road Infrastructure,152,4672
+44,2,linear_svm,descriptor_only,Building Maintenance,Street Lighting & Signals,16,4672
+44,2,linear_svm,descriptor_only,Building Maintenance,Water & Sewer,50,4672
+44,2,linear_svm,descriptor_only,Noise & Disturbance,Public Health & Pests,7,1736
+44,2,linear_svm,descriptor_only,Parking & Vehicles,Road Infrastructure,578,6173
+44,2,linear_svm,descriptor_only,Parks & Grounds,Public Health & Pests,788,2222
+44,2,linear_svm,descriptor_only,Parks & Grounds,Street Lighting & Signals,155,2222
+44,2,linear_svm,descriptor_only,Public Health & Pests,Building Maintenance,855,3708
+44,2,linear_svm,descriptor_only,Public Health & Pests,Waste & Sanitation,8,3708
+44,2,linear_svm,descriptor_only,Road Infrastructure,Building Maintenance,4740,4970
+44,2,linear_svm,descriptor_only,Road Infrastructure,Public Health & Pests,9,4970
+44,2,linear_svm,descriptor_only,Road Infrastructure,Waste & Sanitation,74,4970
+44,2,linear_svm,descriptor_only,Street Lighting & Signals,Building Maintenance,1,1279
+44,2,linear_svm,descriptor_only,Street Lighting & Signals,Road Infrastructure,4,1279
+44,2,linear_svm,descriptor_only,Waste & Sanitation,Noise & Disturbance,497,10962
+44,2,linear_svm,descriptor_only,Waste & Sanitation,Public Health & Pests,1978,10962
+44,2,linear_svm,descriptor_only,Waste & Sanitation,Road Infrastructure,714,10962
+44,2,linear_svm,descriptor_only,Water & Sewer,Building Maintenance,1447,3778
+44,2,linear_svm,descriptor_only,Water & Sewer,Public Health & Pests,266,3778
+44,2,linear_svm,descriptor_only,Water & Sewer,Street Lighting & Signals,470,3778
+44,3,logistic_regression,baseline,Building Maintenance,Noise & Disturbance,37,5785
+44,3,logistic_regression,baseline,Noise & Disturbance,Building Maintenance,33,10071
+44,3,logistic_regression,baseline,Noise & Disturbance,Parking & Vehicles,5,10071
+44,3,logistic_regression,baseline,Parking & Vehicles,Public Health & Pests,41,2059
+44,3,logistic_regression,baseline,Parks & Grounds,Waste & Sanitation,9,1209
+44,3,logistic_regression,baseline,Public Health & Pests,Building Maintenance,2,4256
+44,3,logistic_regression,baseline,Public Health & Pests,Road Infrastructure,32,4256
+44,3,logistic_regression,baseline,Public Health & Pests,Waste & Sanitation,2,4256
+44,3,logistic_regression,baseline,Public Health & Pests,Water & Sewer,2,4256
+44,3,logistic_regression,baseline,Road Infrastructure,Parking & Vehicles,728,1888
+44,3,logistic_regression,baseline,Road Infrastructure,Parks & Grounds,208,1888
+44,3,logistic_regression,baseline,Road Infrastructure,Street Lighting & Signals,6,1888
+44,3,logistic_regression,baseline,Road Infrastructure,Waste & Sanitation,535,1888
+44,3,logistic_regression,baseline,Road Infrastructure,Water & Sewer,11,1888
+44,3,logistic_regression,baseline,Street Lighting & Signals,Building Maintenance,35,4294
+44,3,logistic_regression,baseline,Street Lighting & Signals,Water & Sewer,2,4294
+44,3,logistic_regression,baseline,Waste & Sanitation,Building Maintenance,290,6889
+44,3,logistic_regression,baseline,Waste & Sanitation,Public Health & Pests,1519,6889
+44,3,logistic_regression,baseline,Waste & Sanitation,Road Infrastructure,3969,6889
+44,3,logistic_regression,baseline,Water & Sewer,Building Maintenance,157,3807
+44,3,logistic_regression,baseline,Water & Sewer,Parks & Grounds,728,3807
+44,3,logistic_regression,descriptor_only,Building Maintenance,Public Health & Pests,37,5785
+44,3,logistic_regression,descriptor_only,Building Maintenance,Street Lighting & Signals,128,5785
+44,3,logistic_regression,descriptor_only,Building Maintenance,Water & Sewer,90,5785
+44,3,logistic_regression,descriptor_only,Noise & Disturbance,Building Maintenance,7,10071
+44,3,logistic_regression,descriptor_only,Noise & Disturbance,Waste & Sanitation,36,10071
+44,3,logistic_regression,descriptor_only,Parking & Vehicles,Building Maintenance,137,2059
+44,3,logistic_regression,descriptor_only,Parking & Vehicles,Noise & Disturbance,2,2059
+44,3,logistic_regression,descriptor_only,Parking & Vehicles,Water & Sewer,1491,2059
+44,3,logistic_regression,descriptor_only,Parks & Grounds,Public Health & Pests,491,1209
+44,3,logistic_regression,descriptor_only,Parks & Grounds,Waste & Sanitation,275,1209
+44,3,logistic_regression,descriptor_only,Public Health & Pests,Building Maintenance,101,4256
+44,3,logistic_regression,descriptor_only,Public Health & Pests,Water & Sewer,16,4256
+44,3,logistic_regression,descriptor_only,Road Infrastructure,Building Maintenance,150,1888
+44,3,logistic_regression,descriptor_only,Road Infrastructure,Parking & Vehicles,728,1888
+44,3,logistic_regression,descriptor_only,Road Infrastructure,Public Health & Pests,59,1888
+44,3,logistic_regression,descriptor_only,Road Infrastructure,Street Lighting & Signals,6,1888
+44,3,logistic_regression,descriptor_only,Road Infrastructure,Waste & Sanitation,535,1888
+44,3,logistic_regression,descriptor_only,Road Infrastructure,Water & Sewer,11,1888
+44,3,logistic_regression,descriptor_only,Street Lighting & Signals,Building Maintenance,44,4294
+44,3,logistic_regression,descriptor_only,Street Lighting & Signals,Water & Sewer,2,4294
+44,3,logistic_regression,descriptor_only,Waste & Sanitation,Building Maintenance,416,6889
+44,3,logistic_regression,descriptor_only,Waste & Sanitation,Public Health & Pests,5362,6889
+44,3,logistic_regression,descriptor_only,Water & Sewer,Building Maintenance,157,3807
+44,3,logistic_regression,descriptor_only,Water & Sewer,Public Health & Pests,728,3807
+44,3,linear_svm,baseline,Building Maintenance,Noise & Disturbance,37,5785
+44,3,linear_svm,baseline,Noise & Disturbance,Building Maintenance,33,10071
+44,3,linear_svm,baseline,Noise & Disturbance,Public Health & Pests,5,10071
+44,3,linear_svm,baseline,Parking & Vehicles,Public Health & Pests,57,2059
+44,3,linear_svm,baseline,Public Health & Pests,Road Infrastructure,4,4256
+44,3,linear_svm,baseline,Road Infrastructure,Parking & Vehicles,728,1888
+44,3,linear_svm,baseline,Road Infrastructure,Parks & Grounds,208,1888
+44,3,linear_svm,baseline,Road Infrastructure,Public Health & Pests,535,1888
+44,3,linear_svm,baseline,Road Infrastructure,Street Lighting & Signals,17,1888
+44,3,linear_svm,baseline,Street Lighting & Signals,Building Maintenance,11,4294
+44,3,linear_svm,baseline,Street Lighting & Signals,Public Health & Pests,1,4294
+44,3,linear_svm,baseline,Waste & Sanitation,Building Maintenance,126,6889
+44,3,linear_svm,baseline,Waste & Sanitation,Public Health & Pests,1480,6889
+44,3,linear_svm,baseline,Waste & Sanitation,Road Infrastructure,3882,6889
+44,3,linear_svm,baseline,Water & Sewer,Building Maintenance,157,3807
+44,3,linear_svm,descriptor_only,Building Maintenance,Parks & Grounds,107,5785
+44,3,linear_svm,descriptor_only,Building Maintenance,Street Lighting & Signals,225,5785
+44,3,linear_svm,descriptor_only,Building Maintenance,Water & Sewer,19,5785
+44,3,linear_svm,descriptor_only,Noise & Disturbance,Building Maintenance,7,10071
+44,3,linear_svm,descriptor_only,Noise & Disturbance,Waste & Sanitation,36,10071
+44,3,linear_svm,descriptor_only,Parking & Vehicles,Building Maintenance,52,2059
+44,3,linear_svm,descriptor_only,Parking & Vehicles,Street Lighting & Signals,194,2059
+44,3,linear_svm,descriptor_only,Parking & Vehicles,Water & Sewer,1491,2059
+44,3,linear_svm,descriptor_only,Parks & Grounds,Public Health & Pests,684,1209
+44,3,linear_svm,descriptor_only,Parks & Grounds,Waste & Sanitation,82,1209
+44,3,linear_svm,descriptor_only,Public Health & Pests,Building Maintenance,101,4256
+44,3,linear_svm,descriptor_only,Public Health & Pests,Noise & Disturbance,16,4256
+44,3,linear_svm,descriptor_only,Road Infrastructure,Building Maintenance,150,1888
+44,3,linear_svm,descriptor_only,Road Infrastructure,Parking & Vehicles,728,1888
+44,3,linear_svm,descriptor_only,Road Infrastructure,Parks & Grounds,59,1888
+44,3,linear_svm,descriptor_only,Road Infrastructure,Street Lighting & Signals,17,1888
+44,3,linear_svm,descriptor_only,Road Infrastructure,Waste & Sanitation,535,1888
+44,3,linear_svm,descriptor_only,Street Lighting & Signals,Building Maintenance,36,4294
+44,3,linear_svm,descriptor_only,Street Lighting & Signals,Parks & Grounds,1,4294
+44,3,linear_svm,descriptor_only,Waste & Sanitation,Building Maintenance,416,6889
+44,3,linear_svm,descriptor_only,Waste & Sanitation,Public Health & Pests,5362,6889
+44,3,linear_svm,descriptor_only,Water & Sewer,Building Maintenance,157,3807
+44,4,logistic_regression,baseline,Building Maintenance,Parking & Vehicles,77,5287
+44,4,logistic_regression,baseline,Building Maintenance,Public Health & Pests,1,5287
+44,4,logistic_regression,baseline,Parking & Vehicles,Building Maintenance,14,4735
+44,4,logistic_regression,baseline,Parks & Grounds,Road Infrastructure,1654,10423
+44,4,logistic_regression,baseline,Parks & Grounds,Street Lighting & Signals,204,10423
+44,4,logistic_regression,baseline,Public Health & Pests,Building Maintenance,2023,10711
+44,4,logistic_regression,baseline,Public Health & Pests,Water & Sewer,12,10711
+44,4,logistic_regression,baseline,Road Infrastructure,Building Maintenance,1200,4232
+44,4,logistic_regression,baseline,Road Infrastructure,Parking & Vehicles,3,4232
+44,4,logistic_regression,baseline,Road Infrastructure,Waste & Sanitation,1093,4232
+44,4,logistic_regression,baseline,Waste & Sanitation,Building Maintenance,52,1766
+44,4,logistic_regression,baseline,Waste & Sanitation,Road Infrastructure,217,1766
+44,4,logistic_regression,descriptor_only,Building Maintenance,Parking & Vehicles,77,5287
+44,4,logistic_regression,descriptor_only,Building Maintenance,Public Health & Pests,1,5287
+44,4,logistic_regression,descriptor_only,Building Maintenance,Street Lighting & Signals,91,5287
+44,4,logistic_regression,descriptor_only,Noise & Disturbance,Building Maintenance,7,1659
+44,4,logistic_regression,descriptor_only,Parking & Vehicles,Building Maintenance,14,4735
+44,4,logistic_regression,descriptor_only,Parking & Vehicles,Waste & Sanitation,106,4735
+44,4,logistic_regression,descriptor_only,Parks & Grounds,Building Maintenance,26,10423
+44,4,logistic_regression,descriptor_only,Parks & Grounds,Noise & Disturbance,40,10423
+44,4,logistic_regression,descriptor_only,Parks & Grounds,Road Infrastructure,1200,10423
+44,4,logistic_regression,descriptor_only,Parks & Grounds,Street Lighting & Signals,597,10423
+44,4,logistic_regression,descriptor_only,Public Health & Pests,Building Maintenance,1969,10711
+44,4,logistic_regression,descriptor_only,Public Health & Pests,Parks & Grounds,88,10711
+44,4,logistic_regression,descriptor_only,Road Infrastructure,Building Maintenance,1518,4232
+44,4,logistic_regression,descriptor_only,Road Infrastructure,Parking & Vehicles,19,4232
+44,4,logistic_regression,descriptor_only,Road Infrastructure,Waste & Sanitation,1093,4232
+44,4,logistic_regression,descriptor_only,Street Lighting & Signals,Building Maintenance,30,529
+44,4,logistic_regression,descriptor_only,Waste & Sanitation,Building Maintenance,54,1766
+44,4,logistic_regression,descriptor_only,Waste & Sanitation,Street Lighting & Signals,215,1766
+44,4,logistic_regression,descriptor_only,Water & Sewer,Building Maintenance,603,864
+44,4,linear_svm,baseline,Building Maintenance,Parking & Vehicles,77,5287
+44,4,linear_svm,baseline,Building Maintenance,Public Health & Pests,1,5287
+44,4,linear_svm,baseline,Building Maintenance,Street Lighting & Signals,3,5287
+44,4,linear_svm,baseline,Parking & Vehicles,Building Maintenance,14,4735
+44,4,linear_svm,baseline,Parking & Vehicles,Public Health & Pests,106,4735
+44,4,linear_svm,baseline,Parks & Grounds,Road Infrastructure,1734,10423
+44,4,linear_svm,baseline,Parks & Grounds,Street Lighting & Signals,252,10423
+44,4,linear_svm,baseline,Public Health & Pests,Building Maintenance,2023,10711
+44,4,linear_svm,baseline,Public Health & Pests,Water & Sewer,12,10711
+44,4,linear_svm,baseline,Road Infrastructure,Building Maintenance,1200,4232
+44,4,linear_svm,baseline,Road Infrastructure,Parking & Vehicles,1,4232
+44,4,linear_svm,baseline,Road Infrastructure,Public Health & Pests,2,4232
+44,4,linear_svm,baseline,Road Infrastructure,Waste & Sanitation,1093,4232
+44,4,linear_svm,baseline,Waste & Sanitation,Building Maintenance,52,1766
+44,4,linear_svm,baseline,Waste & Sanitation,Road Infrastructure,215,1766
+44,4,linear_svm,baseline,Water & Sewer,Road Infrastructure,66,864
+44,4,linear_svm,descriptor_only,Building Maintenance,Parking & Vehicles,77,5287
+44,4,linear_svm,descriptor_only,Building Maintenance,Public Health & Pests,1,5287
+44,4,linear_svm,descriptor_only,Building Maintenance,Street Lighting & Signals,94,5287
+44,4,linear_svm,descriptor_only,Parking & Vehicles,Building Maintenance,14,4735
+44,4,linear_svm,descriptor_only,Parking & Vehicles,Road Infrastructure,289,4735
+44,4,linear_svm,descriptor_only,Parking & Vehicles,Waste & Sanitation,106,4735
+44,4,linear_svm,descriptor_only,Parks & Grounds,Building Maintenance,10,10423
+44,4,linear_svm,descriptor_only,Parks & Grounds,Noise & Disturbance,53,10423
+44,4,linear_svm,descriptor_only,Parks & Grounds,Road Infrastructure,1200,10423
+44,4,linear_svm,descriptor_only,Parks & Grounds,Street Lighting & Signals,889,10423
+44,4,linear_svm,descriptor_only,Public Health & Pests,Building Maintenance,1966,10711
+44,4,linear_svm,descriptor_only,Public Health & Pests,Parks & Grounds,2516,10711
+44,4,linear_svm,descriptor_only,Public Health & Pests,Street Lighting & Signals,3,10711
+44,4,linear_svm,descriptor_only,Road Infrastructure,Building Maintenance,1520,4232
+44,4,linear_svm,descriptor_only,Road Infrastructure,Parking & Vehicles,17,4232
+44,4,linear_svm,descriptor_only,Road Infrastructure,Waste & Sanitation,1093,4232
+44,4,linear_svm,descriptor_only,Street Lighting & Signals,Building Maintenance,30,529
+44,4,linear_svm,descriptor_only,Waste & Sanitation,Building Maintenance,54,1766
+44,4,linear_svm,descriptor_only,Waste & Sanitation,Street Lighting & Signals,215,1766
+44,4,linear_svm,descriptor_only,Water & Sewer,Building Maintenance,603,864
+44,4,linear_svm,descriptor_only,Water & Sewer,Road Infrastructure,66,864

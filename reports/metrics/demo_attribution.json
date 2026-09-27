@@ -1,0 +1,839 @@
+{
+  "created_at_utc": "2026-09-25T15:26:46+00:00",
+  "model": "complaint_pipeline.joblib",
+  "threshold": 0.65,
+  "folds": 3,
+  "vocabulary_size": 2985,
+  "predict_proba_reconstruction_matches": true,
+  "results": [
+    {
+      "text": "there is a large pothole on the main road near the bus stop",
+      "normalized": "there is a large pothole on the main road near the bus stop",
+      "expected_assumption": "Road Infrastructure",
+      "shipped_category": "Road Infrastructure",
+      "shipped_confidence": 0.9959,
+      "shipped_department": "Public Works Department",
+      "outcome": "routed",
+      "verdict": "correct",
+      "top3": [
+        [
+          "Road Infrastructure",
+          0.9959
+        ],
+        [
+          "Parking & Vehicles",
+          0.0023
+        ],
+        [
+          "Building Maintenance",
+          0.0007
+        ]
+      ],
+      "raw_decision_top": "Road Infrastructure",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        0.084,
+        0.116,
+        0.074
+      ],
+      "fold_raw_reference": [
+        -0.583,
+        -0.593,
+        -0.607
+      ],
+      "words_after_stopwords": [
+        "large",
+        "pothole",
+        "main",
+        "road",
+        "near",
+        "bus",
+        "stop"
+      ],
+      "in_vocabulary_words": [
+        "pothole",
+        "main",
+        "bus",
+        "stop"
+      ],
+      "out_of_vocabulary_words": [
+        "large",
+        "near",
+        "road"
+      ],
+      "active_features": [
+        "pothole",
+        "main",
+        "bus",
+        "stop",
+        "bus stop"
+      ],
+      "reference": "Parking & Vehicles",
+      "fold_margins": [
+        0.6669,
+        0.7086,
+        0.6809
+      ],
+      "mean_margin": 0.6855,
+      "mean_intercept_diff": 0.2371,
+      "top_toward_predicted": [
+        [
+          "pothole",
+          0.535
+        ],
+        [
+          "bus stop",
+          0.116
+        ],
+        [
+          "stop",
+          0.048
+        ]
+      ],
+      "top_toward_reference": [
+        [
+          "bus",
+          -0.245
+        ],
+        [
+          "main",
+          -0.006
+        ]
+      ]
+    },
+    {
+      "text": "the street light on the corner of our block has been out for a week",
+      "normalized": "the street light on the corner of our block has been out for a week",
+      "expected_assumption": "Street Lighting & Signals",
+      "shipped_category": "Street Lighting & Signals",
+      "shipped_confidence": 0.9615,
+      "shipped_department": "Public Works Department",
+      "outcome": "routed",
+      "verdict": "correct",
+      "top3": [
+        [
+          "Street Lighting & Signals",
+          0.9615
+        ],
+        [
+          "Parks & Grounds",
+          0.0322
+        ],
+        [
+          "Road Infrastructure",
+          0.0023
+        ]
+      ],
+      "raw_decision_top": "Street Lighting & Signals",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        -0.226,
+        -0.116,
+        -0.141
+      ],
+      "fold_raw_reference": [
+        -0.582,
+        -0.6,
+        -0.576
+      ],
+      "words_after_stopwords": [
+        "street",
+        "light",
+        "corner",
+        "block",
+        "week"
+      ],
+      "in_vocabulary_words": [
+        "street",
+        "light"
+      ],
+      "out_of_vocabulary_words": [
+        "block",
+        "corner",
+        "week"
+      ],
+      "active_features": [
+        "street",
+        "light",
+        "street light"
+      ],
+      "reference": "Parks & Grounds",
+      "fold_margins": [
+        0.3558,
+        0.4835,
+        0.4346
+      ],
+      "mean_margin": 0.4246,
+      "mean_intercept_diff": 0.1927,
+      "top_toward_predicted": [
+        [
+          "light",
+          0.401
+        ],
+        [
+          "street light",
+          0.35
+        ]
+      ],
+      "top_toward_reference": [
+        [
+          "street",
+          -0.519
+        ]
+      ]
+    },
+    {
+      "text": "garbage has not been collected from our building for three days",
+      "normalized": "garbage has not been collected from our building for three days",
+      "expected_assumption": "Waste & Sanitation",
+      "shipped_category": "Public Health & Pests",
+      "shipped_confidence": 0.9356,
+      "shipped_department": "Health & Safety Office",
+      "outcome": "routed",
+      "verdict": "MISSED (expected Waste & Sanitation)",
+      "top3": [
+        [
+          "Public Health & Pests",
+          0.9356
+        ],
+        [
+          "Building Maintenance",
+          0.0324
+        ],
+        [
+          "Parks & Grounds",
+          0.032
+        ]
+      ],
+      "raw_decision_top": "Public Health & Pests",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        0.377,
+        0.359,
+        0.393
+      ],
+      "fold_raw_reference": [
+        -1.313,
+        -1.32,
+        -1.375
+      ],
+      "words_after_stopwords": [
+        "garbage",
+        "collected",
+        "building",
+        "days"
+      ],
+      "in_vocabulary_words": [
+        "garbage",
+        "building"
+      ],
+      "out_of_vocabulary_words": [
+        "collected",
+        "days"
+      ],
+      "active_features": [
+        "garbage",
+        "building"
+      ],
+      "reference": "Waste & Sanitation",
+      "fold_margins": [
+        1.6908,
+        1.6795,
+        1.768
+      ],
+      "mean_margin": 1.7128,
+      "mean_intercept_diff": 0.1205,
+      "top_toward_predicted": [
+        [
+          "garbage",
+          1.112
+        ],
+        [
+          "building",
+          0.481
+        ]
+      ],
+      "top_toward_reference": []
+    },
+    {
+      "text": "water is leaking from a burst pipe in the hallway of our apartment building",
+      "normalized": "water is leaking from a burst pipe in the hallway of our apartment building",
+      "expected_assumption": "Building Maintenance",
+      "shipped_category": "Building Maintenance",
+      "shipped_confidence": 0.9851,
+      "shipped_department": "Facilities Maintenance Department",
+      "outcome": "routed",
+      "verdict": "correct",
+      "top3": [
+        [
+          "Building Maintenance",
+          0.9851
+        ],
+        [
+          "Water & Sewer",
+          0.0114
+        ],
+        [
+          "Public Health & Pests",
+          0.0034
+        ]
+      ],
+      "raw_decision_top": "Building Maintenance",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        0.24,
+        0.222,
+        0.203
+      ],
+      "fold_raw_reference": [
+        -0.375,
+        -0.414,
+        -0.39
+      ],
+      "words_after_stopwords": [
+        "water",
+        "leaking",
+        "burst",
+        "pipe",
+        "hallway",
+        "apartment",
+        "building"
+      ],
+      "in_vocabulary_words": [
+        "water",
+        "leaking",
+        "pipe",
+        "apartment",
+        "building"
+      ],
+      "out_of_vocabulary_words": [
+        "burst",
+        "hallway"
+      ],
+      "active_features": [
+        "water",
+        "leaking",
+        "pipe",
+        "apartment",
+        "building",
+        "apartment building"
+      ],
+      "reference": "Water & Sewer",
+      "fold_margins": [
+        0.6144,
+        0.6364,
+        0.593
+      ],
+      "mean_margin": 0.6146,
+      "mean_intercept_diff": 0.1057,
+      "top_toward_predicted": [
+        [
+          "building",
+          0.543
+        ],
+        [
+          "pipe",
+          0.337
+        ],
+        [
+          "apartment",
+          0.107
+        ],
+        [
+          "leaking",
+          0.04
+        ]
+      ],
+      "top_toward_reference": [
+        [
+          "water",
+          -0.393
+        ],
+        [
+          "apartment building",
+          -0.125
+        ]
+      ]
+    },
+    {
+      "text": "a tree branch has fallen down and is blocking the sidewalk",
+      "normalized": "a tree branch has fallen down and is blocking the sidewalk",
+      "expected_assumption": "Parks & Grounds",
+      "shipped_category": "Parks & Grounds",
+      "shipped_confidence": 0.9997,
+      "shipped_department": "Parks & Recreation Department",
+      "outcome": "routed",
+      "verdict": "correct",
+      "top3": [
+        [
+          "Parks & Grounds",
+          0.9997
+        ],
+        [
+          "Road Infrastructure",
+          0.0002
+        ],
+        [
+          "Parking & Vehicles",
+          0.0
+        ]
+      ],
+      "raw_decision_top": "Parks & Grounds",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        1.616,
+        1.637,
+        1.62
+      ],
+      "fold_raw_reference": [
+        -0.859,
+        -0.887,
+        -0.86
+      ],
+      "words_after_stopwords": [
+        "tree",
+        "branch",
+        "fallen",
+        "blocking",
+        "sidewalk"
+      ],
+      "in_vocabulary_words": [
+        "tree",
+        "branch",
+        "fallen",
+        "blocking",
+        "sidewalk"
+      ],
+      "out_of_vocabulary_words": [],
+      "active_features": [
+        "tree",
+        "branch",
+        "fallen",
+        "blocking",
+        "sidewalk",
+        "fallen blocking",
+        "blocking sidewalk"
+      ],
+      "reference": "Road Infrastructure",
+      "fold_margins": [
+        2.4754,
+        2.5238,
+        2.4797
+      ],
+      "mean_margin": 2.493,
+      "mean_intercept_diff": -0.1219,
+      "top_toward_predicted": [
+        [
+          "tree",
+          0.995
+        ],
+        [
+          "blocking",
+          0.658
+        ],
+        [
+          "branch",
+          0.639
+        ],
+        [
+          "fallen",
+          0.573
+        ],
+        [
+          "fallen blocking",
+          0.301
+        ],
+        [
+          "blocking sidewalk",
+          0.018
+        ]
+      ],
+      "top_toward_reference": [
+        [
+          "sidewalk",
+          -0.569
+        ]
+      ]
+    },
+    {
+      "text": "rats were seen near the trash bins behind the restaurant",
+      "normalized": "rats were seen near the trash bins behind the restaurant",
+      "expected_assumption": "Public Health & Pests",
+      "shipped_category": "Public Health & Pests",
+      "shipped_confidence": 0.5713,
+      "shipped_department": "Needs Manual Review",
+      "outcome": "referred",
+      "verdict": "correct class, referred (below threshold)",
+      "top3": [
+        [
+          "Public Health & Pests",
+          0.5713
+        ],
+        [
+          "Waste & Sanitation",
+          0.4286
+        ],
+        [
+          "Road Infrastructure",
+          0.0001
+        ]
+      ],
+      "raw_decision_top": "Public Health & Pests",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        0.169,
+        0.16,
+        0.21
+      ],
+      "fold_raw_reference": [
+        0.152,
+        0.136,
+        0.152
+      ],
+      "words_after_stopwords": [
+        "rats",
+        "seen",
+        "near",
+        "trash",
+        "bins",
+        "restaurant"
+      ],
+      "in_vocabulary_words": [
+        "trash",
+        "restaurant"
+      ],
+      "out_of_vocabulary_words": [
+        "bins",
+        "near",
+        "rats",
+        "seen"
+      ],
+      "active_features": [
+        "trash",
+        "restaurant"
+      ],
+      "reference": "Waste & Sanitation",
+      "fold_margins": [
+        0.0171,
+        0.0242,
+        0.0582
+      ],
+      "mean_margin": 0.0332,
+      "mean_intercept_diff": 0.1205,
+      "top_toward_predicted": [
+        [
+          "restaurant",
+          1.315
+        ]
+      ],
+      "top_toward_reference": [
+        [
+          "trash",
+          -1.402
+        ]
+      ]
+    },
+    {
+      "text": "loud music from the next building every night",
+      "normalized": "loud music from the next building every night",
+      "expected_assumption": "Noise & Disturbance",
+      "shipped_category": "Noise & Disturbance",
+      "shipped_confidence": 0.9983,
+      "shipped_department": "Police Department (Non-Emergency)",
+      "outcome": "routed",
+      "verdict": "correct",
+      "top3": [
+        [
+          "Noise & Disturbance",
+          0.9983
+        ],
+        [
+          "Building Maintenance",
+          0.0016
+        ],
+        [
+          "Street Lighting & Signals",
+          0.0
+        ]
+      ],
+      "raw_decision_top": "Noise & Disturbance",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        0.959,
+        0.977,
+        0.957
+      ],
+      "fold_raw_reference": [
+        -0.624,
+        -0.655,
+        -0.648
+      ],
+      "words_after_stopwords": [
+        "loud",
+        "music",
+        "building",
+        "night"
+      ],
+      "in_vocabulary_words": [
+        "loud",
+        "music",
+        "building"
+      ],
+      "out_of_vocabulary_words": [
+        "night"
+      ],
+      "active_features": [
+        "loud",
+        "music",
+        "building",
+        "loud music"
+      ],
+      "reference": "Building Maintenance",
+      "fold_margins": [
+        1.5827,
+        1.6316,
+        1.6046
+      ],
+      "mean_margin": 1.6063,
+      "mean_intercept_diff": -0.1536,
+      "top_toward_predicted": [
+        [
+          "loud",
+          1.222
+        ],
+        [
+          "music",
+          0.816
+        ],
+        [
+          "loud music",
+          0.513
+        ]
+      ],
+      "top_toward_reference": [
+        [
+          "building",
+          -0.791
+        ]
+      ]
+    },
+    {
+      "text": "a car has been parked in front of the driveway for days",
+      "normalized": "a car has been parked in front of the driveway for days",
+      "expected_assumption": "Parking & Vehicles",
+      "shipped_category": "Parking & Vehicles",
+      "shipped_confidence": 0.9707,
+      "shipped_department": "Traffic & Parking Management",
+      "outcome": "routed",
+      "verdict": "correct",
+      "top3": [
+        [
+          "Parking & Vehicles",
+          0.9707
+        ],
+        [
+          "Noise & Disturbance",
+          0.0163
+        ],
+        [
+          "Building Maintenance",
+          0.0068
+        ]
+      ],
+      "raw_decision_top": "Parking & Vehicles",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        -0.094,
+        -0.103,
+        -0.096
+      ],
+      "fold_raw_reference": [
+        -0.553,
+        -0.553,
+        -0.561
+      ],
+      "words_after_stopwords": [
+        "car",
+        "parked",
+        "driveway",
+        "days"
+      ],
+      "in_vocabulary_words": [
+        "car",
+        "parked",
+        "driveway"
+      ],
+      "out_of_vocabulary_words": [
+        "days"
+      ],
+      "active_features": [
+        "car",
+        "parked",
+        "driveway"
+      ],
+      "reference": "Noise & Disturbance",
+      "fold_margins": [
+        0.4589,
+        0.4508,
+        0.4647
+      ],
+      "mean_margin": 0.4581,
+      "mean_intercept_diff": -0.0939,
+      "top_toward_predicted": [
+        [
+          "parked",
+          0.78
+        ],
+        [
+          "driveway",
+          0.033
+        ]
+      ],
+      "top_toward_reference": [
+        [
+          "car",
+          -0.261
+        ]
+      ]
+    },
+    {
+      "text": "someone spray painted the wall of the store on our street",
+      "normalized": "someone spray painted the wall of the store on our street",
+      "expected_assumption": "Graffiti & Vandalism",
+      "shipped_category": "Building Maintenance",
+      "shipped_confidence": 0.9075,
+      "shipped_department": "Facilities Maintenance Department",
+      "outcome": "routed",
+      "verdict": "MISSED (expected Graffiti & Vandalism)",
+      "top3": [
+        [
+          "Building Maintenance",
+          0.9075
+        ],
+        [
+          "Parks & Grounds",
+          0.0477
+        ],
+        [
+          "Noise & Disturbance",
+          0.0135
+        ]
+      ],
+      "raw_decision_top": "Building Maintenance",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        -0.287,
+        -0.396,
+        -0.325
+      ],
+      "fold_raw_reference": [
+        -0.965,
+        -0.971,
+        -0.976
+      ],
+      "words_after_stopwords": [
+        "spray",
+        "painted",
+        "wall",
+        "store",
+        "street"
+      ],
+      "in_vocabulary_words": [
+        "spray",
+        "painted",
+        "wall",
+        "store",
+        "street"
+      ],
+      "out_of_vocabulary_words": [],
+      "active_features": [
+        "spray",
+        "painted",
+        "wall",
+        "store",
+        "street"
+      ],
+      "reference": "Graffiti & Vandalism",
+      "fold_margins": [
+        0.6782,
+        0.5753,
+        0.6511
+      ],
+      "mean_margin": 0.6348,
+      "mean_intercept_diff": 0.2915,
+      "top_toward_predicted": [
+        [
+          "wall",
+          0.37
+        ],
+        [
+          "painted",
+          0.224
+        ]
+      ],
+      "top_toward_reference": [
+        [
+          "street",
+          -0.132
+        ],
+        [
+          "store",
+          -0.07
+        ],
+        [
+          "spray",
+          -0.048
+        ]
+      ]
+    },
+    {
+      "text": "asdfgh qwerty zxcvb",
+      "normalized": "asdfgh qwerty zxcvb",
+      "expected_assumption": null,
+      "shipped_category": "Street Lighting & Signals",
+      "shipped_confidence": 0.4187,
+      "shipped_department": "Needs Manual Review",
+      "outcome": "referred",
+      "verdict": "correct outcome (junk input referred)",
+      "top3": [
+        [
+          "Street Lighting & Signals",
+          0.4187
+        ],
+        [
+          "Building Maintenance",
+          0.1894
+        ],
+        [
+          "Road Infrastructure",
+          0.1799
+        ]
+      ],
+      "raw_decision_top": "Street Lighting & Signals",
+      "raw_vs_calibrated_ranking_differ": false,
+      "fold_raw_predicted": [
+        -0.62,
+        -0.649,
+        -0.631
+      ],
+      "fold_raw_reference": [
+        -0.693,
+        -0.693,
+        -0.695
+      ],
+      "words_after_stopwords": [
+        "asdfgh",
+        "qwerty",
+        "zxcvb"
+      ],
+      "in_vocabulary_words": [],
+      "out_of_vocabulary_words": [
+        "asdfgh",
+        "qwerty",
+        "zxcvb"
+      ],
+      "active_features": [],
+      "reference": "Building Maintenance"
+    }
+  ]
+}

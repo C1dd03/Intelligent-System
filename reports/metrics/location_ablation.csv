@@ -1,0 +1,5 @@
+model,model_label,variant,runs,accuracy_mean,accuracy_sd,accuracy_min,accuracy_max,f1_macro_mean,f1_macro_sd,f1_macro_min,f1_macro_max,vocabulary_mean,test_rows_no_feature_mean,test_rows_no_feature_share_mean,no_feature_rows_correct_share,fit_seconds_mean
+logistic_regression,Logistic Regression,baseline,25,0.7063,0.1218,0.4206,0.8695,0.6872,0.0899,0.4666,0.8382,2516.3,693.0,0.0173,0.006,7.9
+logistic_regression,Logistic Regression,descriptor_only,25,0.6615,0.12,0.3575,0.8507,0.6152,0.093,0.4132,0.8053,1994.4,3992.0,0.0982,0.0166,7.2
+linear_svm,Linear SVM,baseline,25,0.6963,0.1158,0.4104,0.8892,0.6768,0.0974,0.4904,0.8266,2516.3,693.0,0.0173,0.0164,260.2
+linear_svm,Linear SVM,descriptor_only,25,0.6662,0.123,0.3615,0.8586,0.6157,0.0975,0.4344,0.7928,1994.4,3992.0,0.0982,0.0166,260.8

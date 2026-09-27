@@ -1,0 +1,282 @@
+{
+  "created_at_utc": "2026-09-25T15:09:24+00:00",
+  "split": "descriptor_disjoint",
+  "model": "linear_svm",
+  "deployed_on_error_texts": {
+    "threshold": 0.65,
+    "error_texts": 48,
+    "error_rows": 16336,
+    "deployed_correct_texts": 47,
+    "deployed_correct_rows": 16335,
+    "deployed_referred_texts": 0,
+    "deployed_referred_rows": 0,
+    "deployed_wrong_and_routed_texts": 1,
+    "deployed_wrong_and_routed_rows": 1,
+    "no_location_correct_texts": 47,
+    "no_location_correct_rows": 16335,
+    "no_location_referred_texts": 0,
+    "no_location_referred_rows": 0,
+    "no_location_wrong_and_routed_rows": 1
+  },
+  "deployed_in_sample_on_split_b": {
+    "rows": 59016,
+    "in_sample_accuracy": 1.0,
+    "rows_below_threshold": 1,
+    "share_below_threshold": 0.0,
+    "median_confidence": 0.9998
+  },
+  "margin_referral_curve": [
+    {
+      "coverage": 0.95,
+      "n_answered": 56065,
+      "n_referred": 2951,
+      "margin_cutoff": 0.13731272618355034,
+      "accuracy_on_answered": 0.7437,
+      "errors_total": 16336,
+      "errors_referred": 1966,
+      "share_of_errors_referred": 0.1203,
+      "correct_rows_referred": 985
+    },
+    {
+      "coverage": 0.9,
+      "n_answered": 53114,
+      "n_referred": 5902,
+      "margin_cutoff": 0.19984621797861157,
+      "accuracy_on_answered": 0.7731,
+      "errors_total": 16336,
+      "errors_referred": 4287,
+      "share_of_errors_referred": 0.2624,
+      "correct_rows_referred": 1615
+    },
+    {
+      "coverage": 0.871,
+      "n_answered": 51403,
+      "n_referred": 7613,
+      "margin_cutoff": 0.22289614307307226,
+      "accuracy_on_answered": 0.7805,
+      "errors_total": 16336,
+      "errors_referred": 5052,
+      "share_of_errors_referred": 0.3093,
+      "correct_rows_referred": 2561
+    },
+    {
+      "coverage": 0.85,
+      "n_answered": 50164,
+      "n_referred": 8852,
+      "margin_cutoff": 0.22289614307307226,
+      "accuracy_on_answered": 0.7751,
+      "errors_total": 16336,
+      "errors_referred": 5052,
+      "share_of_errors_referred": 0.3093,
+      "correct_rows_referred": 3800
+    },
+    {
+      "coverage": 0.8,
+      "n_answered": 47213,
+      "n_referred": 11803,
+      "margin_cutoff": 0.23353320967116398,
+      "accuracy_on_answered": 0.7611,
+      "errors_total": 16336,
+      "errors_referred": 5059,
+      "share_of_errors_referred": 0.3097,
+      "correct_rows_referred": 6744
+    },
+    {
+      "coverage": 0.75,
+      "n_answered": 44262,
+      "n_referred": 14754,
+      "margin_cutoff": 0.40585596518096834,
+      "accuracy_on_answered": 0.7618,
+      "errors_total": 16336,
+      "errors_referred": 5794,
+      "share_of_errors_referred": 0.3547,
+      "correct_rows_referred": 8960
+    },
+    {
+      "coverage": 0.7,
+      "n_answered": 41311,
+      "n_referred": 17705,
+      "margin_cutoff": 0.43487337743523846,
+      "accuracy_on_answered": 0.8054,
+      "errors_total": 16336,
+      "errors_referred": 8298,
+      "share_of_errors_referred": 0.508,
+      "correct_rows_referred": 9407
+    }
+  ],
+  "patterns_at_tuned_coverage": [
+    {
+      "pattern": "Waste & Sanitation -> Road Infrastructure",
+      "rows": 10797,
+      "rows_referred_at_tuned_coverage": 1907,
+      "texts": 12,
+      "min_margin": 0.013022488149728506,
+      "max_margin": 1.4433048104018027,
+      "share_referred": 0.1766
+    },
+    {
+      "pattern": "Public Health & Pests -> Building Maintenance",
+      "rows": 1972,
+      "rows_referred_at_tuned_coverage": 2,
+      "texts": 8,
+      "min_margin": 0.014130594961441145,
+      "max_margin": 3.4091332949337945,
+      "share_referred": 0.001
+    },
+    {
+      "pattern": "Noise & Disturbance -> Building Maintenance",
+      "rows": 1519,
+      "rows_referred_at_tuned_coverage": 1519,
+      "texts": 1,
+      "min_margin": 0.19984621797861157,
+      "max_margin": 0.19984621797861157,
+      "share_referred": 1.0
+    },
+    {
+      "pattern": "Road Infrastructure -> Parking & Vehicles",
+      "rows": 1249,
+      "rows_referred_at_tuned_coverage": 1248,
+      "texts": 3,
+      "min_margin": 0.02364711146461368,
+      "max_margin": 0.8837812172694905,
+      "share_referred": 0.9992
+    },
+    {
+      "pattern": "Waste & Sanitation -> Noise & Disturbance",
+      "rows": 213,
+      "rows_referred_at_tuned_coverage": 10,
+      "texts": 2,
+      "min_margin": 0.17337731239520465,
+      "max_margin": 0.23353320967116398,
+      "share_referred": 0.0469
+    },
+    {
+      "pattern": "Parks & Grounds -> Street Lighting & Signals",
+      "rows": 204,
+      "rows_referred_at_tuned_coverage": 204,
+      "texts": 1,
+      "min_margin": 0.09945707586538655,
+      "max_margin": 0.09945707586538655,
+      "share_referred": 1.0
+    },
+    {
+      "pattern": "Parks & Grounds -> Road Infrastructure",
+      "rows": 171,
+      "rows_referred_at_tuned_coverage": 48,
+      "texts": 5,
+      "min_margin": 0.18003571367714755,
+      "max_margin": 0.5888208148080444,
+      "share_referred": 0.2807
+    },
+    {
+      "pattern": "Public Health & Pests -> Street Lighting & Signals",
+      "rows": 75,
+      "rows_referred_at_tuned_coverage": 75,
+      "texts": 1,
+      "min_margin": 0.04469900167261254,
+      "max_margin": 0.04469900167261254,
+      "share_referred": 1.0
+    },
+    {
+      "pattern": "Waste & Sanitation -> Building Maintenance",
+      "rows": 52,
+      "rows_referred_at_tuned_coverage": 0,
+      "texts": 1,
+      "min_margin": 0.6286687210174959,
+      "max_margin": 0.6286687210174959,
+      "share_referred": 0.0
+    },
+    {
+      "pattern": "Water & Sewer -> Street Lighting & Signals",
+      "rows": 26,
+      "rows_referred_at_tuned_coverage": 0,
+      "texts": 1,
+      "min_margin": 0.6088148084725918,
+      "max_margin": 0.6088148084725918,
+      "share_referred": 0.0
+    },
+    {
+      "pattern": "Noise & Disturbance -> Road Infrastructure",
+      "rows": 13,
+      "rows_referred_at_tuned_coverage": 0,
+      "texts": 1,
+      "min_margin": 0.3370375297127613,
+      "max_margin": 0.3370375297127613,
+      "share_referred": 0.0
+    },
+    {
+      "pattern": "Waste & Sanitation -> Public Health & Pests",
+      "rows": 13,
+      "rows_referred_at_tuned_coverage": 13,
+      "texts": 1,
+      "min_margin": 0.05673356550051134,
+      "max_margin": 0.05673356550051134,
+      "share_referred": 1.0
+    },
+    {
+      "pattern": "Road Infrastructure -> Street Lighting & Signals",
+      "rows": 11,
+      "rows_referred_at_tuned_coverage": 11,
+      "texts": 3,
+      "min_margin": 0.016171709941102508,
+      "max_margin": 0.08452526086445528,
+      "share_referred": 1.0
+    },
+    {
+      "pattern": "Building Maintenance -> Street Lighting & Signals",
+      "rows": 9,
+      "rows_referred_at_tuned_coverage": 9,
+      "texts": 1,
+      "min_margin": 0.02392712046647516,
+      "max_margin": 0.02392712046647516,
+      "share_referred": 1.0
+    },
+    {
+      "pattern": "Street Lighting & Signals -> Parks & Grounds",
+      "rows": 4,
+      "rows_referred_at_tuned_coverage": 2,
+      "texts": 3,
+      "min_margin": 0.0038498616048680545,
+      "max_margin": 0.39707300353677843,
+      "share_referred": 0.5
+    },
+    {
+      "pattern": "Parking & Vehicles -> Building Maintenance",
+      "rows": 3,
+      "rows_referred_at_tuned_coverage": 3,
+      "texts": 1,
+      "min_margin": 0.041726997892616136,
+      "max_margin": 0.041726997892616136,
+      "share_referred": 1.0
+    },
+    {
+      "pattern": "Road Infrastructure -> Parks & Grounds",
+      "rows": 3,
+      "rows_referred_at_tuned_coverage": 0,
+      "texts": 1,
+      "min_margin": 0.8363872752549014,
+      "max_margin": 0.8363872752549014,
+      "share_referred": 0.0
+    },
+    {
+      "pattern": "Public Health & Pests -> Road Infrastructure",
+      "rows": 1,
+      "rows_referred_at_tuned_coverage": 1,
+      "texts": 1,
+      "min_margin": 0.07403528620470307,
+      "max_margin": 0.07403528620470307,
+      "share_referred": 1.0
+    },
+    {
+      "pattern": "Street Lighting & Signals -> Building Maintenance",
+      "rows": 1,
+      "rows_referred_at_tuned_coverage": 0,
+      "texts": 1,
+      "min_margin": 0.24169586205473614,
+      "max_margin": 0.24169586205473614,
+      "share_referred": 0.0
+    }
+  ],
+  "tuned_coverage": 0.871,
+  "margin_cutoff_at_tuned_coverage": 0.2229
+}

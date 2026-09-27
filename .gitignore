@@ -1,0 +1,28 @@
+# Datasets and trained artifacts are reproducible from the scripts in src/.
+# They are large and do not belong in version control -- rebuild with:
+#   python src/download_nyc311.py  &&  python src/data_preparation.py
+#   python src/train_models.py     &&  python src/finalize_model.py
+
+data/raw/*.csv
+data/raw/*.zip
+data/raw/_cache/
+data/processed/*.csv
+models/**/*.joblib
+models/**/predictions__*.csv
+
+# Provenance and metric files ARE tracked -- they are the experimental record.
+!data/raw/*provenance.json
+!models/**/*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
