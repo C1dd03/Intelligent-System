@@ -1,4 +1,8 @@
-import { describeMigrationTarget, explainConnectionError, migrationConfig, MISSING_PASSWORD_MESSAGE } from './migration-config';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { describeMigrationTarget, explainConnectionError, loadBackendEnv, migrationConfig, MISSING_PASSWORD_MESSAGE } from './migration-config';
 
 const KEYS = [
   'DATABASE_HOST', 'DATABASE_PORT', 'DATABASE_NAME', 'DATABASE_URL',
@@ -67,5 +71,27 @@ describe('migrationConfig (owner role for the runner)', () => {
     for (const code of ['ECONNREFUSED', '28P01', '3D000']) {
       expect(explainConnectionError({ code }, target)).not.toContain('owner-secret');
     }
+  });
+});
+
+describe('loadBackendEnv', () => {
+  it('sets missing variables on the process.env this code sees and keeps existing ones', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'backend-env-'));
+    const file = join(dir, '.env');
+    writeFileSync(file, 'LOAD_ENV_TEST_NEW=from-file\nLOAD_ENV_TEST_KEEP=from-file\n');
+    process.env.LOAD_ENV_TEST_KEEP = 'from-shell';
+    try {
+      expect(loadBackendEnv(file)).toBe(true);
+      expect(process.env.LOAD_ENV_TEST_NEW).toBe('from-file');
+      expect(process.env.LOAD_ENV_TEST_KEEP).toBe('from-shell');
+    } finally {
+      delete process.env.LOAD_ENV_TEST_NEW;
+      delete process.env.LOAD_ENV_TEST_KEEP;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('returns false when the file does not exist', () => {
+    expect(loadBackendEnv(join(tmpdir(), 'no-such-dir', '.env'))).toBe(false);
   });
 });

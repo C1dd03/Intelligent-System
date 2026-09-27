@@ -3,9 +3,10 @@
  *
  * Runs directly on the host: listens on BACKEND_HOST:PORT (default
  * 127.0.0.1:3001) with the global prefix `/api`, allows the frontend origin
- * through CORS, and logs the resolved service addresses (no secrets). Modules
- * are added in later roadmap steps; none of them may retrain the model,
- * change categories or routing rules, or route automatically.
+ * through CORS, and logs the resolved service addresses (no secrets).
+ * Identity is a development placeholder (X-Actor-Id header) until roadmap
+ * step 4, so the backend stays on 127.0.0.1. Nothing here retrains the model,
+ * changes categories or routing rules, or routes automatically.
  *
  *   npm run start:dev     (from backend/, after npm install and copying .env.example to .env)
  */
@@ -13,6 +14,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
+import { configureApp } from './app.setup';
 import { AppConfig, describeConfig } from './config/configuration';
 
 async function bootstrap(): Promise<void> {
@@ -22,8 +24,7 @@ async function bootstrap(): Promise<void> {
   const host = config.get<string>('host', '127.0.0.1');
   const frontendOrigin = config.get<string>('frontendOrigin', 'http://localhost:3000');
 
-  app.setGlobalPrefix('api');
-  app.enableCors({ origin: frontendOrigin });
+  configureApp(app);
   await app.listen(port, host);
 
   const resolved: AppConfig = {
@@ -36,6 +37,8 @@ async function bootstrap(): Promise<void> {
   };
   // eslint-disable-next-line no-console
   console.log('backend listening', JSON.stringify(describeConfig(resolved)));
+  // eslint-disable-next-line no-console
+  console.log('identity: X-Actor-Id header (development placeholder until roadmap step 4; keep the backend on 127.0.0.1)');
 }
 
 void bootstrap();

@@ -7,8 +7,9 @@
  * `../config/configuration.ts`; that file is not touched and `DATABASE_URL`
  * (the runtime role's URL) is never used by the runner.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { parseEnv } from 'node:util';
 
 import { buildDatabaseUrl } from '../config/configuration';
 
@@ -32,11 +33,18 @@ const env = (name: string, fallback: string): string => {
   return value !== undefined && value.trim() !== '' ? value.trim() : fallback;
 };
 
-/** Loads backend/.env (if present) with Node's built-in loader; existing variables win. */
-export function loadBackendEnv(): boolean {
-  const envPath = resolve(BACKEND_ROOT, '.env');
+/**
+ * Loads backend/.env (if present) with Node's built-in parser; existing
+ * variables win. Values are assigned to the current `process.env` object:
+ * `process.loadEnvFile` writes to Node's own environment, which Jest's
+ * per-file copy of `process.env` does not see, so the first database test
+ * file of a run would miss every value.
+ */
+export function loadBackendEnv(envPath: string = resolve(BACKEND_ROOT, '.env')): boolean {
   if (!existsSync(envPath)) return false;
-  process.loadEnvFile(envPath);
+  for (const [key, value] of Object.entries(parseEnv(readFileSync(envPath, 'utf8')))) {
+    if (process.env[key] === undefined && value !== undefined) process.env[key] = value;
+  }
   return true;
 }
 

@@ -7,14 +7,16 @@ department, and a human confirms, corrects or refers the suggestion.
 Confirmed and corrected complaints become a labelled dataset for a later,
 separately approved retraining phase.
 
-**Status.** Structure, host-run setup and the Python ML service (roadmap
-steps 0, 0b, 1) are implemented, validated and approved as of 2026-09-27;
-everything runs directly on this machine, no containers. The backend and
-frontend are bootstraps with configuration only: no UI, business logic,
-authentication or database logic yet. PostgreSQL still needs the one-time
-`database/local_setup.sql` run by the superuser before the database step.
-See `ROADMAP.md` for the order of work and `ARCHITECTURE.md` for the
-boundaries.
+**Status.** Structure, host-run setup, the Python ML service and the
+PostgreSQL schema (roadmap steps 0, 0b, 1, 2) are done; everything runs
+directly on this machine, no containers. The backend core (step 3) is
+implemented: complaints are stored exactly as typed, scored by the unchanged
+model through the ML service, and kept as immutable prediction records; human
+reviews (confirm / correct / refer) are append-only and routed through the
+seeded table; categories, departments, health and readiness endpoints exist.
+Identity is a development placeholder (`X-Actor-Id` header) until
+authentication (step 4); the frontend is still a bootstrap (step 5). See
+`ROADMAP.md` for the order of work and `ARCHITECTURE.md` for the boundaries.
 
 ```
 frontend/   Nuxt 3 + Vue 3 + Vuetify        talks to the backend only
@@ -116,7 +118,27 @@ Quick checks:
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8000/health          # ML service: model name, hash, threshold 0.65
 Invoke-RestMethod -Method Post -ContentType application/json -Uri http://127.0.0.1:8000/predict -Body '{"text":"there is a large pothole on the main road"}'
+
+# backend (adjust the port if you changed PORT)
+$b = 'http://127.0.0.1:3001/api'
+Invoke-RestMethod "$b/health"                           # { status: ok, service: backend }
+Invoke-RestMethod "$b/ready"                            # database ok, ML service ok, matches_manifest true, threshold_used 0.65
+Invoke-RestMethod "$b/categories"                       # the 10 categories and their departments
+$rec = Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/complaints" -Body '{"text":"there is a large pothole on the main road near the bus stop"}'
+$rec.prediction                                         # the stored, immutable prediction (or $rec.prediction_error if the ML service was down)
+$id = $rec.complaint.complaint_id
+Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/complaints/$id/reviews" -Headers @{ 'X-Actor-Id' = '<reviewer user_id>' } -Body '{"decision":"confirmed"}'
 ```
+
+Reviews need a user. Until authentication (step 4) the caller identifies
+itself with the `X-Actor-Id` header, a development placeholder; the backend
+therefore stays bound to 127.0.0.1. Create a reviewer once with the owner role:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U complaints_owner -d complaints -c "INSERT INTO users (username, display_name, role) VALUES ('reviewer1','Reviewer One','reviewer') RETURNING user_id;"
+```
+
+The public API is documented in `contracts/openapi/backend.openapi.json`.
 
 Port 3001 is the backend default; if another program already uses it on your
 machine, set `PORT` in `backend/.env` and `NUXT_PUBLIC_API_BASE` in
@@ -127,12 +149,14 @@ machine, set `PORT` in `backend/.env` and `NUXT_PUBLIC_API_BASE` in
 ```powershell
 # ML service contract tests (real model)
 complaint-routing-system\ml\.venv\Scripts\python.exe -m pytest complaint-routing-system\ml\tests -p no:cacheprovider
-# backend unit tests (configuration, migration runner; no database)
+# backend unit tests (configuration, migration runner, ML client, review rules; no database)
 cd complaint-routing-system\backend; npm test
-# database: status / migrate / seed with the owner role, and the database tests (WIPES complaints_test)
+# database: status / migrate / seed with the owner role, then the database + HTTP tests (WIPES complaints_test)
 npm run db:status; npm run db:migrate; npm run db:seed
 npm run test:db
-# artifact hashes, seeds and OpenAPI document
+# the backend's OpenAPI document must match the controllers
+npm run openapi:check
+# artifact hashes, seeds and the ML service's OpenAPI document
 python complaint-routing-system\scripts\verify_model_artifact.py
 python complaint-routing-system\scripts\generate_seeds.py --check
 complaint-routing-system\ml\.venv\Scripts\python.exe complaint-routing-system\scripts\export_ml_openapi.py --check

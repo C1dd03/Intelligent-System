@@ -1,0 +1,961 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/categories": {
+      "get": {
+        "operationId": "CategoriesController_list",
+        "summary": "The 10 categories and the department each routes to (read-only; seeded from src/routing.py)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/departments": {
+      "get": {
+        "operationId": "DepartmentsController_list",
+        "summary": "Departments with contacts (read-only; seeded from src/routing.py), sorted by name",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DepartmentDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reference"
+        ]
+      }
+    },
+    "/api/complaints": {
+      "post": {
+        "operationId": "ComplaintsController_submit",
+        "summary": "Submit a complaint: stored exactly as typed, scored by the unchanged model, prediction stored as an immutable record",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "description": "users.user_id of the caller. Development identity placeholder until roadmap step 4 (JWT); not authentication.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitComplaintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "always 201 once the complaint is stored; prediction_error explains a missing prediction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "blank text, text over the limit, unknown channel, unknown field"
+          },
+          "401": {
+            "description": "X-Actor-Id present but unknown"
+          }
+        },
+        "tags": [
+          "complaints"
+        ]
+      },
+      "get": {
+        "operationId": "ComplaintsController_list",
+        "summary": "List complaint records, newest first; the prediction is withheld for blind, unreviewed complaints",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "reviewed",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "1..500, default 50",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComplaintRecordDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/complaints/{id}": {
+      "get": {
+        "operationId": "ComplaintsController_get",
+        "summary": "One complaint record; ?reveal=1 shows a withheld prediction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reveal",
+            "required": false,
+            "in": "query",
+            "description": "1 to reveal a withheld prediction",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintRecordDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/complaints/{id}/prediction": {
+      "post": {
+        "operationId": "ComplaintsController_retry",
+        "summary": "Retry the prediction for a complaint that has none (e.g. the ML service was down at submission)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "description": "users.user_id of the caller. Development identity placeholder until roadmap step 4 (JWT); not authentication.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintRecordDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "reviewer or admin only"
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "complaint already has a prediction"
+          },
+          "502": {
+            "description": "ML response rejected (contract, consistency)"
+          },
+          "503": {
+            "description": "ML service unavailable"
+          }
+        },
+        "tags": [
+          "complaints"
+        ]
+      }
+    },
+    "/api/complaints/{id}/reviews": {
+      "post": {
+        "operationId": "ReviewsController_create",
+        "summary": "Record a human decision against the latest prediction (append-only; the prediction is never changed)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "description": "users.user_id of the reviewer. Development identity placeholder until roadmap step 4 (JWT); not authentication.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "the record with the prediction revealed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintRecordDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "the oracle messages of store.add_review, e.g. corrected category equals the prediction; use confirmed"
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "reviewer or admin only"
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "complaint has no prediction to review"
+          }
+        },
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "HealthController_liveness",
+        "summary": "Liveness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "operationId": "HealthController_readiness",
+        "summary": "Readiness: database reachable, ML service healthy and serving the audited artifact",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "at least one check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "service"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Complaint Routing System backend",
+    "description": "Public API served by the NestJS backend. Complaints are stored exactly as typed, scored by the unchanged ML model through the internal ML service, and the prediction is stored as an immutable record; human reviews are append-only. The X-Actor-Id header is a development identity placeholder until roadmap step 4 (JWT); it is not authentication.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "CategoryEntryDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "example": "Road Infrastructure"
+          },
+          "department": {
+            "type": "string",
+            "example": "Public Works Department",
+            "description": "the routing table entry (src/routing.py)"
+          }
+        },
+        "required": [
+          "category",
+          "department"
+        ]
+      },
+      "DepartmentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Public Works Department"
+          },
+          "contact_email": {
+            "type": "string",
+            "example": "publicworks@example.org"
+          },
+          "is_fallback": {
+            "type": "boolean",
+            "description": "true for exactly one department: Needs Manual Review"
+          }
+        },
+        "required": [
+          "name",
+          "contact_email",
+          "is_fallback"
+        ]
+      },
+      "SubmitComplaintDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "the complaint exactly as typed; at least one non-whitespace character, at most 5000 code points; never trimmed",
+            "example": "there is a large pothole on the main road near the bus stop"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile",
+              "api",
+              "test"
+            ],
+            "default": "web"
+          },
+          "structured": {
+            "type": "object",
+            "nullable": true,
+            "description": "structured fields kept beside the text (e.g. a location picked from a list); never sent to the model",
+            "additionalProperties": true
+          },
+          "pii_flag": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "ComplaintDto": {
+        "type": "object",
+        "properties": {
+          "complaint_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submitted_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile",
+              "api",
+              "test"
+            ]
+          },
+          "raw_text": {
+            "type": "string",
+            "description": "exactly as submitted"
+          },
+          "structured": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "pii_flag": {
+            "type": "boolean"
+          },
+          "created_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "complaint_id",
+          "submitted_at_utc",
+          "channel",
+          "raw_text",
+          "structured",
+          "pii_flag",
+          "created_at_utc"
+        ]
+      },
+      "PredictionRecordDto": {
+        "type": "object",
+        "properties": {
+          "prediction_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "complaint_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "model_name": {
+            "type": "string",
+            "example": "linear_svm"
+          },
+          "model_version": {
+            "type": "string",
+            "example": "linear_svm@2026-09-20T22:50:32+00:00"
+          },
+          "model_artifact_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "threshold_used": {
+            "type": "number",
+            "nullable": true,
+            "description": "read from the model metadata (0.65); never an input"
+          },
+          "model_input_text": {
+            "type": "string",
+            "description": "exactly the string passed to the model (= raw_text)"
+          },
+          "normalized_text": {
+            "type": "string"
+          },
+          "predicted_category": {
+            "type": "string",
+            "nullable": true,
+            "description": "one of the 10 categories, or null when the text is empty after normalisation"
+          },
+          "confidence": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1
+          },
+          "confidence_type": {
+            "type": "string",
+            "enum": [
+              "calibrated_probability",
+              "probability",
+              "decision_margin",
+              "not_applicable",
+              "unavailable",
+              "unknown"
+            ]
+          },
+          "needs_manual_review": {
+            "type": "boolean"
+          },
+          "review_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "predicted_department": {
+            "type": "string",
+            "description": "the routing table entry, or Needs Manual Review when referred; a suggestion, never dispatched"
+          },
+          "latency_ms": {
+            "type": "number",
+            "nullable": true
+          },
+          "predicted_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "prediction_id",
+          "complaint_id",
+          "model_name",
+          "model_version",
+          "model_artifact_sha256",
+          "threshold_used",
+          "model_input_text",
+          "normalized_text",
+          "predicted_category",
+          "confidence",
+          "confidence_type",
+          "needs_manual_review",
+          "review_reason",
+          "predicted_department",
+          "latency_ms",
+          "predicted_at_utc"
+        ]
+      },
+      "ReviewRecordDto": {
+        "type": "object",
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "complaint_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prediction_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "corrected",
+              "referred"
+            ]
+          },
+          "final_category": {
+            "type": "string",
+            "nullable": true
+          },
+          "final_department": {
+            "type": "string"
+          },
+          "category_changed": {
+            "type": "boolean"
+          },
+          "department_changed": {
+            "type": "boolean"
+          },
+          "override": {
+            "type": "boolean"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewed_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correction_note": {
+            "type": "string",
+            "nullable": true
+          },
+          "suggestion_shown": {
+            "type": "boolean"
+          },
+          "label_quality": {
+            "type": "string",
+            "enum": [
+              "single_review",
+              "double_review",
+              "adjudicated"
+            ]
+          },
+          "excluded": {
+            "type": "boolean"
+          },
+          "exclusion_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "review_id",
+          "complaint_id",
+          "prediction_id",
+          "decision",
+          "final_category",
+          "final_department",
+          "category_changed",
+          "department_changed",
+          "override",
+          "reviewer_id",
+          "reviewed_at_utc",
+          "correction_note",
+          "suggestion_shown",
+          "label_quality",
+          "excluded",
+          "exclusion_reason",
+          "created_at_utc"
+        ]
+      },
+      "PredictionErrorDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "unavailable",
+              "rejected",
+              "invalid_response",
+              "inconsistent"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "message"
+        ]
+      },
+      "SubmitResultDto": {
+        "type": "object",
+        "properties": {
+          "complaint": {
+            "$ref": "#/components/schemas/ComplaintDto"
+          },
+          "blind": {
+            "type": "boolean",
+            "description": "a blind_assignments row exists"
+          },
+          "prediction_withheld": {
+            "type": "boolean",
+            "description": "true while blind, unreviewed and not revealed"
+          },
+          "prediction": {
+            "nullable": true,
+            "description": "the latest prediction",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PredictionRecordDto"
+              }
+            ]
+          },
+          "predictions": {
+            "description": "ascending",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PredictionRecordDto"
+            }
+          },
+          "reviews": {
+            "description": "ascending by reviewed_at_utc, then review_id",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewRecordDto"
+            }
+          },
+          "latest_review": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRecordDto"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "reviewed"
+            ]
+          },
+          "prediction_error": {
+            "nullable": true,
+            "description": "null when the prediction was stored; otherwise why it was not (the complaint is stored either way)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PredictionErrorDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "complaint",
+          "blind",
+          "prediction_withheld",
+          "prediction",
+          "predictions",
+          "reviews",
+          "latest_review",
+          "status",
+          "prediction_error"
+        ]
+      },
+      "ComplaintRecordDto": {
+        "type": "object",
+        "properties": {
+          "complaint": {
+            "$ref": "#/components/schemas/ComplaintDto"
+          },
+          "blind": {
+            "type": "boolean",
+            "description": "a blind_assignments row exists"
+          },
+          "prediction_withheld": {
+            "type": "boolean",
+            "description": "true while blind, unreviewed and not revealed"
+          },
+          "prediction": {
+            "nullable": true,
+            "description": "the latest prediction",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PredictionRecordDto"
+              }
+            ]
+          },
+          "predictions": {
+            "description": "ascending",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PredictionRecordDto"
+            }
+          },
+          "reviews": {
+            "description": "ascending by reviewed_at_utc, then review_id",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewRecordDto"
+            }
+          },
+          "latest_review": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRecordDto"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "reviewed"
+            ]
+          }
+        },
+        "required": [
+          "complaint",
+          "blind",
+          "prediction_withheld",
+          "prediction",
+          "predictions",
+          "reviews",
+          "latest_review",
+          "status"
+        ]
+      },
+      "ReviewRequestDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "corrected",
+              "referred"
+            ],
+            "description": "confirmed = the predicted category; corrected = a different known category; referred = no category, fallback department"
+          },
+          "final_category": {
+            "type": "string",
+            "nullable": true,
+            "description": "required for corrected; must be absent for referred"
+          },
+          "correction_note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "HealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "service": {
+            "type": "string",
+            "example": "backend"
+          }
+        },
+        "required": [
+          "status",
+          "service"
+        ]
+      },
+      "DatabaseCheckDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "MlCheckDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "model_version": {
+            "type": "string"
+          },
+          "model_artifact_sha256": {
+            "type": "string"
+          },
+          "threshold_used": {
+            "type": "number",
+            "nullable": true
+          },
+          "matches_manifest": {
+            "type": "boolean",
+            "description": "artifact hash equals ml/model/MODEL_MANIFEST.json"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "ReadinessDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "not_ready"
+            ]
+          },
+          "database": {
+            "$ref": "#/components/schemas/DatabaseCheckDto"
+          },
+          "ml_service": {
+            "$ref": "#/components/schemas/MlCheckDto"
+          }
+        },
+        "required": [
+          "status",
+          "database",
+          "ml_service"
+        ]
+      }
+    }
+  }
+}

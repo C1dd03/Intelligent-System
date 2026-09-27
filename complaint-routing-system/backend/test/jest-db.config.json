@@ -1,6 +1,6 @@
 {
   "rootDir": "..",
-  "testRegex": "test/database/.*\\.db-spec\\.ts$",
+  "testRegex": "test/(database|api)/.*\\.db-spec\\.ts$",
   "transform": { "^.+\\.ts$": "ts-jest" },
   "moduleFileExtensions": ["js", "json", "ts"],
   "testEnvironment": "node",
