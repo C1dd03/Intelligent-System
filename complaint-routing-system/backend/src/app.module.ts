@@ -1,5 +1,9 @@
 /**
- * Root module -- STRUCTURE PHASE.
+ * Root module.
+ *
+ * Only the configuration module is registered: it loads backend/.env (see
+ * .env.example) so that every service address -- the ML service URL, the
+ * PostgreSQL connection, the frontend origin -- comes from the environment.
  *
  * Module folders exist under src/ with a README each describing their
  * responsibility and boundary. They are registered here as they are
@@ -18,9 +22,18 @@
  *   audit/        who did what, when
  */
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+
+import configuration from './config/configuration';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration],
+      envFilePath: ['.env'],
+    }),
+  ],
   controllers: [],
   providers: [],
 })

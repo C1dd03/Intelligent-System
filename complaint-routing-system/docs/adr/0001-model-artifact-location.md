@@ -1,6 +1,6 @@
 # ADR 0001 — Location and integration of the model artifact
 
-**Status:** Accepted (2026-09-27) — option 1, build from the repository root; hash verification mandatory
+**Status:** Accepted (2026-09-27) — single artifact at `models/primary/`, read in place, hash verification mandatory. Amended the same day when containers were removed: the "build from the repository root" mechanism no longer applies; the decision (one copy, in place, verified) is unchanged.
 
 ## Context
 
@@ -13,22 +13,20 @@ recorded in `EXPERIMENT_CONFIG.md`. A second copy would drift from the audit.
 
 ## Options
 
-1. **Build the ML image from the repository root** (current default in
-   `docker-compose.yml`): the Dockerfile copies `src/` and `models/primary/`
-   into the image; no copy on disk; paths via `MODEL_PATH` / `METADATA_PATH`.
-2. **Bind-mount** `../models/primary` read-only into the container for local
-   development.
-3. **Verified build-time copy** into `ml/model/` by a script that checks the
-   hashes in `ml/model/MODEL_MANIFEST.json`; nothing committed.
+1. **Read the artifact in place** from `models/primary/`: the service
+   resolves the paths from `MODEL_PATH` / `METADATA_PATH` or, when unset, from
+   the repository layout; no copy on disk.
+2. **Verified copy into `ml/model/`** made by a script that checks the hashes
+   in `ml/model/MODEL_MANIFEST.json`; nothing committed.
+3. **Committed copy** in `ml/model/`, as the required layout literally asks.
 
 ## Decision
 
-Option 1. The ML image is built from the repository root and reads the
-artifact from `models/primary/`; no copy is committed. The service verifies
+Option 1. The ML service runs directly on the host and reads the artifact
+from `models/primary/`; no copy is made or committed. The service verifies
 the hashes against `MODEL_MANIFEST.json` at start-up and refuses to run on a
-mismatch (`scripts/verify_model_artifact.py` is the reference check). Options
-2 and 3 remain available for local development without changing this
-decision.
+mismatch (`scripts/verify_model_artifact.py` is the reference check).
+Option 3 is rejected because a second copy would drift from the audit.
 
 ## Consequences
 

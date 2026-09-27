@@ -1,5 +1,7 @@
 # core
 
-Structure phase: empty on purpose.
-
-Start-up checks and logging for the ML service: verify the artifact and metadata hashes against ../../model/MODEL_MANIFEST.json before loading (refuse to start on mismatch), structured request logging without complaint text (privacy), error handlers.
+`artifact.py` — SHA-256 verification of the model artifact and its metadata
+against `../../model/MODEL_MANIFEST.json`. `verify_artifact` raises
+`ArtifactMismatchError` on any difference or missing file; `main.py` calls it
+before loading the model, so a mismatch stops the service from starting
+(ADR 0001).

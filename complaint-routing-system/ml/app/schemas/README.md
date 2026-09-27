@@ -1,6 +1,8 @@
 # schemas
 
-Structure phase: empty. Planned pydantic models:
+`prediction.py` — pydantic models:
 
-- PredictRequest { text: str }
-- PredictResponse { predicted_category, confidence, confidence_type, needs_manual_review, review_reason, predicted_department, normalized_text, model_name, model_version, model_artifact_sha256, threshold_used }
+- `PredictRequest { text: str }` (extra fields forbidden; no threshold or category input exists)
+- `PredictResponse` — the fields of `contracts/prediction-record.schema.json`
+- `ModelInfo` — identity, both hashes, categories, `verified_against_manifest`
+- `HealthResponse`

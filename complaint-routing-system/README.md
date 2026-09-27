@@ -1,33 +1,29 @@
-# Complaint Routing System — application scaffold
+# Complaint Routing System — application around the existing ML model
 
-Web/mobile application around the **existing, unchanged** machine-learning
-model developed in the parent repository (`../`): a complaint is classified
-into one of ten service categories, a configurable table routes the category
-to a department, and a human confirms, corrects or refers the suggestion.
+Web application around the **existing, unchanged** machine-learning model
+developed in the parent repository (`../`): a complaint is classified into
+one of ten service categories, a configurable table routes the category to a
+department, and a human confirms, corrects or refers the suggestion.
 Confirmed and corrected complaints become a labelled dataset for a later,
 separately approved retraining phase.
 
-**Status: structure only.** Folders, minimal bootstrap files, Docker
-composition and documentation exist; no UI, business logic, authentication or
-database logic is implemented yet. See `ROADMAP.md` for the order of work and
-`ARCHITECTURE.md` for the boundaries.
+**Status.** Structure, host-run setup and the Python ML service (roadmap
+steps 0, 0b, 1) are implemented, validated and approved as of 2026-09-27;
+everything runs directly on this machine, no containers. The backend and
+frontend are bootstraps with configuration only: no UI, business logic,
+authentication or database logic yet. PostgreSQL still needs the one-time
+`database/local_setup.sql` run by the superuser before the database step.
+See `ROADMAP.md` for the order of work and `ARCHITECTURE.md` for the
+boundaries.
 
 ```
 frontend/   Nuxt 3 + Vue 3 + Vuetify        talks to the backend only
 backend/    NestJS + TypeScript              auth, complaints, reviews, routing, DB, ML client, datasets
-ml/         Python service (FastAPI planned) loads the existing model, predicts, nothing else
-database/   PostgreSQL migrations and seeds  predictions immutable, human decisions separate
-contracts/  JSON Schema of shared records    one source for frontend types, backend DTOs, ML schemas
-scripts/    tooling                          verify the artifact hash; regenerate seeds from src/routing.py
-docs/adr/   decision records                 the open decisions, status Proposed
-docker/     postgres init, nginx placeholder
-```
-
-Verify the artifact and the seeds at any time (read-only):
-
-```bash
-python complaint-routing-system/scripts/verify_model_artifact.py
-python complaint-routing-system/scripts/generate_seeds.py --check
+ml/         Python service (FastAPI)         loads the existing model, predicts, nothing else
+database/   PostgreSQL setup, migrations, seeds   predictions immutable, human decisions separate
+contracts/  JSON Schema + OpenAPI            one source for frontend types, backend DTOs, ML schemas
+scripts/    tooling                          verify the artifact hash; regenerate seeds; export the ML OpenAPI
+docs/adr/   decision records                 0001–0003 accepted
 ```
 
 ## Where the ML lives
@@ -44,19 +40,96 @@ are **not** in this folder and were **not** copied or moved:
 | Preprocessing, configuration, category mapping | `src/preprocessing.py`, `src/config.py`, `src/category_mapping.py` |
 | Reference feedback-capture semantics | `src/feedback/` (SQLite prototype, 18 tests) |
 
-The ML service (`ml/`) wraps `ComplaintRouter` unchanged; its Docker build
-context is the repository root so the image contains `src/` and the artifact
-without duplicating either on disk. `ml/model/README.md` records this and the
-approval needed before any copy.
+The ML service (`ml/`) wraps `ComplaintRouter` unchanged and reads the
+artifact in place; it verifies the SHA-256 of both files against
+`ml/model/MODEL_MANIFEST.json` before loading and refuses to start on a
+mismatch.
 
-## Running (once implementation phases begin)
+## Running locally
 
-```bash
-cp .env.example .env
-docker compose up --build
-# frontend  http://localhost:3000
-# backend   http://localhost:3001/api
-# ml-service and postgres are internal to the compose network
+Development architecture (all on this machine):
+
+```
+Nuxt frontend      http://localhost:3000
+      ↓
+NestJS backend     http://localhost:3001/api
+      ↓                     ↓
+Python ML service  http://localhost:8000        PostgreSQL  localhost:5432
+      ↓
+existing model     models/primary/complaint_pipeline.joblib
+```
+
+The frontend calls only the backend. The backend calls the ML service and
+PostgreSQL. The ML service never touches the database.
+
+### Prerequisites
+
+| Requirement | Used by | Notes |
+|---|---|---|
+| PostgreSQL server on this machine (tested with 18) | backend | Windows service `postgresql-x64-18`; `psql` at `C:\Program Files\PostgreSQL\18\bin` |
+| Python 3.13 + `uv` | ML service | separate environment `ml/.venv`; the audited research environment is untouched |
+| Node.js 24 + npm 11 | backend, frontend | `npm install` in each folder |
+
+### Configuration
+
+Each service reads its own `.env` (git-ignored). Copy the template and edit:
+
+| Service | Template | Keys |
+|---|---|---|
+| backend | `backend/.env.example` | `PORT=3001`, `BACKEND_HOST=127.0.0.1`, `FRONTEND_ORIGIN=http://localhost:3000`, `ML_SERVICE_URL=http://localhost:8000`, `DATABASE_HOST=localhost`, `DATABASE_PORT=5432`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_NAME` (or `DATABASE_URL`), `JWT_SECRET` |
+| frontend | `frontend/.env.example` | `NUXT_PUBLIC_API_BASE=http://localhost:3001/api`, `NUXT_PORT=3000` |
+| ML service | `ml/.env.example` | `ML_SERVICE_HOST=127.0.0.1`, `ML_SERVICE_PORT=8000`, `ML_MAX_TEXT_CHARS`; model paths default to the repository layout |
+
+No service has a threshold setting: the 0.65 threshold is read from the
+model metadata by the ML service and reported in every prediction.
+
+### Start order
+
+```powershell
+# 1. PostgreSQL -- the host service must be running (Get-Service postgresql-x64-18).
+#    First time only, as a superuser: create the role, database and pgcrypto extension.
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -f complaint-routing-system\database\local_setup.sql
+
+# 2. Python ML service  (http://127.0.0.1:8000)
+#    first time: uv venv --python 3.13 complaint-routing-system\ml\.venv
+#                uv pip install --python complaint-routing-system\ml\.venv\Scripts\python.exe -r requirements.txt -r complaint-routing-system\ml\requirements-dev.txt
+powershell -ExecutionPolicy Bypass -File complaint-routing-system\ml\start.ps1
+
+# 3. NestJS backend  (http://localhost:3001/api)
+cd complaint-routing-system\backend
+copy .env.example .env      # first time; edit DATABASE_PASSWORD
+npm install                 # first time
+npm run start:dev
+
+# 4. Nuxt frontend  (http://localhost:3000)
+cd complaint-routing-system\frontend
+copy .env.example .env      # first time
+npm install                 # first time
+npm run dev
+```
+
+Quick checks:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health          # ML service: model name, hash, threshold 0.65
+Invoke-RestMethod -Method Post -ContentType application/json -Uri http://127.0.0.1:8000/predict -Body '{"text":"there is a large pothole on the main road"}'
+```
+
+Port 3001 is the backend default; if another program already uses it on your
+machine, set `PORT` in `backend/.env` and `NUXT_PUBLIC_API_BASE` in
+`frontend/.env` to match.
+
+### Tests and verification (read-only)
+
+```powershell
+# ML service contract tests (real model)
+complaint-routing-system\ml\.venv\Scripts\python.exe -m pytest complaint-routing-system\ml\tests -p no:cacheprovider
+# backend configuration tests
+cd complaint-routing-system\backend; npm test
+# artifact hashes, seeds and OpenAPI document
+python complaint-routing-system\scripts\verify_model_artifact.py
+python complaint-routing-system\scripts\generate_seeds.py --check
+complaint-routing-system\ml\.venv\Scripts\python.exe complaint-routing-system\scripts\export_ml_openapi.py --check
 ```
 
 Nothing in this folder retrains, replaces or tunes the model, changes the ten

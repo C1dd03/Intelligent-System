@@ -1,10 +1,10 @@
 # Web layer of the ML service only. The ML dependency pins (scikit-learn,
-# numpy, pandas, joblib, ...) are the repository root's requirements.txt, which
-# the Dockerfile installs first so the model loads with the exact versions it
-# was trained with.
+# numpy, pandas, joblib, ...) are the repository root's requirements.txt,
+# installed first into ml/.venv so the model loads with the exact versions it
+# was trained with (scikit-learn 1.9.1, numpy 2.5.3, joblib 1.6.0).
 #
-# Pin these after the first `pip install` in roadmap step 1 (not installed in
-# the structure phase, so no version is claimed here).
-fastapi
-uvicorn[standard]
-pydantic
+# Pinned to the versions resolved on 2026-09-27 in complaint-routing-system/ml/.venv
+# (Python 3.13, created with `uv venv`; see ml/README.md).
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+pydantic==2.13.5

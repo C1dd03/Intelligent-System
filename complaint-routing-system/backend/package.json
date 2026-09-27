@@ -35,5 +35,5 @@
     "moduleFileExtensions": ["js", "json", "ts"],
     "testEnvironment": "node"
   },
-  "x-note": "Version ranges are placeholders until `npm install` runs in the backend phase and a lockfile is committed. No ORM is chosen yet (see database/README.md)."
+  "x-note": "Exact versions are pinned by package-lock.json (created 2026-09-27 by `npm install` on the host). Configuration comes from backend/.env (see .env.example); the database layer is plain SQL migrations (ADR 0003)."
 }

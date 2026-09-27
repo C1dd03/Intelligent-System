@@ -16,9 +16,21 @@
 | **ml** | loading the existing artifact, `predict` over an internal API, health | access PostgreSQL; contain frontend or NestJS code; retrain; change the threshold |
 | **database** | schema, migrations, seeds | store ML logic |
 
-Network enforcement (docker-compose): only `frontend` and `backend` publish
-host ports; `ml-service` and `postgres` are reachable by service name from the
-internal network only.
+All four run directly on the host during development:
+
+| Component | Address | Configured where |
+|---|---|---|
+| Nuxt frontend | `http://localhost:3000` | `frontend/.env` (`NUXT_PORT`, `NUXT_PUBLIC_API_BASE`) |
+| NestJS backend | `http://localhost:3001/api` | `backend/.env` (`PORT`, `BACKEND_HOST`, `FRONTEND_ORIGIN`) |
+| Python ML service | `http://localhost:8000` | `ml/.env` (`ML_SERVICE_HOST`, `ML_SERVICE_PORT`); the backend reaches it through `ML_SERVICE_URL` |
+| PostgreSQL | `localhost:5432` | `backend/.env` (`DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_NAME` or `DATABASE_URL`) |
+
+Boundary enforcement without a private network: the ML service and the
+backend bind to `127.0.0.1` by default, so they are reachable from this
+machine only; the frontend's only service setting is the backend URL (it has
+no ML-service or database configuration); the ML service has no database
+client (a test asserts it); only the backend holds `ML_SERVICE_URL` and the
+database credentials.
 
 ## Flow
 
@@ -62,19 +74,20 @@ internal network only.
 | `contracts/` with `prediction-record.schema.json`, `review-record.schema.json`, `openapi/` | one source for the shapes the frontend, backend and ML service share; derived from `src/predict.py` output and `src/feedback/schema.py`, so nothing is invented |
 | `ml/model/MODEL_MANIFEST.json` + `ml/app/core/` | the audited hashes of the artifact and metadata; the service verifies them before loading and refuses to start on a mismatch |
 | `scripts/verify_model_artifact.py`, `scripts/generate_seeds.py` | repeatable tooling: hash check, and seeds regenerated from `src/routing.py` with a `--check` mode for CI |
-| `backend/src/{common,config,health,datasets}` | cross-cutting concerns, typed configuration, liveness/readiness for compose health checks, and a home for the labelled-dataset workflow (blind labelling, label quality, exclusions, versioned exports) that the original tree had nowhere to put |
+| `backend/src/{common,config,health,datasets}` | cross-cutting concerns, typed environment configuration (`config/configuration.ts`), liveness/readiness endpoints, and a home for the labelled-dataset workflow (blind labelling, label quality, exclusions, versioned exports) that the original tree had nowhere to put |
 | `frontend/app.vue`, `error.vue`, `public/`, `tests/` | Nuxt root and error components, static assets, component tests |
-| `docs/adr/` | the open decisions written as proposed ADRs instead of living only in a chat report |
-| compose health checks and `depends_on: condition: service_healthy` | the backend waits for a healthy database and ML service |
+| `docs/adr/` | the decisions written as ADRs instead of living only in a chat report |
+| per-service `.env.example`, `ml/start.ps1`, `database/local_setup.sql` | everything needed to run the four components directly on the host in the documented order (README.md, "Running locally") |
 
-## Known conflicts to resolve (see the setup report)
+## Conflicts and how they were resolved
 
 1. The required tree places the artifact at `ml/model/`; the real artifact is
-   at `models/primary/`. Decision: keep one copy at `models/primary/` and
-   build the ML image from the repository root, or copy at build time.
+   at `models/primary/`. Resolved (ADR 0001): one copy at `models/primary/`,
+   read in place by the ML service and hash-verified at start-up.
 2. The existing SQLite feedback prototype and the planned NestJS + PostgreSQL
-   backend both store complaints and reviews. Decision: PostgreSQL becomes
-   the system of record and the Python store remains the reference
-   implementation and test oracle, or the Python store is retired.
-3. Node and Python package versions in the bootstrap files are placeholders
-   until `npm install` / `pip install` are run and pinned.
+   backend both store complaints and reviews. Resolved (ADR 0002): PostgreSQL
+   is the system of record; the Python store remains the reference
+   implementation and test oracle.
+3. Package versions: the ML service is pinned (`ml/requirements.txt`); the
+   Node packages are pinned by the lockfiles created when `npm install` first
+   ran (see README.md).

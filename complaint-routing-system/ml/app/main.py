@@ -1,35 +1,53 @@
-"""ML service bootstrap -- STRUCTURE PHASE.
+"""ML service bootstrap.
 
-Minimal so the container can start: a FastAPI app with `/health` only. The
-prediction route (roadmap step 1) will live in `api/` and wrap
-`predict.ComplaintRouter` from the repository's `src/` unchanged. Nothing here
-loads or modifies the model.
+Start-up order (lifespan):
+  1. hash the model artifact and its metadata and compare with
+     ml/model/MODEL_MANIFEST.json -- a mismatch aborts start-up (ADR 0001);
+  2. load predict.ComplaintRouter from the repository's src/ once;
+  3. serve /health, /model and /predict.
+
+The service is prediction-only. It has no database client, stores nothing,
+and does not retrain, tune or replace the model. It runs directly on the
+host (ml/start.ps1, or from the repository root):
+
+    python -m uvicorn ml.app.main:app --host 127.0.0.1 --port 8000
 """
 
 from __future__ import annotations
 
-import sys
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from .config import settings
-
-# Make the repository's ML code importable when running from a checkout; in
-# the container PYTHONPATH already includes /app/src.
-if str(settings.src_path) not in sys.path:
-    sys.path.insert(0, str(settings.src_path))
-
-app = FastAPI(title="Complaint Category ML Service", version=settings.service_version)
+from .api.routes import router as api_router
+from .config import Settings, settings as default_settings
+from .services.predictor import PredictionService
 
 
-@app.get("/health")
-def health() -> dict:
-    return {
-        "status": "ok",
-        "service": settings.service_name,
-        "version": settings.service_version,
-        "model_path": str(settings.model_path),
-        "model_present": settings.model_path.exists(),
-        "metadata_present": settings.metadata_path.exists(),
-        "prediction_endpoint": "not implemented in the structure phase (roadmap step 1)",
-    }
+def create_app(settings: Settings | None = None) -> FastAPI:
+    active = settings or default_settings
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        # Raises ArtifactMismatchError (and therefore refuses to start) when
+        # the files on disk are not the audited ones.
+        app.state.prediction_service = PredictionService.create(active)
+        yield
+        app.state.prediction_service = None
+
+    app = FastAPI(
+        title="Complaint Category ML Service",
+        version=active.service_version,
+        description=(
+            "Internal prediction API around the existing complaint-classification pipeline. "
+            "Threshold, categories and routing come from the model metadata and src/routing.py; "
+            "none of them is an input."
+        ),
+        lifespan=lifespan,
+    )
+    app.state.settings = active
+    app.include_router(api_router)
+    return app
+
+
+app = create_app()

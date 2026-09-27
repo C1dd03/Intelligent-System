@@ -4,5 +4,8 @@
 |---|---|---|
 | `verify_model_artifact.py` | hashes the deployed artifact and metadata and compares them with `ml/model/MODEL_MANIFEST.json`; exit 1 on mismatch | read-only |
 | `generate_seeds.py` | regenerates `database/seeds/*.sql` from `src/routing.py`; `--check` fails if the seeds have drifted | read-only |
+| `export_ml_openapi.py` | writes `contracts/openapi/ml-service.openapi.json` from the FastAPI application without loading the model; `--check` fails if the file is stale | read-only |
 
-Both run with the repository's Python environment and no extra dependencies.
+The first two run with the repository's Python environment and no extra
+dependencies; `export_ml_openapi.py` needs the ML service environment
+(`ml/.venv`, see `ml/README.md`).

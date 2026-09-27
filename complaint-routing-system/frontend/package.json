@@ -22,5 +22,5 @@
     "typescript": "^5.5.0",
     "vite-plugin-vuetify": "^2.0.0"
   },
-  "x-note": "Version ranges are placeholders until `npm install` runs in the frontend phase and a lockfile is committed."
+  "x-note": "Exact versions are pinned by package-lock.json (created 2026-09-27 by `npm install` on the host). The only service setting is NUXT_PUBLIC_API_BASE (see .env.example)."
 }

@@ -1,6 +1,5 @@
 # api
 
-Structure phase: no routes beyond /health in main.py.
-
-Planned (roadmap step 1): `POST /predict` -> wraps `predict.ComplaintRouter.predict` from the repository's src/ unchanged; `GET /health`.
-The threshold is read from model metadata and is never an input.
+`routes.py` — the three HTTP routes: `GET /health`, `GET /model`,
+`POST /predict`. Handlers validate the request shape, enforce the text-size
+guard and delegate to `services.PredictionService`; they contain no ML logic.

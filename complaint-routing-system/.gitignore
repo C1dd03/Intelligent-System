@@ -16,9 +16,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Docker volumes / local data
-postgres-data/
-
 # OS / editors
 .DS_Store
 Thumbs.db

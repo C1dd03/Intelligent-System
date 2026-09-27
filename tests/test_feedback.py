@@ -66,7 +66,9 @@ def router(tmp_path_factory):
 
 @pytest.fixture
 def svc(router, tmp_path):
-    return service.ComplaintService(router=router, store=store.FeedbackStore(tmp_path / "feedback.sqlite"))
+    feedback_store = store.FeedbackStore(tmp_path / "feedback.sqlite")
+    yield service.ComplaintService(router=router, store=feedback_store)
+    feedback_store.close()      # no unclosed sqlite connection is left for the garbage collector
 
 
 class TestComplaintAndPrediction:
@@ -212,7 +214,8 @@ class TestExport:
         assert manifest["duplicate_groups"] == 2 and manifest["rows_in_duplicate_groups"] == 2
         groups = frame.set_index("complaint_id")["duplicate_group"]
         assert groups[a["complaint"]["complaint_id"]] == groups[b["complaint"]["complaint_id"]] != groups[c["complaint"]["complaint_id"]]
-        assert manifest["sha256"] == hashlib.sha256(open(manifest["file"], "rb").read()).hexdigest()
+        with open(manifest["file"], "rb") as exported:
+            assert manifest["sha256"] == hashlib.sha256(exported.read()).hexdigest()
         assert {"predicted_category", "final_category", "model_version", "threshold_used", "confidence", "reviewer_id"} <= set(frame.columns)
         second = dataset.export_dataset(svc.store, "again", exports_dir=tmp_path / "exports")
         assert second["version_id"] == "v002" and [v["version_id"] for v in svc.store.dataset_versions()] == ["v001", "v002"]

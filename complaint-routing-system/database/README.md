@@ -21,6 +21,19 @@ reference tables.
 - **Dataset exports are versioned** and record which reviews they contain and
   each row's duplicate group.
 
+## Local setup (PostgreSQL installed on this machine)
+
+The backend connects to a PostgreSQL server running on the host
+(`DATABASE_HOST=localhost`, `DATABASE_PORT=5432` in `backend/.env`). Create
+the development role, database and the `pgcrypto` extension once with
+`local_setup.sql`, run as a superuser:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -f complaint-routing-system\database\local_setup.sql
+```
+
+Change the password in that file and in `backend/.env` before any real use.
+
 ## Seeds
 
 `seeds/categories.sql`, `seeds/departments.sql` and `seeds/routing.sql` are
@@ -34,9 +47,9 @@ the backend phase should compare seed and table.
 
 ## Migrations
 
-`migrations/` is empty on purpose. The migration tool (TypeORM, Prisma,
-Knex or plain SQL) is a decision for the backend phase and is listed in the
-setup report for approval. The first migration must create:
+`migrations/` is empty on purpose. Plain SQL migrations were chosen in ADR
+0003 (accepted 2026-09-27); they are written in the database step. The first
+migration must create:
 `users`, `complaints`, `predictions` (immutable), `reviews` (append-only),
 `categories`, `departments`, `category_routing`, `blind_assignments`,
 `dataset_versions`, `dataset_members`, `audit_log`.

@@ -6,8 +6,9 @@ enables automatic routing unless a later, separately approved step says so.
 
 | # | Step | Deliverable | Status |
 |---|---|---|---|
-| 0 | Structure setup | this scaffold, Docker composition, documentation; enhanced with `contracts/`, `scripts/`, `docs/adr/`, model manifest, health checks | done (awaiting approval) |
-| 1 | ML service | `POST /predict` wrapping `ComplaintRouter` unchanged; `/health`; contract tests against `src/predict.py`; image built from the repository root | pending |
+| 0 | Structure setup | this scaffold and documentation; enhanced with `contracts/`, `scripts/`, `docs/adr/`, model manifest | done, approved 2026-09-27 (commit 0ad4f35; ADRs 0001–0003 accepted) |
+| 0b | Host-run configuration | containerisation removed; every component runs directly on the host with per-service `.env.example`, `ml/start.ps1`, `database/local_setup.sql`, documented start order | done, validated and approved 2026-09-27 |
+| 1 | ML service | `POST /predict` wrapping `ComplaintRouter` unchanged; `/health`, `/model`; start-up hash verification against the manifest; contract tests against `src/predict.py`; OpenAPI export | done, validated and approved 2026-09-27 |
 | 2 | Database | PostgreSQL migrations mirroring `src/feedback/schema.py`; seeds for categories, departments, routing generated from `src/routing.py`; seed-vs-routing test | pending |
 | 3 | Backend core | NestJS modules: complaints, predictions (immutable), reviews (append-only), categories, departments, routing (table lookup), ml client, audit | pending |
 | 4 | Authentication | users, roles (submitter, reviewer, admin), JWT; reviewer identity on every decision | pending |

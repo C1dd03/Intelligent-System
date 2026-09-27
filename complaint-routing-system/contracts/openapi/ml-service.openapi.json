@@ -1,0 +1,446 @@
+{
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "model_artifact_sha256": {
+            "title": "Model Artifact Sha256",
+            "type": "string"
+          },
+          "model_loaded": {
+            "title": "Model Loaded",
+            "type": "boolean"
+          },
+          "model_name": {
+            "title": "Model Name",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "threshold_used": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Used"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "version",
+          "model_loaded",
+          "model_name",
+          "model_version",
+          "model_artifact_sha256",
+          "threshold_used"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "ModelInfo": {
+        "additionalProperties": false,
+        "description": "GET /model: identity plus the class list the loaded pipeline carries.",
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "confidence_type": {
+            "enum": [
+              "calibrated_probability",
+              "probability",
+              "decision_margin",
+              "not_applicable",
+              "unavailable",
+              "unknown"
+            ],
+            "title": "Confidence Type",
+            "type": "string"
+          },
+          "created_at_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At Utc"
+          },
+          "model_artifact_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Model Artifact Sha256",
+            "type": "string"
+          },
+          "model_metadata_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Model Metadata Sha256",
+            "type": "string"
+          },
+          "model_name": {
+            "description": "selected_model from model_metadata.json",
+            "title": "Model Name",
+            "type": "string"
+          },
+          "model_version": {
+            "description": "<model_name>@<created_at_utc of the metadata>",
+            "title": "Model Version",
+            "type": "string"
+          },
+          "threshold_used": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "low_confidence_threshold read from the metadata",
+            "title": "Threshold Used"
+          },
+          "verified_against_manifest": {
+            "title": "Verified Against Manifest",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model_name",
+          "model_version",
+          "model_artifact_sha256",
+          "threshold_used",
+          "confidence_type",
+          "model_metadata_sha256",
+          "created_at_utc",
+          "categories",
+          "verified_against_manifest"
+        ],
+        "title": "ModelInfo",
+        "type": "object"
+      },
+      "PredictRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "The complaint exactly as typed. It is passed to the model unchanged; normalisation happens inside predict.ComplaintRouter as in training.",
+            "example": "there is a large pothole on the main road near the bus stop",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "PredictRequest",
+        "type": "object"
+      },
+      "PredictResponse": {
+        "additionalProperties": false,
+        "description": "One prediction record. Field names follow contracts/prediction-record.schema.json.",
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "confidence_type": {
+            "enum": [
+              "calibrated_probability",
+              "probability",
+              "decision_margin",
+              "not_applicable",
+              "unavailable",
+              "unknown"
+            ],
+            "title": "Confidence Type",
+            "type": "string"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "model_artifact_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Model Artifact Sha256",
+            "type": "string"
+          },
+          "model_input_text": {
+            "description": "exactly the string passed to the model",
+            "title": "Model Input Text",
+            "type": "string"
+          },
+          "model_name": {
+            "title": "Model Name",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "needs_manual_review": {
+            "title": "Needs Manual Review",
+            "type": "boolean"
+          },
+          "normalized_text": {
+            "title": "Normalized Text",
+            "type": "string"
+          },
+          "predicted_at_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted At Utc"
+          },
+          "predicted_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "one of the categories in src/routing.py, or null when the text is empty after normalisation",
+            "title": "Predicted Category"
+          },
+          "predicted_department": {
+            "description": "routing.route(predicted_category), or the fallback department when referred",
+            "title": "Predicted Department",
+            "type": "string"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Reason"
+          },
+          "threshold_used": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Used"
+          }
+        },
+        "required": [
+          "model_name",
+          "model_version",
+          "model_artifact_sha256",
+          "threshold_used",
+          "model_input_text",
+          "normalized_text",
+          "predicted_category",
+          "confidence",
+          "confidence_type",
+          "needs_manual_review",
+          "review_reason",
+          "predicted_department"
+        ],
+        "title": "PredictResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Internal prediction API around the existing complaint-classification pipeline. Threshold, categories and routing come from the model metadata and src/routing.py; none of them is an input.",
+    "title": "Complaint Category ML Service",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/model": {
+      "get": {
+        "operationId": "model_model_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Model",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/predict": {
+      "post": {
+        "operationId": "predict_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Predict",
+        "tags": [
+          "prediction"
+        ]
+      }
+    }
+  }
+}

@@ -1,21 +1,41 @@
 /**
- * Backend bootstrap -- STRUCTURE PHASE.
+ * Backend bootstrap.
  *
- * Minimal so the service can start. Global prefix `/api`; port from PORT
- * (docker-compose sets 3001). Modules are added in later roadmap steps; none
- * of them may retrain the model, change categories or routing rules, or route
- * automatically.
+ * Runs directly on the host: listens on BACKEND_HOST:PORT (default
+ * 127.0.0.1:3001) with the global prefix `/api`, allows the frontend origin
+ * through CORS, and logs the resolved service addresses (no secrets). Modules
+ * are added in later roadmap steps; none of them may retrain the model,
+ * change categories or routing rules, or route automatically.
+ *
+ *   npm run start:dev     (from backend/, after npm install and copying .env.example to .env)
  */
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+
 import { AppModule } from './app.module';
+import { AppConfig, describeConfig } from './config/configuration';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+  const config = app.get(ConfigService);
+  const port = config.get<number>('port', 3001);
+  const host = config.get<string>('host', '127.0.0.1');
+  const frontendOrigin = config.get<string>('frontendOrigin', 'http://localhost:3000');
+
   app.setGlobalPrefix('api');
-  const port = Number(process.env.PORT ?? 3001);
-  await app.listen(port);
+  app.enableCors({ origin: frontendOrigin });
+  await app.listen(port, host);
+
+  const resolved: AppConfig = {
+    port,
+    host,
+    frontendOrigin,
+    mlServiceUrl: config.get<string>('mlServiceUrl', 'http://localhost:8000'),
+    jwtSecret: '',
+    database: config.get<AppConfig['database']>('database')!,
+  };
   // eslint-disable-next-line no-console
-  console.log(`backend listening on ${port} (structure phase: no routes yet)`);
+  console.log('backend listening', JSON.stringify(describeConfig(resolved)));
 }
 
 void bootstrap();

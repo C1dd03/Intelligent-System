@@ -1,0 +1,64 @@
+import configuration, { buildDatabaseUrl, describeConfig } from './configuration';
+
+const KEYS = [
+  'PORT', 'BACKEND_HOST', 'FRONTEND_ORIGIN', 'ML_SERVICE_URL', 'JWT_SECRET',
+  'DATABASE_HOST', 'DATABASE_PORT', 'DATABASE_USER', 'DATABASE_PASSWORD', 'DATABASE_NAME', 'DATABASE_URL',
+];
+
+describe('configuration (host development defaults)', () => {
+  const saved: Record<string, string | undefined> = {};
+
+  beforeEach(() => {
+    for (const key of KEYS) {
+      saved[key] = process.env[key];
+      delete process.env[key];
+    }
+  });
+
+  afterEach(() => {
+    for (const key of KEYS) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+  });
+
+  it('defaults every service to localhost', () => {
+    const config = configuration();
+    expect(config.port).toBe(3001);
+    expect(config.host).toBe('127.0.0.1');
+    expect(config.frontendOrigin).toBe('http://localhost:3000');
+    expect(config.mlServiceUrl).toBe('http://localhost:8000');
+    expect(config.database).toMatchObject({ host: 'localhost', port: 5432, user: 'complaints', name: 'complaints' });
+    expect(config.database.url).toBe('postgres://complaints:@localhost:5432/complaints');
+  });
+
+  it('reads the environment and builds the database URL from its parts', () => {
+    process.env.PORT = '3005';
+    process.env.ML_SERVICE_URL = 'http://127.0.0.1:8100';
+    process.env.DATABASE_HOST = 'db.local';
+    process.env.DATABASE_PORT = '5433';
+    process.env.DATABASE_USER = 'app user';
+    process.env.DATABASE_PASSWORD = 'p@ss/word';
+    process.env.DATABASE_NAME = 'complaints_dev';
+    const config = configuration();
+    expect(config.port).toBe(3005);
+    expect(config.mlServiceUrl).toBe('http://127.0.0.1:8100');
+    expect(config.database.url).toBe('postgres://app%20user:p%40ss%2Fword@db.local:5433/complaints_dev');
+    expect(buildDatabaseUrl(config.database)).toBe(config.database.url);
+  });
+
+  it('lets DATABASE_URL override the parts', () => {
+    process.env.DATABASE_URL = 'postgres://u:p@localhost:5432/other';
+    expect(configuration().database.url).toBe('postgres://u:p@localhost:5432/other');
+  });
+
+  it('never exposes secrets in the loggable view and has no threshold setting', () => {
+    process.env.JWT_SECRET = 'top-secret';
+    process.env.DATABASE_PASSWORD = 'db-secret';
+    const config = configuration();
+    const shown = JSON.stringify(describeConfig(config));
+    expect(shown).not.toContain('top-secret');
+    expect(shown).not.toContain('db-secret');
+    expect(Object.keys(config)).not.toContain('threshold');
+  });
+});
