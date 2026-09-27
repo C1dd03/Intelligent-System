@@ -14,6 +14,11 @@ models/**/predictions__*.csv
 !data/raw/*provenance.json
 !models/**/*.json
 
+# Feedback capture: the live database and its exports hold user-submitted text.
+data/feedback/*.sqlite
+data/feedback/*.sqlite-*
+data/feedback/exports/
+
 # Python
 __pycache__/
 *.py[cod]

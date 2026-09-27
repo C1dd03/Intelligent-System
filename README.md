@@ -697,6 +697,70 @@ groups per category is the only way to tighten these comparisons.
 
 ---
 
+## Feedback capture and human validation
+
+The readiness audit concluded that the model can serve as decision support but
+not as an unattended router, and that the missing ingredient is labelled
+free-text data. `src/feedback/` collects it, around the **unchanged** model:
+
+```
+complaint submitted  ->  ComplaintRouter.predict (deployed pipeline, 0.65 threshold)
+                     ->  prediction stored, IMMUTABLE (model version + artifact hash + threshold)
+                     ->  reviewer sees text, suggested category, confidence, suggested department,
+                         manual-review status  ->  Confirm | Correct | Refer
+                     ->  final decision stored BESIDE the prediction (never over it)
+                     ->  later: versioned export of confirmed / corrected complaints
+```
+
+Rules the package enforces, and its 18 tests check: the model, threshold,
+preprocessing, categories and routing table are used as they are; nothing in
+the package imports the training code or fits anything; `predicted_category`
+and `predicted_department` are separate columns from `final_category` and
+`final_department`; prediction rows cannot be updated or deleted (SQLite
+triggers) and review decisions are append-only, so a change of mind is a new
+row and history is never overwritten; a corrected category is routed by the
+existing `routing.route`; a referred complaint carries no category and the
+fallback department; every record keeps the model version, artifact SHA-256,
+threshold, confidence and confidence type it was made with.
+
+**Storage.** SQLite at `data/feedback/feedback.sqlite` (git-ignored; it holds
+user-submitted text). Tables: `complaints` (raw text exactly as typed,
+channel, submission time, optional structured fields such as a location type,
+PII flag), `predictions` (immutable), `reviews` (decision, final category and
+department, reviewer, time, note, override flags, `suggestion_shown`,
+`label_quality`, `excluded` + reason), `blind_assignments`,
+`dataset_versions` and `dataset_members`.
+
+**API and review page.** `python src/feedback/api.py` serves a JSON API and
+the review screen at `http://127.0.0.1:8765/` with the standard library only
+(no new dependency). Endpoints: `POST /api/complaints`, `GET /api/complaints`,
+`GET /api/complaints/{id}`, `POST /api/complaints/{id}/review`,
+`POST /api/complaints/{id}/blind`, `POST /api/datasets/export`,
+`GET /api/categories`, `GET /api/stats`, `GET /api/health`. There is **no
+authentication**: it is a local prototype and must sit behind an
+authenticating front before any real use.
+
+**Data quality for future training.** `python src/feedback/dataset.py` writes
+a versioned CSV plus manifest of confirmed and corrected complaints (referred
+ones are counted, not exported; excluded reviews are omitted; a minimum
+`label_quality` can be required). Every row gets a `duplicate_group`:
+identical normalised texts and near-duplicates (token-set Jaccard ≥ 0.8)
+share a group, so a future split must group on it, the same guarantee
+`verify_split` gives the primary corpus. **Exporting trains nothing.**
+Retraining is a separate, later phase with its own evaluation.
+
+**Blind labelling.** A complaint can be assigned for blind labelling; the API
+then withholds the prediction until a decision exists and records the
+decision with `suggestion_shown = false`, giving a subset free of anchoring
+for later label-quality checks. The normal review flow is unchanged.
+
+**Decisions left open.** Structured fields (e.g. a location type chosen in
+the form) are stored but *not* appended to the model input; the model is
+scored on the typed text only. Appending them would mimic the training text
+and is a design decision to take explicitly, not a default.
+
+---
+
 ## Routing
 
 `src/routing.py` is a plain configurable dict:
@@ -755,6 +819,10 @@ $PY = "$env:USERPROFILE\.venvs\ml-complaint\Scripts\python.exe"
 & $PY src/predict.py --demo
 & $PY src/predict.py --text "there is a large pothole on the main road"
 
+# Feedback capture (human confirms / corrects / refers; model unchanged)
+& $PY src/feedback/api.py                 # review page + JSON API on http://127.0.0.1:8765/
+& $PY src/feedback/dataset.py --description "first export"   # versioned labelled export, trains nothing
+
 # Tests
 & $PY -m pytest tests/ -v
 
@@ -805,6 +873,13 @@ src/
   finalize_model.py      selection, calibration, threshold tuning, persistence
   routing.py             category -> department (NOT machine learning)
   predict.py             reusable end-to-end prediction function
+  feedback/              human validation around the unchanged model (no training code)
+    settings.py            paths and constants (config.py untouched)
+    schema.py              SQLite DDL; predictions immutable, reviews append-only
+    store.py               FeedbackStore: complaints, predictions, reviews, exports
+    service.py             ComplaintService: router + store + model identity
+    dataset.py             versioned labelled export with duplicate grouping
+    api.py                 stdlib JSON API + review page (static/review.html)
   cfpb/                  SECONDARY corpus -- fully isolated
     probe_cfpb.py          narrative-availability gate
     download_cfpb.py       archived snapshot fetch + verification gate
@@ -825,6 +900,7 @@ tests/
   test_repeated_cv.py    seeded group folds, first-place counts, paired differences, persisted runs
   test_location_ablation.py  descriptor-only fit, partitions identical to Phase-8 CV, baseline reproduces it
   test_referral_evaluation.py  rule bookkeeping, matched-coverage referral, rule NOT in the router, persisted runs
+  test_feedback.py       prediction preserved after correction, routing of corrections, immutability, export, API
   test_end_to_end.py     complaint -> prediction -> category -> department
 
 reports/metrics/         measured results (CSV, JSON, Markdown)
