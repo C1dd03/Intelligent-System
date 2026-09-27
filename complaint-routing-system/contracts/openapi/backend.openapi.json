@@ -51,21 +51,308 @@
         ]
       }
     },
-    "/api/complaints": {
+    "/api/users": {
+      "get": {
+        "operationId": "UsersController_list",
+        "summary": "List accounts (admin)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserViewDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
       "post": {
-        "operationId": "ComplaintsController_submit",
-        "summary": "Submit a complaint: stored exactly as typed, scored by the unchanged model, prediction stored as an immutable record",
+        "operationId": "UsersController_create",
+        "summary": "Create an account with an initial password (admin); there is no self-registration",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserViewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "username, display name, role or password rule broken"
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "409": {
+            "description": "username already exists"
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/{id}": {
+      "patch": {
+        "operationId": "UsersController_update",
+        "summary": "Change display name, role or active flag (admin); users are never deleted",
         "parameters": [
           {
-            "name": "X-Actor-Id",
-            "in": "header",
-            "description": "users.user_id of the caller. Development identity placeholder until roadmap step 4 (JWT); not authentication.",
-            "required": false,
+            "name": "id",
+            "required": true,
+            "in": "path",
             "schema": {
               "type": "string"
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserViewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "empty body, invalid value, or an admin changing their own role / deactivating themselves"
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/{id}/password": {
+      "post": {
+        "operationId": "UsersController_resetPassword",
+        "summary": "Reset a user's password (admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "password rule broken"
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "summary": "Log in with username and password; returns an 8-hour bearer token",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid username or password (same answer for unknown user, inactive account, wrong password)"
+          },
+          "429": {
+            "description": "too many failed logins for this username; try again after 15 minutes"
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "summary": "The logged-in user",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "summary": "Change the own password (tokens already issued stay valid until they expire)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "current password is incorrect, or the new password breaks the policy"
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/complaints": {
+      "post": {
+        "operationId": "ComplaintsController_submit",
+        "summary": "Submit a complaint: stored exactly as typed, scored by the unchanged model, prediction stored as an immutable record",
+        "description": "Public: anonymous submission is allowed. A bearer token is optional; when sent it must be valid and its user is recorded as the actor.",
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -91,16 +378,21 @@
             "description": "blank text, text over the limit, unknown channel, unknown field"
           },
           "401": {
-            "description": "X-Actor-Id present but unknown"
+            "description": "a token was sent but is invalid or expired"
           }
         },
         "tags": [
           "complaints"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
         ]
       },
       "get": {
         "operationId": "ComplaintsController_list",
-        "summary": "List complaint records, newest first; the prediction is withheld for blind, unreviewed complaints",
+        "summary": "List complaint records, newest first (reviewer or admin); the prediction is withheld for blind, unreviewed complaints",
         "parameters": [
           {
             "name": "status",
@@ -141,17 +433,28 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "reviewer or admin only"
           }
         },
         "tags": [
           "complaints"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
         ]
       }
     },
     "/api/complaints/{id}": {
       "get": {
         "operationId": "ComplaintsController_get",
-        "summary": "One complaint record; ?reveal=1 shows a withheld prediction",
+        "summary": "One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only)",
         "parameters": [
           {
             "name": "id",
@@ -165,7 +468,7 @@
             "name": "reveal",
             "required": false,
             "in": "query",
-            "description": "1 to reveal a withheld prediction",
+            "description": "1 to reveal a withheld prediction; admin only",
             "schema": {
               "type": "string"
             }
@@ -182,12 +485,23 @@
               }
             }
           },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "reviewer or admin only; reveal is admin-only"
+          },
           "404": {
             "description": ""
           }
         },
         "tags": [
           "complaints"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
         ]
       }
     },
@@ -200,15 +514,6 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Actor-Id",
-            "in": "header",
-            "description": "users.user_id of the caller. Development identity placeholder until roadmap step 4 (JWT); not authentication.",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -246,27 +551,23 @@
         },
         "tags": [
           "complaints"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
         ]
       }
     },
     "/api/complaints/{id}/reviews": {
       "post": {
         "operationId": "ReviewsController_create",
-        "summary": "Record a human decision against the latest prediction (append-only; the prediction is never changed)",
+        "summary": "Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user.",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Actor-Id",
-            "in": "header",
-            "description": "users.user_id of the reviewer. Development identity placeholder until roadmap step 4 (JWT); not authentication.",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -311,6 +612,11 @@
         },
         "tags": [
           "reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
         ]
       }
     },
@@ -371,13 +677,20 @@
   },
   "info": {
     "title": "Complaint Routing System backend",
-    "description": "Public API served by the NestJS backend. Complaints are stored exactly as typed, scored by the unchanged ML model through the internal ML service, and the prediction is stored as an immutable record; human reviews are append-only. The X-Actor-Id header is a development identity placeholder until roadmap step 4 (JWT); it is not authentication.",
+    "description": "Public API served by the NestJS backend. Complaints are stored exactly as typed, scored by the unchanged ML model through the internal ML service, and the prediction is stored as an immutable record; human reviews are append-only. Authentication: JWT bearer tokens (HS256, 8 hours) from POST /api/auth/login, sent as Authorization: Bearer <token>. Roles: submitter, reviewer, admin. Accounts are created by admins; there is no self-registration.",
     "version": "0.1.0",
     "contact": {}
   },
   "tags": [],
   "servers": [],
   "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
     "schemas": {
       "CategoryEntryDto": {
         "type": "object",
@@ -417,6 +730,206 @@
           "name",
           "contact_email",
           "is_fallback"
+        ]
+      },
+      "UserViewDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "submitter",
+              "reviewer",
+              "admin"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "has_password": {
+            "type": "boolean",
+            "description": "the hash itself is never returned"
+          },
+          "created_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "user_id",
+          "username",
+          "display_name",
+          "role",
+          "is_active",
+          "has_password",
+          "created_at_utc"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]{3,64}$",
+            "example": "reviewer1"
+          },
+          "display_name": {
+            "type": "string",
+            "example": "Reviewer One",
+            "description": "1 to 100 characters"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "submitter",
+              "reviewer",
+              "admin"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "description": "initial password, 12 to 128 characters, not equal to the username"
+          }
+        },
+        "required": [
+          "username",
+          "display_name",
+          "role",
+          "password"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "submitter",
+              "reviewer",
+              "admin"
+            ]
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "false deactivates the account; existing tokens stop working at once"
+          }
+        }
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "new_password": {
+            "type": "string",
+            "format": "password"
+          }
+        },
+        "required": [
+          "new_password"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "reviewer1"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "ActorDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "submitter",
+              "reviewer",
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "user_id",
+          "username",
+          "display_name",
+          "role"
+        ]
+      },
+      "LoginResultDto": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "description": "HS256 JWT; send as Authorization: Bearer <token>"
+          },
+          "token_type": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expires_in": {
+            "type": "number",
+            "example": 28800,
+            "description": "seconds (8 hours)"
+          },
+          "user": {
+            "$ref": "#/components/schemas/ActorDto"
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in",
+          "user"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "format": "password"
+          },
+          "new_password": {
+            "type": "string",
+            "format": "password",
+            "description": "12 to 128 characters, not equal to the username"
+          }
+        },
+        "required": [
+          "current_password",
+          "new_password"
         ]
       },
       "SubmitComplaintDto": {

@@ -42,7 +42,7 @@ describe('migrations', () => {
     expect(triggers.rows.map((r) => String(r.tgname)).sort()).toEqual([...TRIGGERS].sort());
 
     const state = await verify(owner, MIGRATIONS_DIR);
-    expect(state.applied.map((a) => a.filename)).toEqual(['001_initial_schema.sql']);
+    expect(state.applied.map((a) => a.filename)).toEqual(listMigrations(MIGRATIONS_DIR).map((f) => f.filename));
     expect(state.pending).toEqual([]);
     expect(state.problems).toEqual([]);
 
@@ -59,7 +59,7 @@ describe('migrations', () => {
       await expect(migrate(owner, MIGRATIONS_DIR)).rejects.toThrow(/001_initial_schema\.sql/);
       await expect(seed(owner, SEEDS_DIR)).rejects.toThrow(/001_initial_schema\.sql/);
       const ledger = await owner.query('SELECT filename FROM schema_migrations');
-      expect(ledger.rows).toHaveLength(1);
+      expect(ledger.rows).toHaveLength(listMigrations(MIGRATIONS_DIR).length);
     } finally {
       await owner.query('UPDATE schema_migrations SET sha256 = $2 WHERE filename = $1', [file.filename, file.sha256]);
     }
@@ -70,14 +70,17 @@ describe('migrations', () => {
     await resetTestDatabase(owner);
     const dir = mkdtempSync(join(tmpdir(), 'migrations-'));
     try {
-      copyFileSync(join(MIGRATIONS_DIR, '001_initial_schema.sql'), join(dir, '001_initial_schema.sql'));
+      // every real migration (so the ledger has no problems) plus a broken one numbered after them
+      const real = listMigrations(MIGRATIONS_DIR);
+      for (const file of real) copyFileSync(file.path, join(dir, file.filename));
+      const broken = `${String(real.length + 1).padStart(3, '0')}_broken.sql`;
       writeFileSync(
-        join(dir, '002_broken.sql'),
+        join(dir, broken),
         'CREATE TABLE broken_marker (id int);\nCREATE TABLE definitely_broken (id int REFERENCES no_such_table(id));\n',
       );
-      await expect(migrate(owner, dir)).rejects.toThrow(/002_broken\.sql/);
+      await expect(migrate(owner, dir)).rejects.toThrow(new RegExp(broken.replace('.', '\\.')));
       const ledger = await owner.query('SELECT filename FROM schema_migrations ORDER BY filename');
-      expect(ledger.rows.map((r) => r.filename)).toEqual(['001_initial_schema.sql']);
+      expect(ledger.rows.map((r) => r.filename)).toEqual(real.map((f) => f.filename));
       const leftovers = await owner.query(
         "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('broken_marker', 'definitely_broken')",
       );

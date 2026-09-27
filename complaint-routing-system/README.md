@@ -7,16 +7,17 @@ department, and a human confirms, corrects or refers the suggestion.
 Confirmed and corrected complaints become a labelled dataset for a later,
 separately approved retraining phase.
 
-**Status.** Structure, host-run setup, the Python ML service and the
-PostgreSQL schema (roadmap steps 0, 0b, 1, 2) are done; everything runs
-directly on this machine, no containers. The backend core (step 3) is
-implemented: complaints are stored exactly as typed, scored by the unchanged
-model through the ML service, and kept as immutable prediction records; human
-reviews (confirm / correct / refer) are append-only and routed through the
-seeded table; categories, departments, health and readiness endpoints exist.
-Identity is a development placeholder (`X-Actor-Id` header) until
-authentication (step 4); the frontend is still a bootstrap (step 5). See
-`ROADMAP.md` for the order of work and `ARCHITECTURE.md` for the boundaries.
+**Status.** Structure, host-run setup, the Python ML service, the PostgreSQL
+schema and the backend core (roadmap steps 0, 0b, 1, 2, 3) are done;
+everything runs directly on this machine, no containers. Complaints are
+stored exactly as typed, scored by the unchanged model through the ML service,
+and kept as immutable prediction records; human reviews (confirm / correct /
+refer) are append-only and routed through the seeded table. Authentication
+(step 4) is implemented: accounts with roles `submitter`, `reviewer`, `admin`,
+scrypt password hashes, 8-hour JWT bearer tokens, admin-only user management,
+and the reviewer's verified identity on every decision. The frontend is still
+a bootstrap (step 5). See `ROADMAP.md` for the order of work and
+`ARCHITECTURE.md` for the boundaries.
 
 ```
 frontend/   Nuxt 3 + Vue 3 + Vuetify        talks to the backend only
@@ -126,17 +127,51 @@ Invoke-RestMethod "$b/ready"                            # database ok, ML servic
 Invoke-RestMethod "$b/categories"                       # the 10 categories and their departments
 $rec = Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/complaints" -Body '{"text":"there is a large pothole on the main road near the bus stop"}'
 $rec.prediction                                         # the stored, immutable prediction (or $rec.prediction_error if the ML service was down)
-$id = $rec.complaint.complaint_id
-Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/complaints/$id/reviews" -Headers @{ 'X-Actor-Id' = '<reviewer user_id>' } -Body '{"decision":"confirmed"}'
 ```
 
-Reviews need a user. Until authentication (step 4) the caller identifies
-itself with the `X-Actor-Id` header, a development placeholder; the backend
-therefore stays bound to 127.0.0.1. Create a reviewer once with the owner role:
+### Accounts and login (roadmap step 4)
+
+There is no self-registration. Create the first admin once (it prints a
+generated password a single time; change it after the first login):
 
 ```powershell
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U complaints_owner -d complaints -c "INSERT INTO users (username, display_name, role) VALUES ('reviewer1','Reviewer One','reviewer') RETURNING user_id;"
+cd complaint-routing-system\backend
+npm run users:create-admin -- --username admin --display-name "System Admin"
 ```
+
+Log in and use the bearer token (valid 8 hours):
+
+```powershell
+$login = Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/auth/login" -Body '{"username":"admin","password":"<the printed password>"}'
+$h = @{ Authorization = "Bearer $($login.access_token)" }
+Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/auth/password" -Headers $h -Body '{"current_password":"<the printed password>","new_password":"<a new password of 12+ characters>"}'
+Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/users" -Headers $h -Body '{"username":"reviewer1","display_name":"Reviewer One","role":"reviewer","password":"<initial password>"}'
+# as the reviewer
+$rv = Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/auth/login" -Body '{"username":"reviewer1","password":"<initial password>"}'
+$r = @{ Authorization = "Bearer $($rv.access_token)" }
+Invoke-RestMethod "$b/complaints?status=pending" -Headers $r
+$id = $rec.complaint.complaint_id
+Invoke-RestMethod -Method Post -ContentType application/json -Uri "$b/complaints/$id/reviews" -Headers $r -Body '{"decision":"confirmed"}'   # reviewer_id = the token's user
+```
+
+Access matrix:
+
+| Route | Access |
+|---|---|
+| `GET /api/health`, `GET /api/ready`, `GET /api/categories`, `GET /api/departments`, `POST /api/auth/login` | public |
+| `POST /api/complaints` | public; anonymous submission allowed. A token, if sent, must be valid and its user is recorded as the actor |
+| `GET /api/auth/me`, `POST /api/auth/password` | any logged-in user |
+| `GET /api/complaints`, `GET /api/complaints/:id`, `POST /api/complaints/:id/prediction`, `POST /api/complaints/:id/reviews` | `reviewer` or `admin` |
+| `?reveal=1` on `GET /api/complaints/:id` | `admin` only (blind labelling cannot be bypassed) |
+| `/api/users` endpoints | `admin` only |
+
+Rules: passwords are 12 to 128 characters and never equal the username; five
+failed logins for a username within 15 minutes block it for the rest of the
+window (429); users are never deleted, only deactivated; an admin cannot
+change their own role or deactivate themselves. Known limitation: logout is
+client-side and a password change does not revoke tokens already issued (they
+expire within 8 hours); deactivation and role changes apply at once; changing
+`JWT_SECRET` signs everyone out. The backend stays bound to 127.0.0.1.
 
 The public API is documented in `contracts/openapi/backend.openapi.json`.
 

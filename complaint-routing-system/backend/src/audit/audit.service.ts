@@ -1,24 +1,31 @@
 /**
  * Append-only audit trail. `record` uses the transaction client it is given,
  * so the audit row commits or rolls back with the write it describes.
- * `details` never contains raw_text, normalized_text or model_input_text.
- * There is no update, delete or read endpoint in this step.
+ * `details` never contains complaint text or any password material (the
+ * service refuses those keys). There is no update, delete or read endpoint.
  */
 import { Injectable } from '@nestjs/common';
 
 import { Queryable } from '../database/database.service';
 
-export type AuditAction = 'complaint.submitted' | 'prediction.recorded' | 'prediction.failed' | 'review.recorded';
+export type AuditAction =
+  | 'complaint.submitted' | 'prediction.recorded' | 'prediction.failed' | 'review.recorded'
+  | 'auth.login_succeeded' | 'auth.login_failed'
+  | 'user.created' | 'user.updated' | 'user.password_changed' | 'user.password_reset';
 
 export interface AuditEntry {
   actorUserId: string | null;
   action: AuditAction;
-  entityType: 'complaint' | 'prediction' | 'review';
-  entityId: string;
+  entityType: 'complaint' | 'prediction' | 'review' | 'user';
+  /** null only for auth.login_failed (the user may not exist). */
+  entityId: string | null;
   details: Record<string, unknown>;
 }
 
-const FORBIDDEN_DETAIL_KEYS = ['raw_text', 'normalized_text', 'model_input_text'];
+export const FORBIDDEN_DETAIL_KEYS = [
+  'raw_text', 'normalized_text', 'model_input_text',
+  'password', 'password_hash', 'current_password', 'new_password',
+];
 
 @Injectable()
 export class AuditService {

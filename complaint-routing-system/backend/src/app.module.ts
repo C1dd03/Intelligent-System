@@ -1,8 +1,9 @@
 /**
  * Root module.
  *
- * Implemented (roadmap steps 2-3):
+ * Implemented (roadmap steps 2-4):
  *   config/        typed environment configuration (backend/.env)
+ *   auth/          login (scrypt password hashes), 8-hour HS256 bearer tokens, password change, login rate limit
  *   database/      runtime pg.Pool + DatabaseService (least-privilege role `complaints`);
  *                  the migration runner next to it uses the owner role and is never imported here
  *   ml/            HTTP client for the internal ML service (ML_SERVICE_URL); never loads the model
@@ -13,19 +14,23 @@
  *   predictions/   ML predictions as IMMUTABLE records
  *   reviews/       human decisions, append-only, stored beside the prediction
  *   audit/         who did what, when (append-only)
- *   users/         read-only lookup for the development identity placeholder (X-Actor-Id)
+ *   users/         accounts and roles (submitter, reviewer, admin): admin-only management, no deletion; first admin via CLI
  *   health/        GET /api/health, GET /api/ready
  *
- * Later steps: auth/ and user management (step 4), frontend (step 5), blind
- * assignment creation, label quality, exclusions and dataset export (step 6),
- * dashboard (later). Nothing here retrains the model, changes categories or
- * routing rules, or routes automatically.
+ * ActorGuard (common/actor.ts) is the global guard: bearer token -> user
+ * re-read from the database -> roles declared by @RequireActor.
+ *
+ * Later steps: frontend (step 5), blind assignment creation, label quality,
+ * exclusions and dataset export (step 6), dashboard (later). Nothing here
+ * retrains the model, changes categories or routing rules, or routes
+ * automatically.
  */
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 
 import { AuditModule } from './audit/audit.module';
+import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ActorGuard } from './common/actor';
 import { ComplaintsModule } from './complaints/complaints.module';
@@ -53,6 +58,7 @@ import { UsersModule } from './users/users.module';
     DepartmentsModule,
     AuditModule,
     UsersModule,
+    AuthModule,
     PredictionsModule,
     ComplaintsModule,
     ReviewsModule,

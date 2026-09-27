@@ -1,17 +1,22 @@
 /**
- * Development identity placeholder (decision E1) -- NOT authentication.
+ * Identity and access (decisions F2 and F4).
  *
- * The caller identifies itself with the header `X-Actor-Id: <users.user_id>`.
- * ActorGuard resolves it to a `users` row, enforces the roles a route
- * declares, and attaches the actor to the request. Controllers read it with
- * `@CurrentActor()` and never touch the header. Roadmap step 4 replaces only
- * the guard's identity source with JWT; decorators, controllers and services
- * stay unchanged. Until then the backend stays bound to 127.0.0.1.
+ * The caller sends `Authorization: Bearer <token>`, an HS256 JWT issued by
+ * POST /api/auth/login. ActorGuard verifies the token (TokenService), re-reads
+ * the user from the database on every request (so deactivation and role
+ * changes apply at once), requires the account to be active, enforces the
+ * roles a route declares, and attaches the actor to the request. Controllers
+ * read it with `@CurrentActor()` and never touch the header.
  *
- *   @RequireActor()                  any existing user
- *   @RequireActor('reviewer','admin') one of these roles
- *   @OptionalActor()                 header optional; when present it must resolve
- *   (no decorator)                   no actor is resolved
+ *   @RequireActor()                   any active, logged-in user
+ *   @RequireActor('reviewer','admin')  one of these roles
+ *   @OptionalActor()                  token optional; when present it must be valid
+ *   (no decorator)                    public; no actor is resolved
+ *
+ * Failures: missing token on a required route 401 `missing bearer token`;
+ * malformed, expired or wrongly signed token, unknown or inactive user 401;
+ * disallowed role 403. There is no other identity source: the step 3
+ * development header X-Actor-Id grants nothing.
  */
 import {
   CanActivate, createParamDecorator, CustomDecorator, ExecutionContext, Injectable, SetMetadata,
@@ -19,12 +24,11 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { IncomingMessage } from 'node:http';
 
+import { TokenService } from '../auth/token.service';
 import { Actor, ActorRole, UsersRepository } from '../users/users.repository';
 import { ForbiddenError, UnauthenticatedError } from './errors';
 
-export const ACTOR_HEADER = 'x-actor-id';
 const ACTOR_POLICY = 'actor-policy';
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface ActorPolicy {
   required: boolean;
@@ -45,9 +49,21 @@ export const CurrentActor = createParamDecorator((_data: unknown, context: Execu
   return request.actor ?? null;
 });
 
+/** The token from `Authorization: Bearer <token>`, or null when the header is absent or not a bearer scheme. */
+export function bearerToken(header: string | string[] | undefined): string | null {
+  const value = Array.isArray(header) ? header[0] : header;
+  if (typeof value !== 'string') return null;
+  const match = /^\s*Bearer\s+(\S+)\s*$/i.exec(value);
+  return match ? match[1] : null;
+}
+
 @Injectable()
 export class ActorGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector, private readonly users: UsersRepository) {}
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly users: UsersRepository,
+    private readonly tokens: TokenService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const policy = this.reflector.getAllAndOverride<ActorPolicy | undefined>(ACTOR_POLICY, [
@@ -57,16 +73,16 @@ export class ActorGuard implements CanActivate {
     request.actor = null;
     if (!policy) return true;
 
-    const raw = request.headers[ACTOR_HEADER];
-    const actorId = typeof raw === 'string' ? raw.trim() : '';
-    if (!actorId) {
+    const token = bearerToken(request.headers.authorization);
+    if (!token) {
       if (!policy.required) return true;
-      throw new UnauthenticatedError(`missing ${ACTOR_HEADER} header`);
+      throw new UnauthenticatedError('missing bearer token');
     }
-    if (!UUID.test(actorId)) throw new UnauthenticatedError(`malformed ${ACTOR_HEADER} header`);
 
-    const actor = await this.users.findById(actorId);
-    if (!actor) throw new UnauthenticatedError('unknown actor');
+    const userId = this.tokens.verify(token);
+    const account = await this.users.findById(userId);
+    if (!account || !account.is_active) throw new UnauthenticatedError('unknown or inactive user');
+    const actor: Actor = { user_id: account.user_id, username: account.username, display_name: account.display_name, role: account.role };
     if (policy.roles.length && !policy.roles.includes(actor.role)) {
       throw new ForbiddenError(`role ${actor.role} is not allowed here; allowed: ${policy.roles.join(', ')}`);
     }

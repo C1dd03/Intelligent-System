@@ -28,8 +28,10 @@ async function render(): Promise<string> {
       .setDescription(
         'Public API served by the NestJS backend. Complaints are stored exactly as typed, scored by the unchanged ML model ' +
         'through the internal ML service, and the prediction is stored as an immutable record; human reviews are append-only. ' +
-        'The X-Actor-Id header is a development identity placeholder until roadmap step 4 (JWT); it is not authentication.',
+        'Authentication: JWT bearer tokens (HS256, 8 hours) from POST /api/auth/login, sent as Authorization: Bearer <token>. ' +
+        'Roles: submitter, reviewer, admin. Accounts are created by admins; there is no self-registration.',
       )
+      .addBearerAuth()
       .build();
     const document = SwaggerModule.createDocument(app, config);
     return JSON.stringify(document, null, 2) + '\n';

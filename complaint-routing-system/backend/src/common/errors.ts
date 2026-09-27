@@ -43,6 +43,13 @@ export class ConflictError extends DomainError {
   }
 }
 
+/** 429: login rate limit for a username. */
+export class TooManyRequestsError extends DomainError {
+  constructor(message: string) {
+    super(429, message);
+  }
+}
+
 /** 502: the ML service answered, but the answer was rejected. */
 export class MlRejectedError extends DomainError {
   constructor(message: string) {

@@ -11,7 +11,14 @@ Two parts with two roles. They never share credentials.
 
 The running backend uses only this part. It never imports `migration-config.ts`
 and never connects as the owner role (`test/api/complaints.db-spec.ts` A19 checks
-`current_user`).
+`current_user`). The create-admin CLI (`src/users/create-admin.cli.ts`) also
+connects as the runtime role; it reuses only `loadBackendEnv` and
+`explainConnectionError` from the runner.
+
+Migrations applied so far: `001_initial_schema.sql` (step 2) and
+`002_user_credentials.sql` (step 4: `users.password_hash`, `users.is_active`,
+and `UPDATE (display_name, role, password_hash, is_active)` for the runtime
+role).
 
 ## Migration and seed runner (roadmap step 2) — role `complaints_owner`
 

@@ -14,6 +14,8 @@ describe('complaints API', () => {
   let t: TestApp;
   let reviewer: string;
   let submitter: string;
+  let asReviewer: string;
+  let asSubmitter: string;
 
   const counts = async () => {
     const c = await runtime.query('SELECT count(*)::int AS n FROM complaints');
@@ -31,6 +33,8 @@ describe('complaints API', () => {
     submitter = await insertUser(runtime, 'submitter');
     stub = await new MlStub().start();
     t = await createTestApp(stub.baseUrl);
+    asReviewer = t.bearer(reviewer);
+    asSubmitter = t.bearer(submitter);
   });
 
   beforeEach(() => stub.reset());
@@ -57,7 +61,7 @@ describe('complaints API', () => {
   });
 
   it('A2 (test_prediction_record_matches_the_router_and_model_identity)', async () => {
-    const res = await t.http.post('/api/complaints').set('X-Actor-Id', reviewer).send({ text: POTHOLE });
+    const res = await t.http.post('/api/complaints').set('Authorization', asReviewer).send({ text: POTHOLE });
     expect(res.status).toBe(201);
     const sent = stub.requests.filter((r) => r.path === '/predict');
     expect(sent).toHaveLength(1);
@@ -102,7 +106,7 @@ describe('complaints API', () => {
     const res = await t.http.post('/api/complaints').send({ text: 'rats were seen near the trash bins behind the restaurant' });
     expect(res.status).toBe(201);
     expect(res.body.prediction).toMatchObject({ ...LOW_CONFIDENCE });
-    const reviewed = await t.http.post(`/api/complaints/${res.body.complaint.complaint_id}/reviews`).set('X-Actor-Id', reviewer).send({ decision: 'confirmed' });
+    const reviewed = await t.http.post(`/api/complaints/${res.body.complaint.complaint_id}/reviews`).set('Authorization', asReviewer).send({ decision: 'confirmed' });
     expect(reviewed.status).toBe(201);
     expect(reviewed.body.latest_review).toMatchObject({
       decision: 'confirmed', final_category: 'Public Health & Pests', final_department: 'Health & Safety Office',
@@ -116,10 +120,10 @@ describe('complaints API', () => {
     expect(res.status).toBe(201);
     expect(res.body.prediction).toMatchObject({ predicted_category: null, confidence: null, confidence_type: 'not_applicable', needs_manual_review: true, predicted_department: 'Needs Manual Review' });
     const id = res.body.complaint.complaint_id;
-    const confirm = await t.http.post(`/api/complaints/${id}/reviews`).set('X-Actor-Id', reviewer).send({ decision: 'confirmed' });
+    const confirm = await t.http.post(`/api/complaints/${id}/reviews`).set('Authorization', asReviewer).send({ decision: 'confirmed' });
     expect(confirm.status).toBe(400);
     expect(confirm.body.message).toBe('cannot confirm a prediction that has no category; use referred or corrected');
-    const refer = await t.http.post(`/api/complaints/${id}/reviews`).set('X-Actor-Id', reviewer).send({ decision: 'referred' });
+    const refer = await t.http.post(`/api/complaints/${id}/reviews`).set('Authorization', asReviewer).send({ decision: 'referred' });
     expect(refer.status).toBe(201);
     expect(refer.body.latest_review).toMatchObject({ decision: 'referred', final_category: null, final_department: 'Needs Manual Review', override: false });
   });
@@ -144,7 +148,7 @@ describe('complaints API', () => {
       const audit = await auditRows(id);
       expect(audit.rows.map((r) => r.action)).toEqual(['complaint.submitted', 'prediction.failed']);
       expect(audit.rows[1].details).toMatchObject({ reason: 'unavailable' });
-      const review = await t.http.post(`/api/complaints/${id}/reviews`).set('X-Actor-Id', reviewer).send({ decision: 'confirmed' });
+      const review = await t.http.post(`/api/complaints/${id}/reviews`).set('Authorization', asReviewer).send({ decision: 'confirmed' });
       expect(review.status).toBe(409);
       expect(review.body.message).toBe(`complaint ${id} has no prediction to review`);
     }
@@ -163,14 +167,14 @@ describe('complaints API', () => {
 
     stub.reset();
     const [id] = ids;
-    const retry = await t.http.post(`/api/complaints/${id}/prediction`).set('X-Actor-Id', reviewer).send();
+    const retry = await t.http.post(`/api/complaints/${id}/prediction`).set('Authorization', asReviewer).send();
     expect(retry.status).toBe(201);
     expect(retry.body.prediction.predicted_category).toBe('Road Infrastructure');
     expect(retry.body.prediction.model_input_text).toBe(`${POTHOLE} (500)`);
-    const again = await t.http.post(`/api/complaints/${id}/prediction`).set('X-Actor-Id', reviewer).send();
+    const again = await t.http.post(`/api/complaints/${id}/prediction`).set('Authorization', asReviewer).send();
     expect(again.status).toBe(409);
     expect(again.body.message).toBe('complaint already has a prediction');
-    const forbidden = await t.http.post(`/api/complaints/${ids[1]}/prediction`).set('X-Actor-Id', submitter).send();
+    const forbidden = await t.http.post(`/api/complaints/${ids[1]}/prediction`).set('Authorization', asSubmitter).send();
     expect(forbidden.status).toBe(403);
     const anonymous = await t.http.post(`/api/complaints/${ids[1]}/prediction`).send();
     expect(anonymous.status).toBe(401);
@@ -195,31 +199,31 @@ describe('complaints API', () => {
       const audit = await auditRows(id);
       expect(audit.rows.map((r) => r.action)).toEqual(['complaint.submitted', 'prediction.failed']);
       expect(audit.rows[1].details).toMatchObject({ reason });
-      const retry = await t.http.post(`/api/complaints/${id}/prediction`).set('X-Actor-Id', reviewer).send();
+      const retry = await t.http.post(`/api/complaints/${id}/prediction`).set('Authorization', asReviewer).send();
       expect(retry.status).toBe(502);
       expect((await counts()).predictions).toBe(before.predictions);
     }
   });
 
-  it('A15: ids, list validation and the three filters', async () => {
-    expect((await t.http.get('/api/complaints/00000000-0000-0000-0000-000000000000')).status).toBe(404);
-    expect((await t.http.get('/api/complaints/not-a-uuid')).status).toBe(400);
+  it('A15: ids, list validation and the three filters (as a reviewer)', async () => {
+    expect((await t.http.get('/api/complaints/00000000-0000-0000-0000-000000000000').set('Authorization', asReviewer)).status).toBe(404);
+    expect((await t.http.get('/api/complaints/not-a-uuid').set('Authorization', asReviewer)).status).toBe(400);
     for (const query of ['status=bogus', 'limit=0', 'limit=501', 'limit=abc', 'limit=2.5']) {
-      const res = await t.http.get(`/api/complaints?${query}`);
+      const res = await t.http.get(`/api/complaints?${query}`).set('Authorization', asReviewer);
       expect(res.status).toBe(400);
     }
     const a = (await t.http.post('/api/complaints').send({ text: `${POTHOLE} (pending)` })).body.complaint.complaint_id;
     const b = (await t.http.post('/api/complaints').send({ text: `${POTHOLE} (reviewed)` })).body.complaint.complaint_id;
-    expect((await t.http.post(`/api/complaints/${b}/reviews`).set('X-Actor-Id', reviewer).send({ decision: 'confirmed' })).status).toBe(201);
+    expect((await t.http.post(`/api/complaints/${b}/reviews`).set('Authorization', asReviewer).send({ decision: 'confirmed' })).status).toBe(201);
     const ids = (res: { body: Array<{ complaint: { complaint_id: string } }> }) => res.body.map((r) => r.complaint.complaint_id);
-    const pending = ids(await t.http.get('/api/complaints?status=pending&limit=500'));
-    const reviewed = ids(await t.http.get('/api/complaints?status=reviewed&limit=500'));
-    const all = ids(await t.http.get('/api/complaints?status=all&limit=500'));
+    const pending = ids(await t.http.get('/api/complaints?status=pending&limit=500').set('Authorization', asReviewer));
+    const reviewed = ids(await t.http.get('/api/complaints?status=reviewed&limit=500').set('Authorization', asReviewer));
+    const all = ids(await t.http.get('/api/complaints?status=all&limit=500').set('Authorization', asReviewer));
     expect(pending).toContain(a); expect(pending).not.toContain(b);
     expect(reviewed).toContain(b); expect(reviewed).not.toContain(a);
     expect(all).toContain(a); expect(all).toContain(b);
-    expect(ids(await t.http.get('/api/complaints'))).toEqual(pending.slice(0, 50));
-    const limited = await t.http.get('/api/complaints?status=all&limit=1');
+    expect(ids(await t.http.get('/api/complaints').set('Authorization', asReviewer))).toEqual(pending.slice(0, 50));
+    const limited = await t.http.get('/api/complaints?status=all&limit=1').set('Authorization', asReviewer);
     expect(limited.body).toHaveLength(1);
     expect(limited.body[0].complaint.complaint_id).toBe(all[0]);
   });

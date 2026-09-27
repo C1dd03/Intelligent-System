@@ -4,9 +4,11 @@
  * Runs directly on the host: listens on BACKEND_HOST:PORT (default
  * 127.0.0.1:3001) with the global prefix `/api`, allows the frontend origin
  * through CORS, and logs the resolved service addresses (no secrets).
- * Identity is a development placeholder (X-Actor-Id header) until roadmap
- * step 4, so the backend stays on 127.0.0.1. Nothing here retrains the model,
- * changes categories or routing rules, or routes automatically.
+ * Identity is JWT bearer tokens (8 h) issued by POST /api/auth/login; the
+ * process refuses to start without a real JWT_SECRET. The backend stays on
+ * 127.0.0.1 (exposing it to a network is a later, separate decision). Nothing
+ * here retrains the model, changes categories or routing rules, or routes
+ * automatically.
  *
  *   npm run start:dev     (from backend/, after npm install and copying .env.example to .env)
  */
@@ -15,6 +17,7 @@ import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
+import { assertJwtSecret } from './auth/jwt-secret';
 import { AppConfig, describeConfig } from './config/configuration';
 
 async function bootstrap(): Promise<void> {
@@ -24,6 +27,7 @@ async function bootstrap(): Promise<void> {
   const host = config.get<string>('host', '127.0.0.1');
   const frontendOrigin = config.get<string>('frontendOrigin', 'http://localhost:3000');
 
+  assertJwtSecret(config.get<string>('jwtSecret', ''));
   configureApp(app);
   await app.listen(port, host);
 
@@ -38,7 +42,7 @@ async function bootstrap(): Promise<void> {
   // eslint-disable-next-line no-console
   console.log('backend listening', JSON.stringify(describeConfig(resolved)));
   // eslint-disable-next-line no-console
-  console.log('identity: X-Actor-Id header (development placeholder until roadmap step 4; keep the backend on 127.0.0.1)');
+  console.log('identity: JWT bearer tokens (8 h); accounts are created by admins');
 }
 
 void bootstrap();

@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import {
-  ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiHeader, ApiNotFoundResponse,
+  ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse,
   ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags, ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { IsOptional, IsString } from 'class-validator';
@@ -35,8 +35,8 @@ export class ReviewsController {
   @Post()
   @HttpCode(201)
   @RequireActor('reviewer', 'admin')
-  @ApiOperation({ summary: 'Record a human decision against the latest prediction (append-only; the prediction is never changed)' })
-  @ApiHeader({ name: 'X-Actor-Id', required: true, description: 'users.user_id of the reviewer. Development identity placeholder until roadmap step 4 (JWT); not authentication.' })
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token\'s user.' })
   @ApiCreatedResponse({ type: ComplaintRecordDto, description: 'the record with the prediction revealed' })
   @ApiBadRequestResponse({ description: 'the oracle messages of store.add_review, e.g. corrected category equals the prediction; use confirmed' })
   @ApiUnauthorizedResponse()

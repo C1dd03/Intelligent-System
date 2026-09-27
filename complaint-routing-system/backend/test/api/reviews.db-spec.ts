@@ -23,9 +23,11 @@ describe('reviews API', () => {
     expect(res.body.prediction_error).toBeNull();
     return res.body;
   };
+  /** `actor` is a user id (signed into a token), a raw Authorization header value when it starts with "Bearer ", or null for no header. */
   const review = (id: string, body: unknown, actor: string | null = reviewer) => {
     const req = t.http.post(`/api/complaints/${id}/reviews`);
-    return (actor ? req.set('X-Actor-Id', actor) : req).send(body as object);
+    if (!actor) return req.send(body as object);
+    return req.set('Authorization', actor.startsWith('Bearer ') ? actor : t.bearer(actor)).send(body as object);
   };
   const reviewCount = async (id: string) => Number((await runtime.query('SELECT count(*)::int AS n FROM reviews WHERE complaint_id = $1', [id])).rows[0].n);
 
@@ -71,7 +73,6 @@ describe('reviews API', () => {
     expect(res.status).toBe(201);
     const rv = res.body.latest_review;
     expect(rv).toMatchObject({ decision: 'corrected', final_category: other, final_department: snapshot.routing[other], category_changed: true, override: true, correction_note: 'wrong', reviewer_id: admin });
-    // A17: exactly one review.recorded audit row with the right actor
     const audit = await runtime.query('SELECT action, actor_user_id, details FROM audit_log WHERE entity_id = $1', [rv.review_id]);
     expect(audit.rows).toHaveLength(1);
     expect(audit.rows[0]).toMatchObject({ action: 'review.recorded', actor_user_id: admin });
@@ -116,9 +117,10 @@ describe('reviews API', () => {
       expect(res.body.message).toBe(message);
     }
     expect((await review(id, { decision: 'confirmed', label_quality: 'adjudicated' })).status).toBe(400); // step 6 field
+    // identity: no token, invalid token, expired token, submitter
     expect((await review(id, { decision: 'confirmed' }, null)).status).toBe(401);
-    expect((await review(id, { decision: 'confirmed' }, '00000000-0000-0000-0000-000000000000')).status).toBe(401);
-    expect((await review(id, { decision: 'confirmed' }, 'not-a-uuid')).status).toBe(401);
+    expect((await review(id, { decision: 'confirmed' }, 'Bearer not-a-token')).status).toBe(401);
+    expect((await review(id, { decision: 'confirmed' }, t.bearer(reviewer, -10))).status).toBe(401);
     const forbidden = await review(id, { decision: 'confirmed' }, submitter);
     expect(forbidden.status).toBe(403);
     expect(forbidden.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
@@ -136,10 +138,11 @@ describe('reviews API', () => {
     expect(res.body.latest_review.decision).toBe('corrected');
     expect(res.body.latest_review.reviewer_id).toBe(admin);
     const reviewId = res.body.reviews[0].review_id;
+    const asAdmin = t.bearer(admin);
     for (const path of [`/api/complaints/${id}/reviews`, `/api/complaints/${id}/reviews/${reviewId}`]) {
-      expect((await t.http.put(path).set('X-Actor-Id', admin).send({ decision: 'referred' })).status).toBe(404);
-      expect((await t.http.patch(path).set('X-Actor-Id', admin).send({ decision: 'referred' })).status).toBe(404);
-      expect((await t.http.delete(path).set('X-Actor-Id', admin)).status).toBe(404);
+      expect((await t.http.put(path).set('Authorization', asAdmin).send({ decision: 'referred' })).status).toBe(404);
+      expect((await t.http.patch(path).set('Authorization', asAdmin).send({ decision: 'referred' })).status).toBe(404);
+      expect((await t.http.delete(path).set('Authorization', asAdmin)).status).toBe(404);
     }
     const stored = await runtime.query('SELECT decision FROM reviews WHERE complaint_id = $1 ORDER BY reviewed_at_utc, review_id', [id]);
     expect(stored.rows.map((r) => r.decision)).toEqual(['confirmed', 'corrected']);
@@ -149,13 +152,17 @@ describe('reviews API', () => {
     const rec = await submit('garbage not collected bins waste');
     const id = rec.complaint.complaint_id;
     await runtime.query('INSERT INTO blind_assignments (complaint_id, assigned_by) VALUES ($1, $2)', [id, admin]);
+    const asReviewer = t.bearer(reviewer);
+    const asAdmin = t.bearer(admin);
 
-    const hidden = await t.http.get(`/api/complaints/${id}`);
+    const hidden = await t.http.get(`/api/complaints/${id}`).set('Authorization', asReviewer);
     expect(hidden.status).toBe(200);
     expect(hidden.body).toMatchObject({ blind: true, prediction_withheld: true, prediction: null, predictions: [] });
-    const listed = (await t.http.get('/api/complaints?status=pending&limit=500')).body.find((r: { complaint: { complaint_id: string } }) => r.complaint.complaint_id === id);
+    const listed = (await t.http.get('/api/complaints?status=pending&limit=500').set('Authorization', asReviewer)).body
+      .find((r: { complaint: { complaint_id: string } }) => r.complaint.complaint_id === id);
     expect(listed.prediction_withheld).toBe(true);
-    const shown = await t.http.get(`/api/complaints/${id}?reveal=1`);
+    const shown = await t.http.get(`/api/complaints/${id}?reveal=1`).set('Authorization', asAdmin);   // reveal is admin-only (F4)
+    expect(shown.status).toBe(200);
     expect(shown.body.prediction_withheld).toBe(false);
     expect(shown.body.prediction.prediction_id).toBe(rec.prediction.prediction_id);
 
@@ -164,7 +171,7 @@ describe('reviews API', () => {
     expect(first.body.latest_review.suggestion_shown).toBe(false);
     expect(first.body.prediction).not.toBeNull();
     expect(first.body.prediction_withheld).toBe(false);
-    expect((await t.http.get(`/api/complaints/${id}`)).body.prediction_withheld).toBe(false);
+    expect((await t.http.get(`/api/complaints/${id}`).set('Authorization', asReviewer)).body.prediction_withheld).toBe(false);
 
     const second = await review(id, { decision: 'referred' }, admin);
     expect(second.status).toBe(201);

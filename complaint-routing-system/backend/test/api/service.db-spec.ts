@@ -13,6 +13,7 @@ describe('reference data, readiness and the full flow', () => {
   let stub: MlStub;
   let t: TestApp;
   let reviewer: string;
+  let asReviewer: string;
   const snapshot = routingSnapshot();
   const manifest = JSON.parse(readFileSync(join(DATABASE_DIR, '..', 'ml', 'model', 'MODEL_MANIFEST.json'), 'utf8')) as { artifact: { sha256: string } };
 
@@ -23,6 +24,7 @@ describe('reference data, readiness and the full flow', () => {
     reviewer = await insertUser(runtime, 'reviewer');
     stub = await new MlStub().start();
     t = await createTestApp(stub.baseUrl);
+    asReviewer = t.bearer(reviewer);
   });
 
   beforeEach(() => stub.reset());
@@ -82,22 +84,22 @@ describe('reference data, readiness and the full flow', () => {
     expect(rec.body.status).toBe('pending');
     const id = rec.body.complaint.complaint_id;
 
-    const queue = await t.http.get('/api/complaints?status=pending');
+    const queue = await t.http.get('/api/complaints?status=pending').set('Authorization', asReviewer);
     expect(queue.status).toBe(200);
     expect(queue.body.some((r: { complaint: { complaint_id: string } }) => r.complaint.complaint_id === id)).toBe(true);
 
     const other = cats.body.find((c: { category: string }) => c.category !== rec.body.prediction.predicted_category).category;
-    const reviewed = await t.http.post(`/api/complaints/${id}/reviews`).set('X-Actor-Id', reviewer)
+    const reviewed = await t.http.post(`/api/complaints/${id}/reviews`).set('Authorization', asReviewer)
       .send({ decision: 'corrected', final_category: other, correction_note: 'http' });
     expect(reviewed.status).toBe(201);
     expect(reviewed.body.latest_review.final_category).toBe(other);
     expect(reviewed.body.latest_review.final_department).toBe(snapshot.routing[other]);
     expect(reviewed.body.prediction.predicted_category).toBe(rec.body.prediction.predicted_category);
 
-    const invalid = await t.http.post(`/api/complaints/${id}/reviews`).set('X-Actor-Id', reviewer).send({ decision: 'nope' });
+    const invalid = await t.http.post(`/api/complaints/${id}/reviews`).set('Authorization', asReviewer).send({ decision: 'nope' });
     expect(invalid.status).toBe(400);
     expect(invalid.body.message).toContain('decision');
 
-    expect((await t.http.get('/api/complaints/00000000-0000-0000-0000-000000000000')).status).toBe(404);
+    expect((await t.http.get('/api/complaints/00000000-0000-0000-0000-000000000000').set('Authorization', asReviewer)).status).toBe(404);
   });
 });
