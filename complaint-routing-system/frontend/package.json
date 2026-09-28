@@ -8,9 +8,14 @@
     "build": "nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "test": "vitest run",
+    "typecheck": "nuxt typecheck",
+    "types:generate": "openapi-typescript ../contracts/openapi/backend.openapi.json -o types/api.d.ts",
+    "types:check": "node scripts/check-types.mjs"
   },
   "dependencies": {
+    "@mdi/js": "^7.4.47",
     "@pinia/nuxt": "^0.5.0",
     "nuxt": "^3.13.0",
     "pinia": "^2.2.0",
@@ -18,9 +23,15 @@
     "vuetify": "^3.7.0"
   },
   "devDependencies": {
+    "@nuxt/test-utils": "^4.3.2",
+    "@vue/test-utils": "^2.5.1",
+    "happy-dom": "^20.14.5",
+    "openapi-typescript": "^7.13.0",
     "sass": "^1.79.0",
     "typescript": "^5.5.0",
-    "vite-plugin-vuetify": "^2.0.0"
+    "vite-plugin-vuetify": "^2.0.0",
+    "vitest": "^5.0.2",
+    "vue-tsc": "^3.3.11"
   },
-  "x-note": "Exact versions are pinned by package-lock.json (created 2026-09-27 by `npm install` on the host). The only service setting is NUXT_PUBLIC_API_BASE (see .env.example)."
+  "x-note": "Exact versions are pinned by package-lock.json. The only service setting is NUXT_PUBLIC_API_BASE (see .env.example); the frontend never calls the ML service or the database. types/api.d.ts is generated from contracts/openapi/backend.openapi.json (types:generate / types:check)."
 }

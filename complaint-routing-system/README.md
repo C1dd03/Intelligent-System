@@ -15,9 +15,13 @@ and kept as immutable prediction records; human reviews (confirm / correct /
 refer) are append-only and routed through the seeded table. Authentication
 (step 4) is implemented: accounts with roles `submitter`, `reviewer`, `admin`,
 scrypt password hashes, 8-hour JWT bearer tokens, admin-only user management,
-and the reviewer's verified identity on every decision. The frontend is still
-a bootstrap (step 5). See `ROADMAP.md` for the order of work and
-`ARCHITECTURE.md` for the boundaries.
+and the reviewer's verified identity on every decision. The frontend (step 5)
+is implemented as a single-page Nuxt 3 + Vuetify app: submit form with a
+receipt, review queue and review screen (Confirm / Correct / Refer), history,
+dashboard, admin (users, routing reference) and password change; it talks to
+the backend only. Blind-assignment creation, label quality and dataset export
+are step 6. See `ROADMAP.md` for the order of work and `ARCHITECTURE.md` for
+the boundaries.
 
 ```
 frontend/   Nuxt 3 + Vue 3 + Vuetify        talks to the backend only
@@ -179,6 +183,40 @@ Port 3001 is the backend default; if another program already uses it on your
 machine, set `PORT` in `backend/.env` and `NUXT_PUBLIC_API_BASE` in
 `frontend/.env` to match.
 
+### Frontend (roadmap step 5)
+
+`cd complaint-routing-system\frontend; npm run dev` serves the app at
+http://localhost:3000 (`NUXT_PORT`); it calls the backend at
+`NUXT_PUBLIC_API_BASE` (default http://localhost:3001/api; set it to 3002 when
+the backend runs there). Sessions live in the tab's sessionStorage (closing the
+tab ends them; tokens expire after 8 hours). The frontend never calls the ML
+service or the database.
+
+| Page | Who | What |
+|---|---|---|
+| `/complaints/new` | everyone | submit a complaint; the receipt shows the reference and time only, never the model's suggestion: nothing is routed until a staff member decides |
+| `/login` | everyone | sign in |
+| `/review` | reviewer, admin | the pending queue |
+| `/review/:id` | reviewer, admin | the complaint as typed, "Model suggestion (not yet routed)" with the labelled confidence and manual-review status, Confirm / Correct / Refer with "Will go to" from the routing table, earlier reviews; retry a missing classification; admins may reveal a blind-hidden suggestion |
+| `/history` | reviewer, admin | the 500 most recent reviewed complaints, prediction and decision side by side |
+| `/dashboard` | reviewer, admin | queue and decision figures, override rate (the share of reviewed complaints where the reviewer changed the category or department), per-category bars; no model-performance figure |
+| `/admin` | admin | users (create, edit, deactivate, reset password) and the read-only departments and routing table |
+| `/account/password` | any signed-in user | change the own password |
+
+Frontend tests: `npm test` (Vitest, API mocked), `npm run typecheck`,
+`npm run types:check` (generated API types match `contracts/openapi/backend.openapi.json`),
+`npm run build`. See `frontend/tests/README.md`.
+
+### Frontend acceptance (owner checklist, in a browser, on the dev database)
+
+1. **Setup.** Create your own admin: `npm run users:create-admin -- --username <you> --display-name "<Your Name>"`. Start the ML service, the backend and the frontend. Sign in and change the password through "Change password".
+2. **Admin → Users.** Create a reviewer and a submitter. Deactivate the leftover test accounts `admin`, `smoke_admin`, `smoke_reviewer2`, `smoke_submitter2` and `smoke_reviewer_010136`. Confirm that you cannot change your own role.
+3. **Signed out, submit a complaint.** The receipt shows a reference and no suggestion.
+4. **As the reviewer.** The queue shows it. The review screen shows the text exactly, the suggestion, the confidence label, the department, "not yet routed" and the manual-review status. Correct it to another category: "Will go to" shows the table department, and after saving there is an Override chip.
+5. **History** shows the prediction and the decision side by side. On the **Dashboard**, note the figures before step 4 and check afterwards that "corrected" went up by one and "pending" went down by one. The dev database already holds earlier test reviews, so compare before and after rather than expecting fixed numbers.
+6. **As the submitter,** Review, History, Dashboard and Admin are not reachable.
+7. **Sign out.** Protected pages redirect to sign-in.
+
 ### Tests and verification (read-only)
 
 ```powershell
@@ -191,6 +229,8 @@ npm run db:status; npm run db:migrate; npm run db:seed
 npm run test:db
 # the backend's OpenAPI document must match the controllers
 npm run openapi:check
+# frontend: generated API types, type-check, unit and component tests, build
+cd ..\frontend; npm run types:check; npm run typecheck; npm test; npm run build
 # artifact hashes, seeds and the ML service's OpenAPI document
 python complaint-routing-system\scripts\verify_model_artifact.py
 python complaint-routing-system\scripts\generate_seeds.py --check

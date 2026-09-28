@@ -1,1 +1,28 @@
-// Component-level styles (structure phase: empty on purpose).
+// Small shared styles; Vuetify carries the rest.
+@use 'variables' as *;
+
+.pre-wrap {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.receipt-ref {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+  user-select: all;
+}
+
+// keyboard focus is always visible
+:focus-visible {
+  outline: 3px solid $brand-primary;
+  outline-offset: 2px;
+}

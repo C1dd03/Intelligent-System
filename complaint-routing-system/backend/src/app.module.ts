@@ -16,13 +16,14 @@
  *   audit/         who did what, when (append-only)
  *   users/         accounts and roles (submitter, reviewer, admin): admin-only management, no deletion; first admin via CLI
  *   health/        GET /api/health, GET /api/ready
+ *   dashboard/     GET /api/dashboard/summary: read-only aggregates for the frontend (step 5)
  *
  * ActorGuard (common/actor.ts) is the global guard: bearer token -> user
  * re-read from the database -> roles declared by @RequireActor.
  *
- * Later steps: frontend (step 5), blind assignment creation, label quality,
- * exclusions and dataset export (step 6), dashboard (later). Nothing here
- * retrains the model, changes categories or routing rules, or routes
+ * Later steps: blind assignment creation, label quality, exclusions and
+ * dataset export (step 6); evaluation on collected labels (step 7). Nothing
+ * here retrains the model, changes categories or routing rules, or routes
  * automatically.
  */
 import { Module } from '@nestjs/common';
@@ -35,6 +36,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { ActorGuard } from './common/actor';
 import { ComplaintsModule } from './complaints/complaints.module';
 import configuration from './config/configuration';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { DatabaseModule } from './database/database.module';
 import { DepartmentsModule } from './departments/departments.module';
 import { HealthModule } from './health/health.module';
@@ -63,6 +65,7 @@ import { UsersModule } from './users/users.module';
     ComplaintsModule,
     ReviewsModule,
     HealthModule,
+    DashboardModule,
   ],
   controllers: [],
   providers: [{ provide: APP_GUARD, useClass: ActorGuard }],

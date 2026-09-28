@@ -1,4 +1,4 @@
-<!-- Nuxt root component -- STRUCTURE PHASE. Renders the active layout and page; nothing else. -->
+<!-- Nuxt root component: renders the active layout and page. -->
 <template>
   <NuxtLayout>
     <NuxtPage />

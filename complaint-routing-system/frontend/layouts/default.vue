@@ -1,0 +1,68 @@
+<!-- App shell: app bar with the system name, navigation filtered by role, user menu. -->
+<template>
+  <v-app>
+    <v-app-bar color="primary" density="comfortable" flat>
+      <v-app-bar-title>
+        <NuxtLink to="/" class="text-white text-decoration-none">Complaint Routing System</NuxtLink>
+      </v-app-bar-title>
+      <nav aria-label="Main" class="d-none d-md-flex ga-1 mr-2">
+        <v-btn v-for="item in navItems" :key="item.to" :to="item.to" variant="text" color="white" :prepend-icon="item.icon">{{ item.label }}</v-btn>
+      </nav>
+      <v-menu v-if="auth.isLoggedIn && auth.user">
+        <template #activator="{ props: menuProps }">
+          <v-btn v-bind="menuProps" variant="text" color="white" :prepend-icon="mdiAccountCircleOutline" aria-label="User menu">
+            {{ auth.user.display_name }}
+          </v-btn>
+        </template>
+        <v-list density="compact" min-width="220">
+          <v-list-item :title="auth.user.display_name" :subtitle="`${auth.user.username} · ${auth.user.role}`" />
+          <v-divider />
+          <v-list-item to="/account/password" :prepend-icon="mdiKeyOutline" title="Change password" />
+          <v-list-item :prepend-icon="mdiLogout" title="Sign out" @click="signOut" />
+        </v-list>
+      </v-menu>
+      <v-btn v-else to="/login" variant="text" color="white" :prepend-icon="mdiLogin">Sign in</v-btn>
+      <v-app-bar-nav-icon class="d-md-none" aria-label="Open navigation" @click="drawer = !drawer" />
+    </v-app-bar>
+
+    <v-navigation-drawer v-model="drawer" temporary location="right" class="d-md-none">
+      <v-list nav>
+        <v-list-item v-for="item in navItems" :key="item.to" :to="item.to" :prepend-icon="item.icon" :title="item.label" @click="drawer = false" />
+      </v-list>
+    </v-navigation-drawer>
+
+    <v-main>
+      <v-container class="py-6" style="max-width: 1100px">
+        <slot />
+      </v-container>
+    </v-main>
+  </v-app>
+</template>
+
+<script setup lang="ts">
+import {
+  mdiAccountCircleOutline, mdiChartBoxOutline, mdiClipboardCheckOutline, mdiCogOutline, mdiHistory, mdiKeyOutline, mdiLogin, mdiLogout,
+  mdiMessagePlusOutline,
+} from '@mdi/js';
+
+const auth = useAuthStore();
+const drawer = ref(false);
+
+const navItems = computed(() => {
+  const role = auth.role;
+  const staff = role === 'reviewer' || role === 'admin';
+  const items = [{ to: '/complaints/new', label: 'Submit', icon: mdiMessagePlusOutline }];
+  if (staff) {
+    items.push({ to: '/review', label: 'Review', icon: mdiClipboardCheckOutline });
+    items.push({ to: '/history', label: 'History', icon: mdiHistory });
+    items.push({ to: '/dashboard', label: 'Dashboard', icon: mdiChartBoxOutline });
+  }
+  if (role === 'admin') items.push({ to: '/admin', label: 'Admin', icon: mdiCogOutline });
+  return items;
+});
+
+async function signOut(): Promise<void> {
+  auth.logout();
+  await navigateTo('/login');
+}
+</script>

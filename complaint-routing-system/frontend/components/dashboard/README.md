@@ -1,7 +1,4 @@
 # components/dashboard
 
-Structure phase: empty on purpose.
-
-Purpose: read-only charts and counters fed by the backend.
-
-Boundary: the frontend calls the NestJS backend only; it never calls the ML service or the database.
+- `SummaryCards.vue` — complaints, pending, reviewed, decisions, blind-assigned, excluded, and the override rate labelled as the share of reviewed complaints where the reviewer changed the category or department. No model-performance figure.
+- `CategoryBars.vue` — suggested vs final counts per category as `v-progress-linear` bars (no chart library).

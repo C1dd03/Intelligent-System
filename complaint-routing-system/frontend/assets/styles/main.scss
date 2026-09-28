@@ -1,6 +1,5 @@
-// Global stylesheet entry (structure phase: minimal).
+// Global stylesheet entry. Vuetify's own styles are loaded from nuxt.config.ts.
 @use 'variables' as *;
 @use 'components';
 
 body { margin: 0; font-family: system-ui, sans-serif; }
-.placeholder { padding: 2rem; }

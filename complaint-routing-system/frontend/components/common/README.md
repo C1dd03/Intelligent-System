@@ -1,7 +1,4 @@
 # components/common
 
-Structure phase: empty on purpose.
-
-Purpose: shared UI pieces (buttons, confidence badge, status chips).
-
-Boundary: the frontend calls the NestJS backend only; it never calls the ML service or the database.
+- `ApiErrorAlert.vue` — shows the backend's error messages verbatim (`ApiError` from `utils/errors.ts`).
+- `LocalTime.vue` — a timestamp in the browser's local time with the ISO UTC value in the title attribute.

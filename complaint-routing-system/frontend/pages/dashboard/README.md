@@ -1,7 +1,6 @@
 # pages/dashboard
 
-Structure phase: empty on purpose.
-
-Purpose: override rate, pending queue, per-category counts.
-
-Boundary: the frontend calls the NestJS backend only; it never calls the ML service or the database.
+`index.vue` (reviewer or admin) — figures from `GET /api/dashboard/summary`:
+complaints, pending, reviewed, decisions, the override rate (labelled),
+per-category bars, model versions seen, blind-assigned and excluded counts.
+No accuracy wording: evaluation is a later step.

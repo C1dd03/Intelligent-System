@@ -673,6 +673,39 @@
           "service"
         ]
       }
+    },
+    "/api/dashboard/summary": {
+      "get": {
+        "operationId": "DashboardController_summary",
+        "summary": "Read-only aggregates: queue size, decisions over the latest review per complaint, override rate, per-category counts. Contains no complaint text and no model-performance figure.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "reviewer or admin only"
+          }
+        },
+        "tags": [
+          "dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -1467,6 +1500,115 @@
           "status",
           "database",
           "ml_service"
+        ]
+      },
+      "DecisionCountsDto": {
+        "type": "object",
+        "properties": {
+          "confirmed": {
+            "type": "number"
+          },
+          "corrected": {
+            "type": "number"
+          },
+          "referred": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "confirmed",
+          "corrected",
+          "referred"
+        ]
+      },
+      "CategoryCountsDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "example": "Road Infrastructure"
+          },
+          "predicted": {
+            "type": "number",
+            "description": "complaints whose latest prediction has this category"
+          },
+          "final": {
+            "type": "number",
+            "description": "complaints whose latest review has this final_category"
+          }
+        },
+        "required": [
+          "category",
+          "predicted",
+          "final"
+        ]
+      },
+      "DashboardSummaryDto": {
+        "type": "object",
+        "properties": {
+          "complaints": {
+            "type": "number",
+            "description": "all complaints"
+          },
+          "reviewed": {
+            "type": "number",
+            "description": "complaints with at least one review"
+          },
+          "pending": {
+            "type": "number",
+            "description": "complaints - reviewed"
+          },
+          "decisions": {
+            "description": "counts over the latest review per complaint",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecisionCountsDto"
+              }
+            ]
+          },
+          "override_rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "latest reviews with override = true / latest reviews, 4 decimals; null when there are none. The share of reviewed complaints where the reviewer changed the category or department; NOT a model accuracy figure"
+          },
+          "blind_assigned": {
+            "type": "number",
+            "description": "rows in blind_assignments"
+          },
+          "excluded": {
+            "type": "number",
+            "description": "latest reviews with excluded = true"
+          },
+          "dataset_versions": {
+            "type": "number",
+            "description": "rows in dataset_versions"
+          },
+          "model_versions_seen": {
+            "description": "distinct predictions.model_version, sorted",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "by_category": {
+            "description": "all 10 categories sorted by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCountsDto"
+            }
+          }
+        },
+        "required": [
+          "complaints",
+          "reviewed",
+          "pending",
+          "decisions",
+          "override_rate",
+          "blind_assigned",
+          "excluded",
+          "dataset_versions",
+          "model_versions_seen",
+          "by_category"
         ]
       }
     }
