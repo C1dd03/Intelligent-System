@@ -10,8 +10,8 @@ only by executed runs — any entry still marked `PENDING` has not been measured
 | Item | Value |
 |---|---|
 | OS | Windows 11 Home Single Language, 10.0.26200 |
-| Python | 3.13.14 (uv-managed) |
-| Environment manager | `uv` 0.11.23 |
+| Python | 3.13.14 (uv-managed for every audited run; python.org build since 2026-10-10, see below) |
+| Environment manager | `uv` 0.11.23 (audited runs); `python -m venv` + pip since 2026-10-10 |
 | Virtualenv location | `%USERPROFILE%\.venvs\ml-complaint` |
 | Hardware | 16 GB RAM, 8 logical cores |
 
@@ -29,12 +29,24 @@ scipy==1.18.1       joblib==1.6.0        matplotlib==3.11.2
 requests==2.34.2    pytest==9.1.1
 ```
 
-Recreate with:
+Recreate with the python.org CPython 3.13.14 build (installed per user; see
+"Interpreter change" below) from `requirements.lock.txt`, the hash-checked lock
+of the verified environment (all 31 packages, direct and transitive, each with
+the SHA-256 of its wheel):
 
 ```powershell
-uv venv --python 3.13 $env:USERPROFILE\.venvs\ml-complaint
-uv pip install --python $env:USERPROFILE\.venvs\ml-complaint\Scripts\python.exe -r requirements.txt
+& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" -m venv $env:USERPROFILE\.venvs\ml-complaint
+& "$env:USERPROFILE\.venvs\ml-complaint\Scripts\python.exe" -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.lock.txt
 ```
+
+The lock covers **Windows x86-64 with CPython 3.13.14 only**; another
+platform or Python version needs its own lock. Installing from
+`requirements.txt` alone re-resolves the transitive dependencies on the day it
+runs (that is how `fonttools`, `pyparsing` and `pytz` came to differ between
+this environment and the ML service's, resolved a week apart). Verified on
+2026-10-10: a fresh environment built from the lock is byte-identical to this
+one (9,219 files), `pip check` is clean, the root suite passes, and a lock with
+one altered hash is refused.
 
 ### Windows Smart App Control (observed 2026-09-25)
 
@@ -59,6 +71,32 @@ Fallback if the block is active and the four-model comparison must be re-run:
 a WSL2 Ubuntu distribution (`wsl --install -d Ubuntu`; WSL2 is present on
 this machine but holds only the Docker Desktop distro). Smart App Control was
 not weakened or disabled, and doing so is not required.
+
+### Interpreter change (2026-10-10)
+
+On 2026-10-09 Smart App Control began refusing the unsigned `python.exe` of
+the uv-managed CPython 3.13.14 build every time (Code Integrity event 3077,
+`os error 4551`), so neither virtualenv could start. Smart App Control was
+left enabled. Instead:
+
+- CPython 3.13.14 from python.org (Authenticode: Python Software Foundation,
+  valid) was installed per user at `%LOCALAPPDATA%\Programs\Python\Python313`
+  with no PATH change and no `py` launcher.
+- Both virtualenvs (`%USERPROFILE%\.venvs\ml-complaint` and
+  `complaint-routing-system\ml\.venv`) were recreated with `python -m venv`
+  and the exact package versions they held. Every installed file outside
+  bytecode caches and install bookkeeping is byte-identical to the previous
+  environments (9,219 and 9,928 files compared by SHA-256), so only the
+  interpreter build changed.
+- Verified after the change: the model artifact and metadata hashes match
+  `MODEL_MANIFEST.json`; the root test suite passes (254); the ML service
+  tests pass (74); the ten `demo_attribution.json` sentences give the same
+  category, confidence (4 dp) and normalised text as recorded.
+- The previous uv-based environments are kept, unused, at
+  `%USERPROFILE%\.venvs\_backup-2026-10-09\`.
+
+Run tools as `python -m pytest` / `python -m pip`: the `Scripts\*.exe`
+shortcuts pip generates are unsigned and may be blocked.
 
 ---
 

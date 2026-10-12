@@ -11,12 +11,15 @@ import { Queryable } from '../database/database.service';
 export type AuditAction =
   | 'complaint.submitted' | 'prediction.recorded' | 'prediction.failed' | 'review.recorded'
   | 'auth.login_succeeded' | 'auth.login_failed'
-  | 'user.created' | 'user.updated' | 'user.password_changed' | 'user.password_reset';
+  | 'user.created' | 'user.updated' | 'user.password_changed' | 'user.password_reset'
+  // step 6: data quality
+  | 'blind.assigned' | 'prediction.revealed' | 'review.label_quality_set' | 'review.excluded' | 'dataset.exported'
+  | 'dataset.integrity_failed';
 
 export interface AuditEntry {
   actorUserId: string | null;
   action: AuditAction;
-  entityType: 'complaint' | 'prediction' | 'review' | 'user';
+  entityType: 'complaint' | 'prediction' | 'review' | 'user' | 'dataset_version';
   /** null only for auth.login_failed (the user may not exist). */
   entityId: string | null;
   details: Record<string, unknown>;

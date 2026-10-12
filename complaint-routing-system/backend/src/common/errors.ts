@@ -64,6 +64,13 @@ export class MlUnavailableError extends DomainError {
   }
 }
 
+/** 503: the export directory (EXPORTS_DIR) cannot be created or written; never carries the path. */
+export class ExportStorageUnavailableError extends DomainError {
+  constructor() {
+    super(503, 'the export directory is not available; check EXPORTS_DIR on the server');
+  }
+}
+
 /** 503: PostgreSQL could not be reached; never carries credentials. */
 export class DatabaseUnavailableError extends DomainError {
   constructor() {

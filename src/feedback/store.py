@@ -157,6 +157,14 @@ class FeedbackStore:
         self.conn.execute("INSERT OR IGNORE INTO blind_assignments (complaint_id, assigned_at_utc, assigned_by) VALUES (?, ?, ?)",
                           (complaint_id, _now(), str(assigned_by)))
 
+    def record_reveal(self, complaint_id: str, revealed_by: str) -> None:
+        """Record that `revealed_by` was shown the withheld suggestion of a blind,
+        unreviewed complaint; their later review then has suggestion_shown = 1."""
+        if not revealed_by or not str(revealed_by).strip():
+            raise ValueError("revealed_by is required")
+        self.conn.execute("INSERT INTO prediction_reveals (complaint_id, revealed_by, revealed_at_utc) VALUES (?, ?, ?)",
+                          (complaint_id, str(revealed_by), _now()))
+
     # ------------------------------------------------------------------- reads
     def get_complaint_row(self, complaint_id: str) -> dict | None:
         return _row(self.conn.execute("SELECT * FROM complaints WHERE complaint_id = ?", (complaint_id,)).fetchone())
@@ -181,6 +189,10 @@ class FeedbackStore:
 
     def is_blind(self, complaint_id: str) -> bool:
         return self.conn.execute("SELECT 1 FROM blind_assignments WHERE complaint_id = ?", (complaint_id,)).fetchone() is not None
+
+    def has_revealed(self, complaint_id: str, person: str) -> bool:
+        return self.conn.execute("SELECT 1 FROM prediction_reveals WHERE complaint_id = ? AND revealed_by = ?",
+                                 (complaint_id, str(person))).fetchone() is not None
 
     def get_record(self, complaint_id: str, reveal_prediction: bool = True) -> dict | None:
         """The complaint with its prediction history and reviews. When the
@@ -225,9 +237,17 @@ class FeedbackStore:
         rows = [dict(r) for r in self.conn.execute(latest)]
         by_decision = {d: sum(1 for r in rows if r["decision"] == d) for d in settings.DECISIONS}
         overrides = sum(1 for r in rows if r["override"])
+        # Latest reviews made without seeing the suggestion are independent labels, not
+        # confirmations of a visible suggestion: counted apart (by_decision still holds all).
+        blind = [r for r in rows if not r["suggestion_shown"]]
         return {
             "complaints": total, "reviewed": reviewed, "pending": total - reviewed,
             "decisions": by_decision,
+            "blind_labels": {"matched": sum(1 for r in blind if r["decision"] == "confirmed"),
+                             "differed": sum(1 for r in blind if r["decision"] == "corrected"),
+                             "referred": sum(1 for r in blind if r["decision"] == "referred")},
+            "with_suggestion_shown": {d: sum(1 for r in rows if r["suggestion_shown"] and r["decision"] == d)
+                                      for d in settings.DECISIONS},
             "override_rate": round(overrides / len(rows), 4) if rows else None,
             "blind_assigned": q("SELECT COUNT(*) FROM blind_assignments"),
             "excluded": sum(1 for r in rows if r["excluded"]),

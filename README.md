@@ -752,7 +752,10 @@ Retraining is a separate, later phase with its own evaluation.
 **Blind labelling.** A complaint can be assigned for blind labelling; the API
 then withholds the prediction until a decision exists and records the
 decision with `suggestion_shown = false`, giving a subset free of anchoring
-for later label-quality checks. The normal review flow is unchanged.
+for later label-quality checks. Revealing the withheld prediction
+(`?reveal=1&revealed_by=<who>`) is recorded in `prediction_reveals`, and a
+decision by that same person is recorded with `suggestion_shown = true`,
+because they saw the suggestion first. The normal review flow is unchanged.
 
 **Decisions left open.** Structured fields (e.g. a location type chosen in
 the form) are stored but *not* appended to the model input; the model is
@@ -794,10 +797,11 @@ names to deploy.
 ## Running it
 
 ```powershell
-# Environment
-uv venv --python 3.13 $env:USERPROFILE\.venvs\ml-complaint
-uv pip install --python $env:USERPROFILE\.venvs\ml-complaint\Scripts\python.exe -r requirements.txt
-$PY = "$env:USERPROFILE\.venvs\ml-complaint\Scripts\python.exe"
+# Environment: python.org CPython 3.13.14 (Smart App Control blocks the uv-managed
+# interpreter on this machine; see EXPERIMENT_CONFIG.md, section 1)
+& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" -m venv $env:USERPROFILE\.venvs\ml-complaint
+& "$env:USERPROFILE\.venvs\ml-complaint\Scripts\python.exe" -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.lock.txt   # Windows x86-64, CPython 3.13.14
+$PY = "$env:USERPROFILE\.venvs\ml-complaint\Scripts\python.exe"   # run tools as & $PY -m pytest, not Scripts\*.exe
 
 # Primary pipeline
 & $PY src/download_nyc311.py     # resumable; checkpoints per complaint type

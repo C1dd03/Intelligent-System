@@ -8,8 +8,9 @@ Three facts per complaint, each in its own table and never merged:
                   are immutable, only data-quality columns (label_quality,
                   excluded, exclusion_reason) may change
 
-plus dataset_versions / dataset_members for versioned exports and
-blind_assignments for the blind-labelling workflow.
+plus dataset_versions / dataset_members for versioned exports, and
+blind_assignments with prediction_reveals for the blind-labelling workflow
+(who was shown a withheld suggestion before deciding; append-only).
 """
 
 from __future__ import annotations
@@ -90,6 +91,19 @@ CREATE TABLE IF NOT EXISTS blind_assignments (
     assigned_at_utc  TEXT NOT NULL,
     assigned_by      TEXT NOT NULL
 );
+
+-- A withheld suggestion that someone chose to see. A review by that person is
+-- then recorded with suggestion_shown = 1, because they saw it before deciding.
+CREATE TABLE IF NOT EXISTS prediction_reveals (
+    complaint_id     TEXT NOT NULL REFERENCES complaints(complaint_id),
+    revealed_by      TEXT NOT NULL,
+    revealed_at_utc  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS prediction_reveals_by_complaint ON prediction_reveals(complaint_id, revealed_by);
+CREATE TRIGGER IF NOT EXISTS prediction_reveals_no_update BEFORE UPDATE ON prediction_reveals
+BEGIN SELECT RAISE(ABORT, 'reveals are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS prediction_reveals_no_delete BEFORE DELETE ON prediction_reveals
+BEGIN SELECT RAISE(ABORT, 'reveals are append-only'); END;
 
 CREATE TABLE IF NOT EXISTS dataset_versions (
     version_id        TEXT PRIMARY KEY,

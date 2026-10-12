@@ -4,7 +4,7 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ access: 'public' });
+definePageMeta({ access: 'public', title: 'Redirecting' });
 
 const auth = useAuthStore();
 const target = auth.role === 'reviewer' || auth.role === 'admin' ? '/review' : '/complaints/new';

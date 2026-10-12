@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { describeConfidence } from '~/utils/confidence';
-import { networkMessage, toApiError } from '~/utils/errors';
+import { networkMessage, toApiError, withReadableBody } from '~/utils/errors';
 import { codePointLength, excerpt, isBlank, MAX_COMPLAINT_TEXT_CHARS } from '~/utils/text';
-import { httpError, networkError } from './helpers';
+import { blobHttpError, httpError, networkError } from './helpers';
 
 describe('T1 text', () => {
   it('counts code points: an emoji is 1', () => {
@@ -55,5 +55,21 @@ describe('T3 errors', () => {
   it('a network failure is status 0 with the reachability message', () => {
     expect(toApiError(networkError(), 'http://localhost:3001/api')).toEqual({ status: 0, messages: [networkMessage('http://localhost:3001/api')] });
     expect(networkMessage('http://x/api')).toBe('Cannot reach the backend at http://x/api. Is it running?');
+  });
+
+  const blobError = blobHttpError;
+
+  it('a failed download reads the JSON error body from a real Blob (regression: "Request failed (HTTP 409)")', async () => {
+    const e = blobError(409, JSON.stringify({ statusCode: 409, message: 'export file is missing or was modified', error: 'Conflict' }));
+    expect(toApiError(e)).toEqual({ status: 409, messages: ['Request failed (HTTP 409)'] });   // the defect, without the fix
+    expect(toApiError(await withReadableBody(e))).toEqual({ status: 409, messages: ['export file is missing or was modified'] });
+  });
+
+  it('a Blob body that is not JSON, or a non-Blob error, is left unchanged', async () => {
+    const notJson = blobError(500, 'plain text failure', 'text/plain');
+    expect(await withReadableBody(notJson)).toBe(notJson);
+    expect(toApiError(await withReadableBody(notJson))).toEqual({ status: 500, messages: ['Request failed (HTTP 500)'] });
+    const plain = httpError(403, 'admin only', 'Forbidden');
+    expect(await withReadableBody(plain)).toBe(plain);
   });
 });

@@ -1,8 +1,13 @@
-import configuration, { buildDatabaseUrl, describeConfig } from './configuration';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+import { findSystemRoot } from '../common/paths';
+import configuration, { buildDatabaseUrl, defaultExportsDir, describeConfig } from './configuration';
 
 const KEYS = [
   'PORT', 'BACKEND_HOST', 'FRONTEND_ORIGIN', 'ML_SERVICE_URL', 'JWT_SECRET',
   'DATABASE_HOST', 'DATABASE_PORT', 'DATABASE_USER', 'DATABASE_PASSWORD', 'DATABASE_NAME', 'DATABASE_URL',
+  'EXPORTS_DIR', 'LOCALAPPDATA',
 ];
 
 describe('configuration (host development defaults)', () => {
@@ -60,5 +65,20 @@ describe('configuration (host development defaults)', () => {
     expect(shown).not.toContain('top-secret');
     expect(shown).not.toContain('db-secret');
     expect(Object.keys(config)).not.toContain('threshold');
+  });
+
+  it('U4 writes exports to %LOCALAPPDATA%\\ComplaintRouting\\exports by default, outside the (OneDrive-synced) repository', () => {
+    process.env.LOCALAPPDATA = 'C:\\Users\\someone\\AppData\\Local';
+    expect(configuration().exportsDir).toBe(join('C:\\Users\\someone\\AppData\\Local', 'ComplaintRouting', 'exports'));
+    expect(defaultExportsDir()).toBe(configuration().exportsDir);
+    delete process.env.LOCALAPPDATA;
+    const fallback = configuration().exportsDir;
+    expect(fallback).toBe(join(homedir(), 'AppData', 'Local', 'ComplaintRouting', 'exports'));
+    expect(fallback.startsWith(findSystemRoot(__dirname))).toBe(false);
+  });
+
+  it('U4 uses EXPORTS_DIR as given when it is set', () => {
+    process.env.EXPORTS_DIR = 'D:\\private\\exports';
+    expect(configuration().exportsDir).toBe('D:\\private\\exports');
   });
 });

@@ -169,7 +169,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only) */
+        /** One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only) and records that this admin has seen it */
         get: operations["ComplaintsController_get"];
         put?: never;
         post?: never;
@@ -207,6 +207,40 @@ export interface paths {
         put?: never;
         /** Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user. */
         post: operations["ReviewsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{reviewId}/label-quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set how far a label can be trusted (single_review < double_review < adjudicated); the decision itself never changes */
+        patch: operations["ReviewDataQualityController_setLabelQuality"];
+        trace?: never;
+    };
+    "/api/reviews/{reviewId}/exclusion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exclude a review from dataset exports, with a reason. One-way: an exclusion cannot be undone */
+        post: operations["ReviewDataQualityController_exclude"];
         delete?: never;
         options?: never;
         head?: never;
@@ -258,6 +292,95 @@ export interface paths {
         get: operations["DashboardController_summary"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recorded dataset versions, newest first (the file path is never exposed) */
+        get: operations["DatasetsController_list"];
+        put?: never;
+        /**
+         * Export the labelled complaints as a new dataset version (CSV + manifest); never trains or changes the model
+         * @description One row per complaint whose latest review is confirmed or corrected, not excluded and at or above min_label_quality; referred complaints are counted, not exported. Rows carry text_hash and duplicate_group: split any future training by duplicate_group.
+         */
+        post: operations["DatasetsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/datasets/{versionId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the CSV of a version, after checking it against the SHA-256 recorded at export time */
+        get: operations["DatasetsController_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/datasets/{versionId}/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The manifest written beside the CSV of a version, after checking it against the SHA-256 recorded at export time */
+        get: operations["DatasetsController_manifest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/complaints/{id}/blind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign one complaint to blind labelling: reviewers then decide without seeing the suggestion */
+        post: operations["BlindAssignmentsController_assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/blind-assignments/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a uniform random sample of eligible complaints (a prediction, no review, not yet assigned) to blind labelling */
+        post: operations["BlindAssignmentsController_sample"];
         delete?: never;
         options?: never;
         head?: never;
@@ -490,13 +613,24 @@ export interface components {
         };
         ReviewRequestDto: {
             /**
-             * @description confirmed = the predicted category; corrected = a different known category; referred = no category, fallback department
+             * @description confirmed = the predicted category; corrected = a different known category; referred = no category, fallback department; blind_label = the reviewer's own category on a blind complaint without a review (the suggestion was hidden); stored as confirmed when it equals the hidden prediction and corrected otherwise, with suggestion_shown = false. On such a complaint confirmed and corrected are refused.
              * @enum {string}
              */
-            decision: "confirmed" | "corrected" | "referred";
-            /** @description required for corrected; must be absent for referred */
+            decision: "confirmed" | "corrected" | "referred" | "blind_label";
+            /** @description required for corrected and blind_label; must be absent for referred */
             final_category?: string | null;
             correction_note?: string | null;
+        };
+        SetLabelQualityDto: {
+            /**
+             * @description double_review: a second, independent reviewer agreed; adjudicated: an admin resolved a disagreement
+             * @enum {string}
+             */
+            label_quality: "single_review" | "double_review" | "adjudicated";
+        };
+        ExcludeReviewDto: {
+            /** @description why this label must not be used (e.g. test data, spam); 1 to 500 characters, not blank */
+            reason: string;
         };
         HealthDto: {
             /** @example ok */
@@ -528,6 +662,14 @@ export interface components {
             corrected: number;
             referred: number;
         };
+        BlindLabelCountsDto: {
+            /** @description blind label equal to the hidden suggestion (stored as confirmed); an independent human label, not a confirmation of a visible suggestion */
+            matched: number;
+            /** @description blind label different from the hidden suggestion (stored as corrected) */
+            differed: number;
+            /** @description referred without seeing the suggestion */
+            referred: number;
+        };
         CategoryCountsDto: {
             /** @example Road Infrastructure */
             category: string;
@@ -543,8 +685,12 @@ export interface components {
             reviewed: number;
             /** @description complaints - reviewed */
             pending: number;
-            /** @description counts over the latest review per complaint */
+            /** @description counts over the latest review per complaint, by stored decision; includes blind labels (= with_suggestion_shown + blind_labels) */
             decisions: components["schemas"]["DecisionCountsDto"];
+            /** @description latest reviews made without seeing the suggestion (suggestion_shown = false) */
+            blind_labels: components["schemas"]["BlindLabelCountsDto"];
+            /** @description latest reviews made with the suggestion visible (suggestion_shown = true) */
+            with_suggestion_shown: components["schemas"]["DecisionCountsDto"];
             /** @description latest reviews with override = true / latest reviews, 4 decimals; null when there are none. The share of reviewed complaints where the reviewer changed the category or department; NOT a model accuracy figure */
             override_rate: number | null;
             /** @description rows in blind_assignments */
@@ -557,6 +703,83 @@ export interface components {
             model_versions_seen: string[];
             /** @description all 10 categories sorted by name */
             by_category: components["schemas"]["CategoryCountsDto"][];
+        };
+        CreateExportDto: {
+            /** @default  */
+            description: string;
+            /**
+             * @description single_review < double_review < adjudicated
+             * @default single_review
+             * @enum {string}
+             */
+            min_label_quality: "single_review" | "double_review" | "adjudicated";
+            /**
+             * @description only reviews made without seeing the suggestion (suggestion_shown = false)
+             * @default false
+             */
+            blind_only: boolean;
+        };
+        ExportCriteriaDto: {
+            /** @enum {string} */
+            min_label_quality: "single_review" | "double_review" | "adjudicated";
+            blind_only: boolean;
+            /**
+             * @example [
+             *       "confirmed",
+             *       "corrected"
+             *     ]
+             */
+            decisions: string[];
+            /** @example omitted */
+            excluded_records: string;
+            /** @example 0.8 */
+            near_duplicate_jaccard: number;
+        };
+        ExportManifestDto: {
+            /** @example v001 */
+            version_id: string;
+            /** @example 2026-10-10T01:02:03+00:00 */
+            created_at_utc: string;
+            description: string;
+            criteria: components["schemas"]["ExportCriteriaDto"];
+            /** @description where the backend wrote the CSV */
+            file: string;
+            sha256: string;
+            records: number;
+            referred_not_exported: number;
+            by_category: {
+                [key: string]: number;
+            };
+            by_decision: {
+                [key: string]: number;
+            };
+            override_rows: number;
+            /** @description rows labelled without seeing the suggestion */
+            blind_rows: number;
+            duplicate_groups: number;
+            rows_in_duplicate_groups: number;
+            model_versions: string[];
+            note: string;
+        };
+        DatasetVersionDto: {
+            /** @example v001 */
+            version_id: string;
+            version_number: number;
+            created_at_utc: string;
+            description: string | null;
+            criteria: components["schemas"]["ExportCriteriaDto"];
+            record_count: number;
+            duplicate_groups: number;
+            sha256: string;
+        };
+        SampleBlindDto: {
+            count: number;
+        };
+        SampleResultDto: {
+            requested: number;
+            /** @description fewer than requested when fewer complaints are eligible */
+            assigned: number;
+            complaint_ids: string[];
         };
     };
     responses: never;
@@ -960,7 +1183,7 @@ export interface operations {
     ComplaintsController_get: {
         parameters: {
             query?: {
-                /** @description 1 to reveal a withheld prediction; admin only */
+                /** @description 1 to reveal a withheld prediction; admin only. Audited as prediction.revealed; a later review by the same admin is recorded with suggestion_shown = true and cannot be a blind_label */
                 reveal?: string;
             };
             header?: never;
@@ -1085,7 +1308,7 @@ export interface operations {
                     "application/json": components["schemas"]["ComplaintRecordDto"];
                 };
             };
-            /** @description the oracle messages of store.add_review, e.g. corrected category equals the prediction; use confirmed */
+            /** @description the oracle messages of store.add_review (e.g. corrected category equals the prediction; use confirmed) and the blind-labelling rules */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1112,6 +1335,114 @@ export interface operations {
                 content?: never;
             };
             /** @description complaint has no prediction to review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewDataQualityController_setLabelQuality: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetLabelQualityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewRecordDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReviewDataQualityController_exclude: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExcludeReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewRecordDto"];
+                };
+            };
+            /** @description an exclusion reason is required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description review is already excluded */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1191,6 +1522,282 @@ export interface operations {
                 content?: never;
             };
             /** @description reviewer or admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DatasetsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetVersionDto"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DatasetsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportManifestDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description the export directory is not available; check EXPORTS_DIR on the server (no version is recorded) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DatasetsController_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/csv; charset=utf-8, as an attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description unknown version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description export file is missing or was modified; audited as dataset.integrity_failed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DatasetsController_manifest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportManifestDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description unknown version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description export file is missing or was modified (also for versions exported before the manifest hash was recorded); audited as dataset.integrity_failed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BlindAssignmentsController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description already assigned; nothing changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintRecordDto"];
+                };
+            };
+            /** @description assigned now; the record as the admin sees it (prediction withheld) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintRecordDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description blind labelling must be assigned before the first review; complaint has no prediction yet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BlindAssignmentsController_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleBlindDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleResultDto"];
+                };
+            };
+            /** @description count must be an integer from 1 to 500 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description admin only */
             403: {
                 headers: {
                     [name: string]: unknown;

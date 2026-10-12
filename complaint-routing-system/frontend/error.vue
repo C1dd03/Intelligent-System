@@ -46,5 +46,6 @@ const icon = computed(() => {
     default: return mdiAlertCircleOutline;
   }
 });
+useHead({ title: () => title.value });
 const goHome = () => clearError({ redirect: '/' });
 </script>

@@ -61,6 +61,19 @@ export function httpError(status: number, message: string | string[], error = 'E
   return err;
 }
 
+/**
+ * An error shaped like ofetch's for a `responseType: 'blob'` request: `data`,
+ * `response` and `status` are read-only getters, and the body is a real Blob.
+ */
+export function blobHttpError(status: number, body: string, type = 'application/json'): Error {
+  const err = new Error(`[GET] request failed: ${status}`);
+  const data = new Blob([body], { type });
+  Object.defineProperty(err, 'data', { get: () => data, enumerable: true });
+  Object.defineProperty(err, 'response', { get: () => ({ status }), enumerable: true });
+  Object.defineProperty(err, 'status', { get: () => status, enumerable: true });
+  return err;
+}
+
 /** A network failure: no response at all. */
 export const networkError = (): Error => Object.assign(new Error('fetch failed'), { code: 'ECONNREFUSED' });
 

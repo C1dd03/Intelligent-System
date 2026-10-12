@@ -1,10 +1,11 @@
-<!-- Admin: user management (admin API) and the read-only routing reference. -->
+<!-- Admin: user management (admin API), the read-only routing reference, and datasets (step 6). -->
 <template>
   <div>
     <h1 class="text-h5 mb-4">Administration</h1>
     <v-tabs v-model="tab" class="mb-4">
       <v-tab value="users">Users</v-tab>
       <v-tab value="routing">Departments &amp; routing</v-tab>
+      <v-tab value="datasets" data-testid="tab-datasets">Datasets</v-tab>
     </v-tabs>
 
     <v-window v-model="tab">
@@ -66,6 +67,10 @@
             </v-card>
           </v-col>
         </v-row>
+      </v-window-item>
+
+      <v-window-item value="datasets">
+        <DatasetsPanel v-if="tab === 'datasets'" />
       </v-window-item>
     </v-window>
 
@@ -138,7 +143,7 @@ import type { UpdateUser, UserView } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 import { displayNameProblem, passwordProblem, ROLES, usernameProblem } from '~/utils/policy';
 
-definePageMeta({ access: ['admin'] });
+definePageMeta({ access: ['admin'], title: 'Administration' });
 
 const api = useApi();
 const auth = useAuthStore();

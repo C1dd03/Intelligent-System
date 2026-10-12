@@ -38,6 +38,7 @@ async function bootstrap(): Promise<void> {
     mlServiceUrl: config.get<string>('mlServiceUrl', 'http://localhost:8000'),
     jwtSecret: '',
     database: config.get<AppConfig['database']>('database')!,
+    exportsDir: config.get<string>('exportsDir')!,
   };
   // eslint-disable-next-line no-console
   console.log('backend listening', JSON.stringify(describeConfig(resolved)));

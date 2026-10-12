@@ -60,6 +60,8 @@ describe('dashboard summary (G3)', () => {
     expect(await summary(reviewer)).toEqual({
       complaints: 0, reviewed: 0, pending: 0,
       decisions: { confirmed: 0, corrected: 0, referred: 0 },
+      blind_labels: { matched: 0, differed: 0, referred: 0 },
+      with_suggestion_shown: { confirmed: 0, corrected: 0, referred: 0 },
       override_rate: null, blind_assigned: 0, excluded: 0, dataset_versions: 0,
       model_versions_seen: [], by_category: zeroCategories,
     });
@@ -101,6 +103,42 @@ describe('dashboard summary (G3)', () => {
     expect(byName['Waste & Sanitation']).toEqual({ category: 'Waste & Sanitation', predicted: 0, final: 1 });
     const totalFinal = s.by_category.reduce((n: number, c: { final: number }) => n + c.final, 0);
     expect(totalFinal).toBe(1);   // the referral has no final category
+  });
+
+  it('D6: blind labels (matched / differed / referred) are counted apart from decisions made with the suggestion visible; the latest review decides', async () => {
+    const before = await summary(admin);
+    const blindComplaint = async (text: string) => {
+      const id = await submit(text);
+      const res = await t.http.post(`/api/complaints/${id}/blind`).set('Authorization', t.bearer(admin)).send();
+      expect(res.status).toBe(201);
+      return id;
+    };
+    // the stub predicts Road Infrastructure for every text
+    await review(await blindComplaint('ZQX d6 blind matched'), { decision: 'blind_label', final_category: 'Road Infrastructure' });
+    await review(await blindComplaint('ZQX d6 blind differed'), { decision: 'blind_label', final_category: 'Water & Sewer' });
+    await review(await blindComplaint('ZQX d6 blind referred'), { decision: 'referred' });
+    await review(await submit('ZQX d6 visible confirmed'), { decision: 'confirmed' });
+    await review(await submit('ZQX d6 visible corrected'), { decision: 'corrected', final_category: 'Parks & Grounds' });
+    await review(await submit('ZQX d6 visible referred'), { decision: 'referred' });
+    // repeated review: a blind label first, then a second review made with the suggestion visible -> counted only as the latter
+    const repeated = await blindComplaint('ZQX d6 blind then visible');
+    expect((await review(repeated, { decision: 'blind_label', final_category: 'Road Infrastructure' })).suggestion_shown).toBe(false);
+    expect((await review(repeated, { decision: 'corrected', final_category: 'Waste & Sanitation' })).suggestion_shown).toBe(true);
+
+    const after = await summary(admin);
+    const delta = (a: Record<string, number>, b: Record<string, number>) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k] - b[k]]));
+    expect(delta(after.blind_labels, before.blind_labels)).toEqual({ matched: 1, differed: 1, referred: 1 });
+    expect(delta(after.with_suggestion_shown, before.with_suggestion_shown)).toEqual({ confirmed: 1, corrected: 2, referred: 1 });
+    // the existing figures are unchanged in meaning: every latest review by stored decision
+    expect(delta(after.decisions, before.decisions)).toEqual({ confirmed: 2, corrected: 3, referred: 2 });
+    expect(after.reviewed - before.reviewed).toBe(7);
+    for (const s of [before, after]) {
+      expect(s.decisions).toEqual({
+        confirmed: s.with_suggestion_shown.confirmed + s.blind_labels.matched,
+        corrected: s.with_suggestion_shown.corrected + s.blind_labels.differed,
+        referred: s.with_suggestion_shown.referred + s.blind_labels.referred,
+      });
+    }
   });
 
   it('D4: access is reviewer or admin', async () => {

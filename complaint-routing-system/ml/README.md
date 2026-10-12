@@ -97,10 +97,55 @@ null category, as the router does.
 
 ## Running on this machine
 
+### Python interpreter (Windows Smart App Control)
+
+Use the python.org build of **CPython 3.13.14**, not a `uv`-managed one.
+Smart App Control is enforcing on this machine and blocks the unsigned
+`python.exe` that `uv` downloads (`os error 4551`, "An Application Control
+policy has blocked this file"; Code Integrity event 3077). The python.org
+interpreter, its DLL and its venv launcher are signed by the Python Software
+Foundation. Smart App Control stays enabled; nothing here needs it weakened.
+
+One-off install, for the current user only, with no PATH change, no `py`
+launcher and no file associations (the installer is
+`https://www.python.org/ftp/python/3.13.14/python-3.13.14-amd64.exe`; check
+that `Get-AuthenticodeSignature` reports `Valid` and
+`CN=Python Software Foundation` before running it):
+
 ```powershell
-# one-off: separate environment so the audited ML environment is untouched
-uv venv --python 3.13 complaint-routing-system\ml\.venv
-uv pip install --python complaint-routing-system\ml\.venv\Scripts\python.exe -r requirements.txt -r complaint-routing-system\ml\requirements-dev.txt
+.\python-3.13.14-amd64.exe /quiet InstallAllUsers=0 PrependPath=0 AppendPath=0 Include_launcher=0 AssociateFiles=0 Shortcuts=0 Include_test=0 Include_doc=0 Include_tcltk=0 TargetDir="$env:LOCALAPPDATA\Programs\Python\Python313"
+```
+
+Always run tools as `python -m <tool>` (`-m pip`, `-m pytest`, `-m uvicorn`)
+through the venv's `python.exe`. The `.exe` shortcuts pip writes into
+`Scripts\` (`pip.exe`, `pytest.exe`, `ttx.exe`, ...) are unsigned, unique per
+install and may be blocked. The compiled packages (`.pyd`) are unsigned as
+well and load on cloud reputation; a block on one of them has been seen to
+lift on its own within minutes (see `EXPERIMENT_CONFIG.md`, section 1).
+
+### Dependencies
+
+`requirements.txt` (here and in the repository root) and `requirements-dev.txt`
+are the readable lists of direct dependencies. `requirements.lock.txt` is the
+complete, hash-checked resolution of the verified ML service environment: 55
+packages, each pinned with the SHA-256 of the wheel installed, for **Windows
+x86-64 with CPython 3.13.14 only**. Installing from the readable lists instead
+re-resolves the transitive packages on the day; that is why `fonttools`,
+`pyparsing` and `pytz` differ from the audited research environment's lock
+(the two were resolved a week apart; both are verified and they are not
+aligned). Verified on 2026-10-10: a fresh environment from this lock is
+byte-identical to `ml/.venv` (9,928 files), `pip check` is clean, the tests
+pass, the model hashes match and the ten recorded demo predictions are
+identical.
+
+### Commands
+
+```powershell
+# one-off: separate environment so the audited ML environment is untouched,
+# installed from the hash-checked lock of the verified environment (Windows x86-64, CPython 3.13.14 only)
+$PY313 = "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe"
+& $PY313 -m venv complaint-routing-system\ml\.venv
+complaint-routing-system\ml\.venv\Scripts\python.exe -m pip install --require-hashes --no-deps --only-binary=:all: -r complaint-routing-system\ml\requirements.lock.txt
 
 # start (from anywhere); serves http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File complaint-routing-system\ml\start.ps1

@@ -196,6 +196,68 @@ class TestBlindLabelling:
         assert rec["prediction"] is not None                      # revealed once decided
         assert rec["prediction_withheld"] is False
 
+    def test_reviewer_who_revealed_the_suggestion_is_recorded_as_having_seen_it(self, svc):
+        rec = svc.submit("trash overflowing bins waste")
+        cid = rec["complaint"]["complaint_id"]
+        svc.store.assign_blind(cid, assigned_by="lead")
+        shown = svc.record(cid, reveal_prediction=True, revealed_by="lead")
+        assert shown["prediction"] is not None and svc.store.has_revealed(cid, "lead")
+        rec = svc.review(cid, "confirmed", reviewer_id="lead")
+        assert rec["latest_review"]["suggestion_shown"] is True
+
+    def test_a_reveal_by_someone_else_keeps_the_label_blind(self, svc):
+        rec = svc.submit("missed collection garbage waste")
+        cid = rec["complaint"]["complaint_id"]
+        svc.store.assign_blind(cid, assigned_by="lead")
+        svc.record(cid, reveal_prediction=True, revealed_by="lead")
+        rec = svc.review(cid, "confirmed", reviewer_id="r5")
+        assert rec["latest_review"]["suggestion_shown"] is False
+
+    def test_stats_count_blind_labels_apart_from_decisions_with_the_suggestion_shown(self, svc):
+        def submitted(text, blind):
+            rec = svc.submit(text)
+            if blind:
+                svc.store.assign_blind(rec["complaint"]["complaint_id"], assigned_by="lead")
+            return rec["complaint"]["complaint_id"], rec["prediction"]["predicted_category"]
+
+        def other_than(category):
+            return next(c for c in routing.known_categories() if c != category)
+
+        cid, _ = submitted("garbage not collected bins waste", blind=True)
+        svc.review(cid, "confirmed", reviewer_id="r1")                                     # blind, matched
+        cid, predicted = submitted("water leak pipe burst", blind=True)
+        svc.review(cid, "corrected", reviewer_id="r1", final_category=other_than(predicted))   # blind, differed
+        cid, _ = submitted("asdfgh qwerty", blind=True)
+        svc.review(cid, "referred", reviewer_id="r1")                                      # blind, referred
+        cid, _ = submitted("street light out dark lamp", blind=False)
+        svc.review(cid, "confirmed", reviewer_id="r1")
+        cid, predicted = submitted("pothole street surface broken", blind=False)
+        svc.review(cid, "corrected", reviewer_id="r1", final_category=other_than(predicted))
+        cid, _ = submitted("lamp post not working light", blind=False)
+        svc.review(cid, "referred", reviewer_id="r1")
+        cid, predicted = submitted("trash overflowing bins waste", blind=True)          # blind first, then a visible review
+        assert svc.review(cid, "confirmed", reviewer_id="r1")["latest_review"]["suggestion_shown"] is False
+        assert svc.review(cid, "corrected", reviewer_id="r2", final_category=other_than(predicted))["latest_review"]["suggestion_shown"] is True
+
+        stats = svc.store.stats()
+        assert stats["blind_labels"] == {"matched": 1, "differed": 1, "referred": 1}
+        assert stats["with_suggestion_shown"] == {"confirmed": 1, "corrected": 2, "referred": 1}
+        assert stats["decisions"] == {"confirmed": 2, "corrected": 3, "referred": 2}                  # unchanged meaning
+        assert stats["reviewed"] == 7
+
+    def test_a_reveal_must_say_who_saw_it_and_is_append_only(self, svc):
+        rec = svc.submit("rubbish dumped illegally waste bins")
+        cid = rec["complaint"]["complaint_id"]
+        svc.store.assign_blind(cid, assigned_by="lead")
+        with pytest.raises(ValueError, match="revealed_by is required"):
+            svc.record(cid, reveal_prediction=True)
+        svc.record(cid, reveal_prediction=True, revealed_by="lead")
+        with pytest.raises(sqlite3.IntegrityError, match="reveals are append-only"):
+            svc.store.conn.execute("DELETE FROM prediction_reveals WHERE complaint_id = ?", (cid,))
+        svc.review(cid, "referred", reviewer_id="r5")
+        svc.record(cid, reveal_prediction=True)                    # nothing withheld any more: no reveal to record
+        assert svc.store.conn.execute("SELECT COUNT(*) FROM prediction_reveals WHERE complaint_id = ?", (cid,)).fetchone()[0] == 1
+
 
 class TestExport:
     def test_export_is_versioned_labelled_and_duplicate_grouped(self, svc, tmp_path):
@@ -302,3 +364,14 @@ class TestApi:
         assert status == 201 and blind["prediction_withheld"] is True and blind["prediction"] is None
         _, decided = self._call(base, "POST", f"/api/complaints/{cid}/review", {"decision": "confirmed", "reviewer_id": "r"})
         assert decided["latest_review"]["suggestion_shown"] is False and decided["prediction"] is not None
+
+    def test_reveal_over_http_records_who_saw_the_suggestion(self, base):
+        _, rec = self._call(base, "POST", "/api/complaints", {"text": "water main leaking pipe"})
+        cid = rec["complaint"]["complaint_id"]
+        self._call(base, "POST", f"/api/complaints/{cid}/blind", {"assigned_by": "lead"})
+        status, err = self._call(base, "GET", f"/api/complaints/{cid}?reveal=1")
+        assert status == 400 and "revealed_by" in err["error"]
+        status, shown = self._call(base, "GET", f"/api/complaints/{cid}?reveal=1&revealed_by=lead")
+        assert status == 200 and shown["prediction"] is not None
+        _, decided = self._call(base, "POST", f"/api/complaints/{cid}/review", {"decision": "confirmed", "reviewer_id": "lead"})
+        assert decided["latest_review"]["suggestion_shown"] is True

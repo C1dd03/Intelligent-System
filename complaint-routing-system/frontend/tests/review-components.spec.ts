@@ -105,15 +105,55 @@ describe('T8 DecisionForm', () => {
     expect('final_category' in payload).toBe(false);
   });
 
-  it('in the blind case Confirm and Correct are disabled, Refer works, and the payload never carries reviewer_id', async () => {
+  it('T13 blind mode: no Confirm or Correct; the reviewer picks from all ten categories and saves a blind_label', async () => {
     const w = await mount({ prediction: null, withheld: true });
-    expect((w.find('input[value="confirmed"]').element as HTMLInputElement).disabled).toBe(true);
-    expect((w.find('input[value="corrected"]').element as HTMLInputElement).disabled).toBe(true);
-    expect((w.find('input[value="referred"]').element as HTMLInputElement).disabled).toBe(false);
-    await pick(w, 'referred');
+    expect(w.find('input[value="confirmed"]').exists()).toBe(false);
+    expect(w.find('input[value="corrected"]').exists()).toBe(false);
+    expect(w.find('input[value="referred"]').exists()).toBe(true);
+    await pick(w, 'blind_label');
+    const select = w.findComponent({ name: 'VSelect' });
+    expect(select.props('items')).toHaveLength(10);
+    expect(w.text()).toContain("Choose the category yourself; the model's suggestion is hidden so your label stays independent.");
+    expect(w.find('[data-testid="open-confirm"]').text()).toBe('Save label');
+    await select.vm.$emit('update:modelValue', 'Road Infrastructure');
+    await flush();
+    expect(w.find('[data-testid="will-go-to"]').text()).toContain('Public Works Department');
     await save(w);
     const payload = (w.emitted('submit') as unknown[][])[0][0] as Record<string, unknown>;
-    expect(Object.keys(payload)).toEqual(['decision']);
+    expect(payload).toEqual({ decision: 'blind_label', final_category: 'Road Infrastructure' });
     expect('reviewer_id' in payload).toBe(false);
+  });
+
+  it('T13 blind mode: Refer works and sends no category', async () => {
+    const w = await mount({ prediction: null, withheld: true });
+    await pick(w, 'referred');
+    await save(w);
+    expect((w.emitted('submit') as unknown[][])[0][0]).toEqual({ decision: 'referred' });
+  });
+
+  it('Issue C: one decision is sent once; the buttons stay disabled until the save finishes', async () => {
+    const w = await mount();
+    await pick(w, 'confirmed');
+    await w.find('[data-testid="open-confirm"]').trigger('click');
+    await flush(20);
+    const send = [...document.body.querySelectorAll('[data-testid="send-decision"]')].pop() as HTMLElement;
+    send.click();
+    send.click();
+    await flush();
+    expect(w.emitted('submit')).toHaveLength(1);
+    expect((w.find('[data-testid="open-confirm"]').element as HTMLButtonElement).disabled).toBe(true);
+    await w.setProps({ busy: true });
+    await w.setProps({ busy: false });                                          // the save finished (e.g. it failed): the form is usable again
+    await flush();
+    expect((w.find('[data-testid="open-confirm"]').element as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('Issue C: the confirmation dialog warns when the complaint already has reviews', async () => {
+    const w = await mount({ existingReviews: 2 });
+    await pick(w, 'confirmed');
+    await w.find('[data-testid="open-confirm"]').trigger('click');
+    await flush(20);
+    const warnings = document.body.querySelectorAll('[data-testid="dialog-repeat-warning"]');
+    expect(warnings[warnings.length - 1]?.textContent).toContain('already has 2 reviews. Saving adds another review record');
   });
 });

@@ -20,9 +20,9 @@ describe('B13: migration 002 (user credentials) privileges, as the runtime role'
     await owner.end();
   });
 
-  it('both migrations are recorded', async () => {
+  it('the migrations are recorded in order (001, 002, 003)', async () => {
     const { rows } = await owner.query('SELECT filename FROM schema_migrations ORDER BY filename');
-    expect(rows.map((r) => r.filename)).toEqual(['001_initial_schema.sql', '002_user_credentials.sql']);
+    expect(rows.map((r) => r.filename)).toEqual(['001_initial_schema.sql', '002_user_credentials.sql', '003_dataset_manifest_hash.sql']);
   });
 
   it('new rows default to is_active true and no password', async () => {

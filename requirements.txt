@@ -1,9 +1,14 @@
 # Direct dependencies, pinned to the versions actually resolved and used.
-# Python 3.13.14 (uv-managed).
+# Python 3.13.14. The audited runs used the uv-managed build; since 2026-10-10
+# the environment uses the python.org build, because Windows Smart App Control
+# blocks the unsigned uv-managed python.exe (EXPERIMENT_CONFIG.md, section 1).
 #
-# Recreate the environment:
-#   uv venv --python 3.13 %USERPROFILE%\.venvs\ml-complaint
-#   uv pip install --python %USERPROFILE%\.venvs\ml-complaint\Scripts\python.exe -r requirements.txt
+# Recreate the environment (python.org CPython 3.13.14 installed per user) from the
+# hash-checked lock of the verified environment, requirements.lock.txt (Windows x86-64,
+# CPython 3.13.14 only); this file stays the readable list of direct dependencies:
+#   %LOCALAPPDATA%\Programs\Python\Python313\python.exe -m venv %USERPROFILE%\.venvs\ml-complaint
+#   %USERPROFILE%\.venvs\ml-complaint\Scripts\python.exe -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.lock.txt
+# Run tools as `python -m pytest` / `python -m pip`, not the Scripts\*.exe shortcuts.
 
 pandas==2.3.3
 numpy==2.5.3

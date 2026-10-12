@@ -43,7 +43,7 @@ import { describeConfidence, NO_VALUE } from '~/utils/confidence';
 import { isApiError, type ApiError } from '~/utils/errors';
 import { excerpt } from '~/utils/text';
 
-definePageMeta({ access: ['reviewer', 'admin'] });
+definePageMeta({ access: ['reviewer', 'admin'], title: 'Review queue' });
 
 const api = useApi();
 const records = ref<ComplaintRecord[]>([]);

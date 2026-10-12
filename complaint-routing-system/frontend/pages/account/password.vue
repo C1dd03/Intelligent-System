@@ -19,7 +19,7 @@
 import { isApiError, type ApiError } from '~/utils/errors';
 import { passwordProblem } from '~/utils/policy';
 
-definePageMeta({ access: 'user' });
+definePageMeta({ access: 'user', title: 'Change password' });
 
 const api = useApi();
 const auth = useAuthStore();

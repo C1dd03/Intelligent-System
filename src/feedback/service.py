@@ -58,14 +58,22 @@ class ComplaintService:
     def review(self, complaint_id: str, decision: str, reviewer_id: str, final_category: str | None = None,
                correction_note: str | None = None, label_quality: str = "single_review") -> dict:
         """Record the human decision. suggestion_shown is False when the
-        complaint was assigned for blind labelling and had no earlier review."""
-        blind = self.store.is_blind(complaint_id) and not self.store.reviews(complaint_id)
+        complaint was assigned for blind labelling, had no earlier review, and
+        this reviewer did not reveal the withheld suggestion before deciding."""
+        blind = (self.store.is_blind(complaint_id) and not self.store.reviews(complaint_id)
+                 and not self.store.has_revealed(complaint_id, reviewer_id))
         self.store.add_review(complaint_id, decision, reviewer_id, final_category=final_category,
                               correction_note=correction_note, suggestion_shown=not blind,
                               label_quality=label_quality)
         return self.store.get_record(complaint_id, reveal_prediction=True)
 
-    def record(self, complaint_id: str, reveal_prediction: bool = False) -> dict | None:
+    def record(self, complaint_id: str, reveal_prediction: bool = False, revealed_by: str | None = None) -> dict | None:
+        """The record; with reveal_prediction a withheld suggestion is shown. A
+        reveal that actually shows something withheld is recorded against
+        `revealed_by` (required then), so that person's review counts as having
+        seen the suggestion."""
+        if reveal_prediction and self.store.is_blind(complaint_id) and not self.store.reviews(complaint_id):
+            self.store.record_reveal(complaint_id, revealed_by or "")
         return self.store.get_record(complaint_id, reveal_prediction=reveal_prediction)
 
     def categories(self) -> list[dict]:

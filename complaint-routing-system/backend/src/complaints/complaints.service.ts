@@ -71,6 +71,34 @@ export class ComplaintsService {
     return this.getRecord(complaintId, true);
   }
 
+  /**
+   * GET /api/complaints/:id?reveal=1 (admin): the record with a withheld
+   * prediction shown. When something was actually withheld (blind and not yet
+   * reviewed), the reveal is audited as `prediction.revealed`, so the
+   * revealer's later review records suggestion_shown = true (mirrors
+   * store.record_reveal).
+   */
+  async revealRecord(complaintId: string, actor: Actor): Promise<ComplaintRecord> {
+    const record = await this.getRecord(complaintId, true);
+    if (record.blind && record.reviews.length === 0) {
+      await this.audit.record(this.db, {
+        actorUserId: actor.user_id, action: 'prediction.revealed', entityType: 'complaint', entityId: complaintId,
+        details: { prediction_id: record.prediction?.prediction_id ?? null },
+      });
+    }
+    return record;
+  }
+
+  /** Whether `userId` revealed this complaint's withheld prediction (mirrors store.has_revealed). */
+  async hasRevealed(complaintId: string, userId: string): Promise<boolean> {
+    const { rows } = await this.db.query(
+      `SELECT 1 FROM audit_log
+       WHERE action = 'prediction.revealed' AND entity_type = 'complaint' AND entity_id = $1 AND actor_user_id = $2 LIMIT 1`,
+      [complaintId, userId],
+    );
+    return rows.length > 0;
+  }
+
   async getRecord(complaintId: string, reveal: boolean): Promise<ComplaintRecord> {
     const complaint = await this.complaints.findById(complaintId);
     if (!complaint) throw new NotFoundError('unknown complaint');

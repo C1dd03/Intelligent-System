@@ -16,6 +16,11 @@ __pycache__/
 .venv/
 .pytest_cache/
 
+# Dataset exports hold raw complaint text. The default EXPORTS_DIR is outside the
+# repository (%LOCALAPPDATA%\ComplaintRouting\exports); this is a safety net in
+# case EXPORTS_DIR is pointed at a data/ folder in here.
+data/
+
 # OS / editors
 .DS_Store
 Thumbs.db

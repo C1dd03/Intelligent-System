@@ -454,7 +454,7 @@
     "/api/complaints/{id}": {
       "get": {
         "operationId": "ComplaintsController_get",
-        "summary": "One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only)",
+        "summary": "One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only) and records that this admin has seen it",
         "parameters": [
           {
             "name": "id",
@@ -468,7 +468,7 @@
             "name": "reveal",
             "required": false,
             "in": "query",
-            "description": "1 to reveal a withheld prediction; admin only",
+            "description": "1 to reveal a withheld prediction; admin only. Audited as prediction.revealed; a later review by the same admin is recorded with suggestion_shown = true and cannot be a blind_label",
             "schema": {
               "type": "string"
             }
@@ -595,7 +595,7 @@
             }
           },
           "400": {
-            "description": "the oracle messages of store.add_review, e.g. corrected category equals the prediction; use confirmed"
+            "description": "the oracle messages of store.add_review (e.g. corrected category equals the prediction; use confirmed) and the blind-labelling rules"
           },
           "401": {
             "description": ""
@@ -608,6 +608,125 @@
           },
           "409": {
             "description": "complaint has no prediction to review"
+          }
+        },
+        "tags": [
+          "reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/reviews/{reviewId}/label-quality": {
+      "patch": {
+        "operationId": "ReviewDataQualityController_setLabelQuality",
+        "summary": "Set how far a label can be trusted (single_review < double_review < adjudicated); the decision itself never changes",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLabelQualityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewRecordDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/reviews/{reviewId}/exclusion": {
+      "post": {
+        "operationId": "ReviewDataQualityController_exclude",
+        "summary": "Exclude a review from dataset exports, with a reason. One-way: an exclusion cannot be undone",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExcludeReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewRecordDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "an exclusion reason is required"
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "review is already excluded"
           }
         },
         "tags": [
@@ -699,6 +818,283 @@
         },
         "tags": [
           "dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/datasets": {
+      "post": {
+        "operationId": "DatasetsController_create",
+        "summary": "Export the labelled complaints as a new dataset version (CSV + manifest); never trains or changes the model",
+        "description": "One row per complaint whose latest review is confirmed or corrected, not excluded and at or above min_label_quality; referred complaints are counted, not exported. Rows carry text_hash and duplicate_group: split any future training by duplicate_group.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportManifestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "503": {
+            "description": "the export directory is not available; check EXPORTS_DIR on the server (no version is recorded)"
+          }
+        },
+        "tags": [
+          "datasets"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "DatasetsController_list",
+        "summary": "Recorded dataset versions, newest first (the file path is never exposed)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DatasetVersionDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          }
+        },
+        "tags": [
+          "datasets"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/datasets/{versionId}/file": {
+      "get": {
+        "operationId": "DatasetsController_file",
+        "summary": "Download the CSV of a version, after checking it against the SHA-256 recorded at export time",
+        "parameters": [
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/csv; charset=utf-8, as an attachment"
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "404": {
+            "description": "unknown version"
+          },
+          "409": {
+            "description": "export file is missing or was modified; audited as dataset.integrity_failed"
+          }
+        },
+        "tags": [
+          "datasets"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/datasets/{versionId}/manifest": {
+      "get": {
+        "operationId": "DatasetsController_manifest",
+        "summary": "The manifest written beside the CSV of a version, after checking it against the SHA-256 recorded at export time",
+        "parameters": [
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportManifestDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "404": {
+            "description": "unknown version"
+          },
+          "409": {
+            "description": "export file is missing or was modified (also for versions exported before the manifest hash was recorded); audited as dataset.integrity_failed"
+          }
+        },
+        "tags": [
+          "datasets"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/complaints/{id}/blind": {
+      "post": {
+        "operationId": "BlindAssignmentsController_assign",
+        "summary": "Assign one complaint to blind labelling: reviewers then decide without seeing the suggestion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "already assigned; nothing changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintRecordDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "assigned now; the record as the admin sees it (prediction withheld)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintRecordDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "blind labelling must be assigned before the first review; complaint has no prediction yet"
+          }
+        },
+        "tags": [
+          "blind labelling"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/blind-assignments/sample": {
+      "post": {
+        "operationId": "BlindAssignmentsController_sample",
+        "summary": "Assign a uniform random sample of eligible complaints (a prediction, no review, not yet assigned) to blind labelling",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleBlindDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "count must be an integer from 1 to 500"
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "admin only"
+          }
+        },
+        "tags": [
+          "blind labelling"
         ],
         "security": [
           {
@@ -1402,14 +1798,15 @@
             "enum": [
               "confirmed",
               "corrected",
-              "referred"
+              "referred",
+              "blind_label"
             ],
-            "description": "confirmed = the predicted category; corrected = a different known category; referred = no category, fallback department"
+            "description": "confirmed = the predicted category; corrected = a different known category; referred = no category, fallback department; blind_label = the reviewer's own category on a blind complaint without a review (the suggestion was hidden); stored as confirmed when it equals the hidden prediction and corrected otherwise, with suggestion_shown = false. On such a complaint confirmed and corrected are refused."
           },
           "final_category": {
             "type": "string",
             "nullable": true,
-            "description": "required for corrected; must be absent for referred"
+            "description": "required for corrected and blind_label; must be absent for referred"
           },
           "correction_note": {
             "type": "string",
@@ -1418,6 +1815,35 @@
         },
         "required": [
           "decision"
+        ]
+      },
+      "SetLabelQualityDto": {
+        "type": "object",
+        "properties": {
+          "label_quality": {
+            "type": "string",
+            "enum": [
+              "single_review",
+              "double_review",
+              "adjudicated"
+            ],
+            "description": "double_review: a second, independent reviewer agreed; adjudicated: an admin resolved a disagreement"
+          }
+        },
+        "required": [
+          "label_quality"
+        ]
+      },
+      "ExcludeReviewDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "why this label must not be used (e.g. test data, spam); 1 to 500 characters, not blank"
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "HealthDto": {
@@ -1521,6 +1947,28 @@
           "referred"
         ]
       },
+      "BlindLabelCountsDto": {
+        "type": "object",
+        "properties": {
+          "matched": {
+            "type": "number",
+            "description": "blind label equal to the hidden suggestion (stored as confirmed); an independent human label, not a confirmation of a visible suggestion"
+          },
+          "differed": {
+            "type": "number",
+            "description": "blind label different from the hidden suggestion (stored as corrected)"
+          },
+          "referred": {
+            "type": "number",
+            "description": "referred without seeing the suggestion"
+          }
+        },
+        "required": [
+          "matched",
+          "differed",
+          "referred"
+        ]
+      },
       "CategoryCountsDto": {
         "type": "object",
         "properties": {
@@ -1559,7 +2007,23 @@
             "description": "complaints - reviewed"
           },
           "decisions": {
-            "description": "counts over the latest review per complaint",
+            "description": "counts over the latest review per complaint, by stored decision; includes blind labels (= with_suggestion_shown + blind_labels)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecisionCountsDto"
+              }
+            ]
+          },
+          "blind_labels": {
+            "description": "latest reviews made without seeing the suggestion (suggestion_shown = false)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BlindLabelCountsDto"
+              }
+            ]
+          },
+          "with_suggestion_shown": {
+            "description": "latest reviews made with the suggestion visible (suggestion_shown = true)",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DecisionCountsDto"
@@ -1603,12 +2067,244 @@
           "reviewed",
           "pending",
           "decisions",
+          "blind_labels",
+          "with_suggestion_shown",
           "override_rate",
           "blind_assigned",
           "excluded",
           "dataset_versions",
           "model_versions_seen",
           "by_category"
+        ]
+      },
+      "CreateExportDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "default": ""
+          },
+          "min_label_quality": {
+            "type": "string",
+            "enum": [
+              "single_review",
+              "double_review",
+              "adjudicated"
+            ],
+            "default": "single_review",
+            "description": "single_review < double_review < adjudicated"
+          },
+          "blind_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "only reviews made without seeing the suggestion (suggestion_shown = false)"
+          }
+        }
+      },
+      "ExportCriteriaDto": {
+        "type": "object",
+        "properties": {
+          "min_label_quality": {
+            "type": "string",
+            "enum": [
+              "single_review",
+              "double_review",
+              "adjudicated"
+            ]
+          },
+          "blind_only": {
+            "type": "boolean"
+          },
+          "decisions": {
+            "example": [
+              "confirmed",
+              "corrected"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excluded_records": {
+            "type": "string",
+            "example": "omitted"
+          },
+          "near_duplicate_jaccard": {
+            "type": "number",
+            "example": 0.8
+          }
+        },
+        "required": [
+          "min_label_quality",
+          "blind_only",
+          "decisions",
+          "excluded_records",
+          "near_duplicate_jaccard"
+        ]
+      },
+      "ExportManifestDto": {
+        "type": "object",
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "example": "v001"
+          },
+          "created_at_utc": {
+            "type": "string",
+            "example": "2026-10-10T01:02:03+00:00"
+          },
+          "description": {
+            "type": "string"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/ExportCriteriaDto"
+          },
+          "file": {
+            "type": "string",
+            "description": "where the backend wrote the CSV"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "records": {
+            "type": "number"
+          },
+          "referred_not_exported": {
+            "type": "number"
+          },
+          "by_category": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "by_decision": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "override_rows": {
+            "type": "number"
+          },
+          "blind_rows": {
+            "type": "number",
+            "description": "rows labelled without seeing the suggestion"
+          },
+          "duplicate_groups": {
+            "type": "number"
+          },
+          "rows_in_duplicate_groups": {
+            "type": "number"
+          },
+          "model_versions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "created_at_utc",
+          "description",
+          "criteria",
+          "file",
+          "sha256",
+          "records",
+          "referred_not_exported",
+          "by_category",
+          "by_decision",
+          "override_rows",
+          "blind_rows",
+          "duplicate_groups",
+          "rows_in_duplicate_groups",
+          "model_versions",
+          "note"
+        ]
+      },
+      "DatasetVersionDto": {
+        "type": "object",
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "example": "v001"
+          },
+          "version_number": {
+            "type": "number"
+          },
+          "created_at_utc": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/ExportCriteriaDto"
+          },
+          "record_count": {
+            "type": "number"
+          },
+          "duplicate_groups": {
+            "type": "number"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "version_id",
+          "version_number",
+          "created_at_utc",
+          "description",
+          "criteria",
+          "record_count",
+          "duplicate_groups",
+          "sha256"
+        ]
+      },
+      "SampleBlindDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "SampleResultDto": {
+        "type": "object",
+        "properties": {
+          "requested": {
+            "type": "number"
+          },
+          "assigned": {
+            "type": "number",
+            "description": "fewer than requested when fewer complaints are eligible"
+          },
+          "complaint_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "requested",
+          "assigned",
+          "complaint_ids"
         ]
       }
     }

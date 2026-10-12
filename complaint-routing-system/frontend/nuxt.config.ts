@@ -9,6 +9,13 @@ import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   ssr: false,
+  // the interface is English only; page titles come from definePageMeta({ title }) (app.vue)
+  app: {
+    head: {
+      htmlAttrs: { lang: 'en' },
+      title: 'Complaint Routing System',
+    },
+  },
   modules: [
     '@pinia/nuxt',
     (_options, nuxt) => {

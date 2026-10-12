@@ -10,8 +10,9 @@
       Model suggestion (not yet routed)
     </v-card-title>
     <v-card-text v-if="withheld">
-      <v-alert type="info" variant="tonal" density="compact">
-        The suggestion is hidden for blind labelling. Blind reviewing arrives in a later step.
+      <v-alert type="info" variant="tonal" density="compact" data-testid="blind-notice">
+        The suggestion is hidden for blind labelling, so your label stays independent of the model. Choose the category
+        yourself below; the suggestion is shown once a decision is saved.
       </v-alert>
     </v-card-text>
     <v-card-text v-else-if="!prediction">

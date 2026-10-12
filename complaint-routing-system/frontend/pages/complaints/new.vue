@@ -39,7 +39,7 @@ import type { SubmitResult } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 import { codePointLength, isBlank, MAX_COMPLAINT_TEXT_CHARS } from '~/utils/text';
 
-definePageMeta({ access: 'public' });
+definePageMeta({ access: 'public', title: 'Submit a complaint' });
 
 const api = useApi();
 const text = ref('');

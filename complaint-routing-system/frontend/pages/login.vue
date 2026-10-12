@@ -1,6 +1,7 @@
 <!-- Sign in with username and password; the backend issues an 8-hour bearer token. -->
 <template>
   <form @submit.prevent="submit">
+    <h1 class="text-h6 text-center mb-4" data-testid="login-heading">Sign in</h1>
     <v-alert v-if="expired" type="info" variant="tonal" density="compact" class="mb-4">Your session has ended. Please sign in again.</v-alert>
     <v-alert v-if="message" type="error" variant="tonal" density="compact" class="mb-4" role="alert" data-testid="login-error">{{ message }}</v-alert>
     <v-text-field v-model="username" label="Username" autocomplete="username" autofocus required data-testid="username" />
@@ -13,7 +14,7 @@
 <script setup lang="ts">
 import { toApiError } from '~/utils/errors';
 
-definePageMeta({ layout: 'auth', access: 'public' });
+definePageMeta({ layout: 'auth', access: 'public', title: 'Sign in' });
 
 const route = useRoute();
 const auth = useAuthStore();

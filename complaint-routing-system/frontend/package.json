@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@nuxt/test-utils": "^4.3.2",
+    "@oxc-parser/binding-wasm32-wasi": "0.143.0",
     "@vue/test-utils": "^2.5.1",
     "happy-dom": "^20.14.5",
     "openapi-typescript": "^7.13.0",

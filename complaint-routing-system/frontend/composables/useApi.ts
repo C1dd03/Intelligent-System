@@ -6,10 +6,11 @@
  * Every endpoint is a typed function here, and nowhere else.
  */
 import type {
-  Actor, CategoryEntry, ChangePassword, ComplaintRecord, ComplaintStatus, CreateUser, DashboardSummary, Department, LoginResult,
-  ResetPassword, ReviewRequest, SubmitComplaint, SubmitResult, UpdateUser, UserView,
+  Actor, CategoryEntry, ChangePassword, ComplaintRecord, ComplaintStatus, CreateExport, CreateUser, DashboardSummary, DatasetVersion,
+  Department, ExportManifest, LabelQuality, LoginResult, ResetPassword, ReviewRecord, ReviewRequest, SampleResult, SubmitComplaint,
+  SubmitResult, UpdateUser, UserView,
 } from '~/types';
-import { toApiError } from '~/utils/errors';
+import { toApiError, withReadableBody } from '~/utils/errors';
 
 type Method = 'GET' | 'POST' | 'PATCH';
 
@@ -18,13 +19,18 @@ export function useApi() {
   const apiBase = config.public.apiBase as string;
   const auth = useAuthStore();
 
-  async function request<T>(method: Method, path: string, body?: unknown, query?: Record<string, string | number>): Promise<T> {
+  async function request<T>(
+    method: Method, path: string, body?: unknown, query?: Record<string, string | number>, responseType?: 'blob',
+  ): Promise<T> {
     const headers: Record<string, string> = {};
     if (auth.isLoggedIn && auth.token) headers.Authorization = `Bearer ${auth.token}`;
     try {
-      return await $fetch<T>(path, { baseURL: apiBase, method, body: body as Record<string, unknown> | undefined, query, headers });
+      return await $fetch<T>(path, {
+        baseURL: apiBase, method, body: body as Record<string, unknown> | undefined, query, headers, ...(responseType ? { responseType } : {}),
+      });
     } catch (e) {
-      const error = toApiError(e, apiBase);
+      // a failed blob download carries its JSON error body as a Blob
+      const error = toApiError(responseType === 'blob' ? await withReadableBody(e) : e, apiBase);
       if (error.status === 401 && path !== '/auth/login') {
         auth.logout();
         const route = useRoute();
@@ -46,6 +52,15 @@ export function useApi() {
     getComplaint: (id: string, reveal = false) => request<ComplaintRecord>('GET', `/complaints/${id}`, undefined, reveal ? { reveal: 1 } : undefined),
     retryPrediction: (id: string) => request<ComplaintRecord>('POST', `/complaints/${id}/prediction`),
     review: (id: string, body: ReviewRequest) => request<ComplaintRecord>('POST', `/complaints/${id}/reviews`, body),
+    // data quality (step 6; admin only)
+    assignBlind: (id: string) => request<ComplaintRecord>('POST', `/complaints/${id}/blind`),
+    sampleBlind: (count: number) => request<SampleResult>('POST', '/blind-assignments/sample', { count }),
+    setLabelQuality: (reviewId: string, labelQuality: LabelQuality) => request<ReviewRecord>('PATCH', `/reviews/${reviewId}/label-quality`, { label_quality: labelQuality }),
+    excludeReview: (reviewId: string, reason: string) => request<ReviewRecord>('POST', `/reviews/${reviewId}/exclusion`, { reason }),
+    createExport: (body: CreateExport) => request<ExportManifest>('POST', '/datasets', body),
+    listDatasets: () => request<DatasetVersion[]>('GET', '/datasets'),
+    /** The CSV as a Blob, fetched with the bearer token (a plain link could not send it). */
+    downloadDataset: (versionId: string) => request<Blob>('GET', `/datasets/${versionId}/file`, undefined, undefined, 'blob'),
     // reference data
     categories: () => request<CategoryEntry[]>('GET', '/categories'),
     departments: () => request<Department[]>('GET', '/departments'),

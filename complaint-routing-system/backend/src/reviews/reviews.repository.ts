@@ -1,6 +1,8 @@
 /**
- * Append-only review records: insert and read. No update or delete method
- * (data-quality edits are roadmap step 6; decision columns are immutable).
+ * Append-only review records: insert and read, plus the two data-quality
+ * updates of roadmap step 6, which touch ONLY label_quality, excluded and
+ * exclusion_reason (the database rejects changes to any decision column, and
+ * the runtime role may update only these three). No delete method.
  */
 import { Injectable } from '@nestjs/common';
 
@@ -39,6 +41,23 @@ export class ReviewsRepository {
         decision.category_changed, decision.department_changed, decision.override, reviewerId, decision.correction_note, suggestionShown],
     );
     return rows[0].review_id;
+  }
+
+  async findById(reviewId: string, client: Queryable = this.db): Promise<ReviewRow | null> {
+    const { rows } = await client.query<ReviewRow>(`SELECT ${COLUMNS} FROM reviews WHERE review_id = $1`, [reviewId]);
+    return rows[0] ?? null;
+  }
+
+  async setLabelQuality(client: Queryable, reviewId: string, labelQuality: string): Promise<void> {
+    await client.query('UPDATE reviews SET label_quality = $1 WHERE review_id = $2', [labelQuality, reviewId]);
+  }
+
+  /** Returns false when the review was already excluded (exclusion is one-way). */
+  async exclude(client: Queryable, reviewId: string, reason: string): Promise<boolean> {
+    const { rowCount } = await client.query(
+      'UPDATE reviews SET excluded = true, exclusion_reason = $1 WHERE review_id = $2 AND NOT excluded', [reason, reviewId],
+    );
+    return (rowCount ?? 0) > 0;
   }
 
   async listFor(complaintId: string, client: Queryable = this.db): Promise<ReviewRow[]> {

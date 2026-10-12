@@ -17,6 +17,7 @@
           <p class="text-caption text-medium-emphasis mb-0">
             Channel {{ record.complaint.channel }} · submitted <LocalTime :iso="record.complaint.submitted_at_utc" /> · reference
             <span class="mono">{{ record.complaint.complaint_id }}</span>
+            <v-chip v-if="record.blind" size="x-small" color="info" variant="tonal" class="ml-1" data-testid="blind-chip">Blind labelling</v-chip>
           </p>
         </v-card-text>
       </v-card>
@@ -29,32 +30,78 @@
           <v-btn color="warning" variant="flat" :loading="busy" :disabled="busy" data-testid="retry" @click="retry">Retry classification</v-btn>
         </div>
       </v-alert>
-      <v-btn v-if="record.prediction_withheld && auth.role === 'admin'" variant="outlined" class="mb-4" :loading="busy" data-testid="reveal" @click="reveal">
-        Reveal suggestion (admin)
-      </v-btn>
+      <div v-if="isAdmin" class="d-flex flex-wrap ga-2 mb-4">
+        <v-btn v-if="record.prediction_withheld" variant="outlined" :loading="busy" :disabled="busy" data-testid="reveal" @click="reveal">
+          Reveal suggestion (admin)
+        </v-btn>
+        <v-btn v-if="canAssignBlind" variant="outlined" color="info" :disabled="busy" data-testid="open-assign-blind" @click="assignOpen = true">
+          Assign to blind labelling
+        </v-btn>
+      </div>
+      <v-alert v-if="revealedByMe" type="info" variant="tonal" density="compact" class="mb-4" data-testid="revealed-note">
+        You have seen the hidden suggestion. Your decision will be recorded as made with the suggestion shown, so it will not count as a blind label.
+      </v-alert>
 
       <ApiErrorAlert :error="actionError" />
 
       <v-card v-if="justSaved" variant="tonal" color="success" class="pa-4 mb-4" role="status" data-testid="saved">
-        <h2 class="text-h6 mb-2">Decision saved</h2>
-        <p class="mb-1"><strong>{{ decisionLabel(justSaved.decision) }}</strong> · final category: {{ justSaved.final_category ?? 'none' }} · final department: {{ justSaved.final_department }}
+        <h2 class="text-h6 mb-2">{{ justSaved.suggestion_shown ? 'Decision saved' : 'Label saved' }}</h2>
+        <p v-if="!justSaved.suggestion_shown && justSaved.decision !== 'referred'" class="mb-1" data-testid="blind-outcome">
+          {{ justSaved.decision === 'confirmed' ? "Your label matched the model's suggestion." : "Your label differed from the model's suggestion." }}
+        </p>
+        <p class="mb-1"><strong>{{ reviewLabel(justSaved) }}</strong> · final category: {{ justSaved.final_category ?? 'none' }} · final department: {{ justSaved.final_department }}
           <v-chip v-if="justSaved.override" size="small" color="warning" variant="flat" class="ml-2">Override</v-chip>
         </p>
         <v-btn color="primary" variant="flat" to="/review" class="mt-2">Back to queue</v-btn>
       </v-card>
 
-      <DecisionForm
-        v-else-if="record.prediction || record.prediction_withheld"
-        class="mb-4"
-        :prediction="record.prediction"
-        :withheld="record.prediction_withheld"
-        :categories="categories"
-        :fallback-department="fallbackDepartment"
+      <template v-else-if="record.prediction || record.prediction_withheld">
+        <v-alert v-if="record.reviews.length" type="warning" variant="tonal" class="mb-4" data-testid="repeat-warning">
+          <p class="mb-1">
+            <strong>This complaint already has {{ record.reviews.length }} {{ record.reviews.length === 1 ? 'review' : 'reviews' }}.</strong>
+            The current outcome is the latest one:
+            <span data-testid="current-outcome-summary">{{ latestSummary }}</span>.
+          </p>
+          <p class="mb-0">
+            Saving another decision adds a new review record. Earlier reviews are kept unchanged in the history below, and the newest
+            review becomes the current outcome.
+          </p>
+        </v-alert>
+        <DecisionForm
+          class="mb-4"
+          :prediction="record.prediction"
+          :withheld="record.prediction_withheld"
+          :categories="categories"
+          :fallback-department="fallbackDepartment"
+          :busy="busy"
+          :existing-reviews="record.reviews.length"
+          @submit="decide"
+        />
+      </template>
+
+      <ReviewHistoryList
+        :reviews="record.reviews"
+        :current-user-id="auth.user?.user_id"
+        :can-edit="isAdmin"
         :busy="busy"
-        @submit="decide"
+        @set-quality="setQuality"
+        @exclude="exclude"
       />
 
-      <ReviewHistoryList :reviews="record.reviews" :current-user-id="auth.user?.user_id" />
+      <v-dialog v-model="assignOpen" max-width="480">
+        <v-card>
+          <v-card-title>Assign to blind labelling?</v-card-title>
+          <v-card-text>
+            Reviewers will label this complaint without seeing the model's suggestion until the first decision is saved. An assignment
+            cannot be undone.
+          </v-card-text>
+          <v-card-actions>
+            <v-spacer />
+            <v-btn variant="text" @click="assignOpen = false">Cancel</v-btn>
+            <v-btn color="info" variant="flat" :disabled="busy" data-testid="send-assign-blind" @click="assignBlind">Assign</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
     </template>
   </div>
 </template>
@@ -62,11 +109,11 @@
 <script setup lang="ts">
 import { mdiArrowLeft } from '@mdi/js';
 
-import type { ComplaintRecord, ReviewRecord, ReviewRequest } from '~/types';
+import type { ComplaintRecord, LabelQuality, ReviewRecord, ReviewRequest } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
-import { decisionLabel } from '~/utils/format';
+import { formatLocal, reviewLabel } from '~/utils/format';
 
-definePageMeta({ access: ['reviewer', 'admin'] });
+definePageMeta({ access: ['reviewer', 'admin'], title: 'Review complaint' });
 
 const route = useRoute();
 const api = useApi();
@@ -80,6 +127,16 @@ const busy = ref(false);
 const loadError = ref<ApiError | null>(null);
 const actionError = ref<ApiError | null>(null);
 const justSaved = ref<ReviewRecord | null>(null);
+const revealedByMe = ref(false);
+const assignOpen = ref(false);
+
+const isAdmin = computed(() => auth.role === 'admin');
+const canAssignBlind = computed(() => !!record.value && !record.value.blind && !!record.value.prediction && record.value.reviews.length === 0);
+const latestSummary = computed(() => {
+  const r = record.value?.latest_review;
+  if (!r) return '';
+  return `${reviewLabel(r)}, ${r.final_category ?? 'no category'} → ${r.final_department}, ${formatLocal(r.reviewed_at_utc)}`;
+});
 
 const asError = (e: unknown, fallback: string): ApiError => (isApiError(e) ? e : { status: 0, messages: [fallback] });
 
@@ -97,46 +154,59 @@ async function load(): Promise<void> {
   }
 }
 
-async function decide(payload: ReviewRequest): Promise<void> {
+/** Runs one action at a time: a second click while one is saving does nothing (Issue C). */
+async function act(fallback: string, action: () => Promise<void>): Promise<void> {
+  if (busy.value) return;
   actionError.value = null;
   busy.value = true;
   try {
-    record.value = await api.review(id.value, payload);
-    justSaved.value = record.value.latest_review ?? null;
+    await action();
   } catch (e) {
-    const err = asError(e, 'Saving the decision failed.');
-    actionError.value = err.status === 404 ? { status: 404, messages: ['Complaint not found.'] } : err;
+    const err = asError(e, fallback);
+    actionError.value = err.status === 404 ? { status: 404, messages: ['Not found.'] } : err;
   } finally {
     busy.value = false;
   }
 }
+
+const decide = (payload: ReviewRequest) => act('Saving the decision failed.', async () => {
+  record.value = await api.review(id.value, payload);
+  justSaved.value = record.value.latest_review ?? null;
+});
 
 async function retry(): Promise<void> {
-  actionError.value = null;
-  busy.value = true;
-  try {
+  await act('Retry failed.', async () => {
     record.value = await api.retryPrediction(id.value);
-  } catch (e) {
-    const err = asError(e, 'Retry failed.');
-    if (err.status === 503) actionError.value = { status: 503, messages: ['The classification service is unavailable. The complaint is saved; try again later.'] };
-    else if (err.status === 502) actionError.value = { status: 502, messages: ["The classification service's answer failed the consistency checks. The complaint is saved; try again later."] };
-    else actionError.value = err;
-  } finally {
-    busy.value = false;
-  }
+  });
+  const status = actionError.value?.status;
+  if (status === 503) actionError.value = { status: 503, messages: ['The classification service is unavailable. The complaint is saved; try again later.'] };
+  else if (status === 502) actionError.value = { status: 502, messages: ["The classification service's answer failed the consistency checks. The complaint is saved; try again later."] };
 }
 
-async function reveal(): Promise<void> {
-  actionError.value = null;
-  busy.value = true;
-  try {
-    record.value = await api.getComplaint(id.value, true);
-  } catch (e) {
-    actionError.value = asError(e, 'Reveal failed.');
-  } finally {
-    busy.value = false;
-  }
-}
+const reveal = () => act('Reveal failed.', async () => {
+  const wasWithheld = !!record.value?.prediction_withheld;
+  record.value = await api.getComplaint(id.value, true);
+  if (wasWithheld) revealedByMe.value = true;
+});
+
+const assignBlind = () => {
+  assignOpen.value = false;
+  return act('Assigning to blind labelling failed.', async () => {
+    record.value = await api.assignBlind(id.value);
+  });
+};
+
+const replaceReview = (updated: ReviewRecord): void => {
+  if (!record.value) return;
+  const reviews = record.value.reviews.map((r) => (r.review_id === updated.review_id ? updated : r));
+  record.value = { ...record.value, reviews, latest_review: reviews[reviews.length - 1] ?? null };
+};
+const setQuality = (reviewId: string, quality: LabelQuality) => act('Setting the label quality failed.', async () => {
+  replaceReview(await api.setLabelQuality(reviewId, quality));
+});
+const exclude = (reviewId: string, reason: string) => act('Excluding the review failed.', async () => {
+  replaceReview(await api.excludeReview(reviewId, reason));
+});
 
 onMounted(load);
 </script>

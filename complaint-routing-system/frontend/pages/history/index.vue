@@ -37,7 +37,16 @@
             <td>{{ r.prediction?.predicted_category ?? 'No suggestion' }}</td>
             <td>{{ r.prediction?.predicted_department ?? '—' }}</td>
             <td>{{ r.prediction ? describeConfidence(r.prediction).value : '—' }}</td>
-            <td>{{ r.latest_review ? decisionLabel(r.latest_review.decision) : '—' }}</td>
+            <td>
+              <template v-if="r.latest_review">
+                <span data-testid="history-decision">{{ reviewLabel(r.latest_review) }}</span>
+                <div class="d-flex flex-wrap ga-1 mt-1">
+                  <v-chip size="x-small" variant="tonal" data-testid="history-label-quality">{{ labelQualityLabel(r.latest_review.label_quality) }}</v-chip>
+                  <v-chip v-if="r.latest_review.excluded" size="x-small" color="error" variant="flat" :title="r.latest_review.exclusion_reason ?? ''" data-testid="history-excluded">Excluded</v-chip>
+                </div>
+              </template>
+              <span v-else>—</span>
+            </td>
             <td>{{ r.latest_review?.final_category ?? 'none' }}</td>
             <td>{{ r.latest_review?.final_department ?? '—' }}</td>
             <td><v-chip v-if="r.latest_review?.override" size="x-small" color="warning" variant="flat">Override</v-chip><span v-else class="text-medium-emphasis">no</span></td>
@@ -56,10 +65,10 @@ import { mdiRefresh } from '@mdi/js';
 import type { ComplaintRecord } from '~/types';
 import { describeConfidence } from '~/utils/confidence';
 import { isApiError, type ApiError } from '~/utils/errors';
-import { decisionLabel, reviewerLabel } from '~/utils/format';
+import { labelQualityLabel, reviewerLabel, reviewLabel } from '~/utils/format';
 import { excerpt } from '~/utils/text';
 
-definePageMeta({ access: ['reviewer', 'admin'] });
+definePageMeta({ access: ['reviewer', 'admin'], title: 'History' });
 
 const api = useApi();
 const auth = useAuthStore();

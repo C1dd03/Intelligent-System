@@ -166,8 +166,10 @@ describe('reviews API', () => {
     expect(shown.body.prediction_withheld).toBe(false);
     expect(shown.body.prediction.prediction_id).toBe(rec.prediction.prediction_id);
 
-    const first = await review(id, { decision: 'confirmed' });
+    // step 6 (H2): on a blind complaint without a review the reviewer labels blind; the admin's reveal does not count for this reviewer
+    const first = await review(id, { decision: 'blind_label', final_category: rec.prediction.predicted_category });
     expect(first.status).toBe(201);
+    expect(first.body.latest_review.decision).toBe('confirmed');
     expect(first.body.latest_review.suggestion_shown).toBe(false);
     expect(first.body.prediction).not.toBeNull();
     expect(first.body.prediction_withheld).toBe(false);

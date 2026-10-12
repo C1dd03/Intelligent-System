@@ -47,8 +47,8 @@ export class ComplaintsController {
   @Get(':id')
   @RequireActor('reviewer', 'admin')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only)' })
-  @ApiQuery({ name: 'reveal', required: false, description: '1 to reveal a withheld prediction; admin only' })
+  @ApiOperation({ summary: 'One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only) and records that this admin has seen it' })
+  @ApiQuery({ name: 'reveal', required: false, description: '1 to reveal a withheld prediction; admin only. Audited as prediction.revealed; a later review by the same admin is recorded with suggestion_shown = true and cannot be a blind_label' })
   @ApiOkResponse({ type: ComplaintRecordDto })
   @ApiUnauthorizedResponse()
   @ApiForbiddenResponse({ description: 'reviewer or admin only; reveal is admin-only' })
@@ -58,7 +58,7 @@ export class ComplaintsController {
   ): Promise<ComplaintRecord> {
     const wantsReveal = reveal === '1';
     if (wantsReveal && actor.role !== 'admin') throw new ForbiddenError('reveal is admin-only');
-    return this.complaints.getRecord(id, wantsReveal);
+    return wantsReveal ? this.complaints.revealRecord(id, actor) : this.complaints.getRecord(id, false);
   }
 
   @Post(':id/prediction')

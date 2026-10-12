@@ -3,8 +3,11 @@
 # installed first into ml/.venv so the model loads with the exact versions it
 # was trained with (scikit-learn 1.9.1, numpy 2.5.3, joblib 1.6.0).
 #
-# Pinned to the versions resolved on 2026-09-27 in complaint-routing-system/ml/.venv
-# (Python 3.13, created with `uv venv`; see ml/README.md).
+# Pinned to the versions resolved on 2026-09-27 in complaint-routing-system/ml/.venv.
+# The venv is created from the python.org CPython 3.13.14 build with
+# `python -m venv` (since 2026-10-10; Smart App Control blocks the uv-managed
+# interpreter); see ml/README.md, "Python interpreter". Install from the
+# hash-checked lock, requirements.lock.txt (ml/README.md, "Dependencies").
 fastapi==0.141.1
 uvicorn[standard]==0.54.0
 pydantic==2.13.5

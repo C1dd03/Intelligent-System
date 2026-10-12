@@ -27,7 +27,7 @@ import { mdiRefresh } from '@mdi/js';
 import type { DashboardSummary } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 
-definePageMeta({ access: ['reviewer', 'admin'] });
+definePageMeta({ access: ['reviewer', 'admin'], title: 'Dashboard' });
 
 const api = useApi();
 const summary = ref<DashboardSummary | null>(null);

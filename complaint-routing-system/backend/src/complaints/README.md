@@ -7,7 +7,7 @@ fields kept beside the text (never appended to what the model sees).
 |---|---|---|
 | `POST /api/complaints` | optional | validate the text, store the complaint (+ audit) in its own transaction, call the ML service with the raw text outside any transaction, run the E3 checks, store the prediction (+ audit); always 201 once stored, with `prediction_error` null or `{ reason, message }` (decision E2) |
 | `GET /api/complaints?status=pending\|reviewed\|all&limit=N` | none | newest first; `limit` 1..500 (default 50); the blind rule applies (reveal = false) |
-| `GET /api/complaints/:id?reveal=1` | none | one record; 404 unknown, 400 malformed uuid; `reveal=1` shows a withheld prediction |
+| `GET /api/complaints/:id?reveal=1` | none | one record; 404 unknown, 400 malformed uuid; `reveal=1` (admin) shows a withheld prediction and, when something was withheld, audits `prediction.revealed` so that admin's later review records `suggestion_shown = true` (`revealRecord`, `hasRevealed`) |
 | `POST /api/complaints/:id/prediction` | reviewer, admin | retry, only when the complaint has no prediction (else 409); 503 when the ML service is unavailable, 502 when its answer is rejected |
 
 | File | Purpose |

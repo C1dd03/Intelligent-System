@@ -8,11 +8,22 @@ import { Injectable } from '@nestjs/common';
 
 import { DatabaseService } from '../database/database.service';
 
+type DecisionCounts = { confirmed: number; corrected: number; referred: number };
+
 export interface DashboardSummary {
   complaints: number;
   reviewed: number;
   pending: number;
-  decisions: { confirmed: number; corrected: number; referred: number };
+  /** every latest review, by stored decision (unchanged since step 5; includes blind labels) */
+  decisions: DecisionCounts;
+  /**
+   * Latest reviews made WITHOUT seeing the suggestion (suggestion_shown = false):
+   * independent human labels. matched = stored confirmed, differed = stored
+   * corrected. These are not confirmations of a visible suggestion.
+   */
+  blind_labels: { matched: number; differed: number; referred: number };
+  /** latest reviews made with the suggestion visible (suggestion_shown = true) */
+  with_suggestion_shown: DecisionCounts;
   override_rate: number | null;
   blind_assigned: number;
   excluded: number;
@@ -22,7 +33,7 @@ export interface DashboardSummary {
 }
 
 const LATEST_REVIEWS = `
-  SELECT DISTINCT ON (complaint_id) complaint_id, decision, final_category, override, excluded
+  SELECT DISTINCT ON (complaint_id) complaint_id, decision, final_category, override, excluded, suggestion_shown
   FROM reviews ORDER BY complaint_id, reviewed_at_utc DESC, review_id DESC`;
 
 const LATEST_PREDICTIONS = `
@@ -44,8 +55,8 @@ export class DashboardRepository {
              (SELECT count(*) FROM latest WHERE excluded)::int                       AS excluded,
              (SELECT count(*) FROM dataset_versions)::int                            AS dataset_versions,
              (SELECT round(avg(override::int)::numeric, 4) FROM latest)::float8      AS override_rate`);
-    const decisions = await this.db.query<{ decision: string; n: number }>(
-      `WITH latest AS (${LATEST_REVIEWS}) SELECT decision, count(*)::int AS n FROM latest GROUP BY decision`,
+    const decisions = await this.db.query<{ decision: string; suggestion_shown: boolean; n: number }>(
+      `WITH latest AS (${LATEST_REVIEWS}) SELECT decision, suggestion_shown, count(*)::int AS n FROM latest GROUP BY decision, suggestion_shown`,
     );
     const versions = await this.db.query<{ model_version: string }>(
       'SELECT DISTINCT model_version FROM predictions ORDER BY model_version',
@@ -58,15 +69,24 @@ export class DashboardRepository {
       FROM categories c ORDER BY c.name`);
 
     const t = totals.rows[0];
-    const counts = { confirmed: 0, corrected: 0, referred: 0 };
+    const counts: DecisionCounts = { confirmed: 0, corrected: 0, referred: 0 };
+    const shown: DecisionCounts = { confirmed: 0, corrected: 0, referred: 0 };
+    const blind = { matched: 0, differed: 0, referred: 0 };
+    const BLIND_KEY = { confirmed: 'matched', corrected: 'differed', referred: 'referred' } as const;
     for (const row of decisions.rows) {
-      if (row.decision in counts) counts[row.decision as keyof typeof counts] = Number(row.n);
+      if (!(row.decision in counts)) continue;
+      const decision = row.decision as keyof DecisionCounts;
+      counts[decision] += Number(row.n);
+      if (row.suggestion_shown) shown[decision] += Number(row.n);
+      else blind[BLIND_KEY[decision]] += Number(row.n);
     }
     return {
       complaints: Number(t.complaints),
       reviewed: Number(t.reviewed),
       pending: Number(t.complaints) - Number(t.reviewed),
       decisions: counts,
+      blind_labels: blind,
+      with_suggestion_shown: shown,
       override_rate: t.override_rate === null ? null : Number(t.override_rate),
       blind_assigned: Number(t.blind_assigned),
       excluded: Number(t.excluded),

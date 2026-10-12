@@ -22,4 +22,6 @@ Rules:
 - Column names for tables mirrored from `src/feedback/schema.py` stay
   identical to the oracle.
 
-Applied so far: `001_initial_schema.sql` (roadmap step 2).
+Files so far: `001_initial_schema.sql` (roadmap step 2), `002_user_credentials.sql`
+(step 4), `003_dataset_manifest_hash.sql` (step 6 follow-up: the manifest's
+SHA-256; a PostgreSQL-only column, the reference does not hash manifests).

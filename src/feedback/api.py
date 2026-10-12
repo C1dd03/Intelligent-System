@@ -14,6 +14,7 @@ Endpoints
     GET  /api/complaints?status=pending|reviewed|all&limit=N
     POST /api/complaints                    {text, channel?, structured?, pii_flag?} -> record (201)
     GET  /api/complaints/{id}               record; prediction withheld while blind-assigned and unreviewed
+                                            (?reveal=1&revealed_by=<who> shows it and records who saw it)
     POST /api/complaints/{id}/review        {decision, reviewer_id, final_category?, correction_note?, label_quality?}
     POST /api/complaints/{id}/blind         {assigned_by} -> assign for blind labelling
     POST /api/datasets/export               {description?, min_label_quality?, blind_only?} -> manifest
@@ -97,7 +98,8 @@ def make_handler(service: ComplaintService):
                     limit = min(int(query.get("limit", 50)), 500)
                     return self._json(service.store.list_complaints(status, limit))
                 if len(parts) == 3 and parts[:2] == ["api", "complaints"]:
-                    record = service.record(parts[2], reveal_prediction=query.get("reveal") == "1")
+                    record = service.record(parts[2], reveal_prediction=query.get("reveal") == "1",
+                                            revealed_by=query.get("revealed_by"))
                     return self._json(record) if record else self._error(HTTPStatus.NOT_FOUND, "unknown complaint")
                 return self._error(HTTPStatus.NOT_FOUND, "no such route")
             except ValueError as exc:

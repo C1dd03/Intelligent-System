@@ -144,6 +144,7 @@ describe('T11 dashboard', () => {
   it('a null override rate shows the dash and no accuracy wording appears', async () => {
     fetch.on('GET', '/dashboard/summary', {
       complaints: 0, reviewed: 0, pending: 0, decisions: { confirmed: 0, corrected: 0, referred: 0 }, override_rate: null,
+      blind_labels: { matched: 0, differed: 0, referred: 0 }, with_suggestion_shown: { confirmed: 0, corrected: 0, referred: 0 },
       blind_assigned: 0, excluded: 0, dataset_versions: 0, model_versions_seen: [],
       by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: 0, final: 0 })),
     });
@@ -158,6 +159,7 @@ describe('T11 dashboard', () => {
   it('renders the figures and a percentage override rate', async () => {
     fetch.on('GET', '/dashboard/summary', {
       complaints: 12, reviewed: 8, pending: 4, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
+      blind_labels: { matched: 2, differed: 1, referred: 0 }, with_suggestion_shown: { confirmed: 3, corrected: 1, referred: 1 },
       blind_assigned: 1, excluded: 0, dataset_versions: 0, model_versions_seen: ['linear_svm@2026-09-20T22:50:32+00:00'],
       by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: c.category === 'Road Infrastructure' ? 7 : 0, final: c.category === 'Road Infrastructure' ? 5 : 0 })),
     });
@@ -167,5 +169,23 @@ describe('T11 dashboard', () => {
     expect(w.find('[data-testid="corrected"]').text()).toBe('2');
     expect(w.find('[data-testid="override-rate"]').text()).toBe('37.5 %');
     expect(w.text()).toContain('linear_svm@2026-09-20T22:50:32+00:00');
+  });
+
+  it('T11 blind labels are shown apart from decisions made with the suggestion visible; existing figures unchanged', async () => {
+    fetch.on('GET', '/dashboard/summary', {
+      complaints: 12, reviewed: 8, pending: 4, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
+      blind_labels: { matched: 2, differed: 1, referred: 0 }, with_suggestion_shown: { confirmed: 3, corrected: 1, referred: 1 },
+      blind_assigned: 3, excluded: 0, dataset_versions: 0, model_versions_seen: [],
+      by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: 0, final: 0 })),
+    });
+    const w = await mountSuspended(DashboardPage);
+    await flush(20);
+    expect(w.find('[data-testid="confirmed"]').text()).toBe('5');
+    expect(w.find('[data-testid="confirmed-note"]').text()).toBe('incl. 2 blind labels that matched the model');
+    expect(w.find('[data-testid="corrected-note"]').text()).toBe('incl. 1 blind label that differed from the model');
+    expect(w.find('[data-testid="referred-note"]').exists()).toBe(false);
+    expect(w.find('[data-testid="with-suggestion"]').text()).toBe('Confirmed 3 · Corrected 1 · Referred 1');
+    expect(w.find('[data-testid="blind-labels"]').text()).toBe('Matched the model 2 · Differed from the model 1 · Referred 0');
+    expect(w.find('[data-testid="decision-breakdown"]').text()).toContain('not an acceptance of the suggestion');
   });
 });

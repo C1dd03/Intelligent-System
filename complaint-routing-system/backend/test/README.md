@@ -21,6 +21,10 @@ Two suites:
 | `auth/password.spec.ts` | step 4 U1: scrypt hash verifies, wrong password fails, random salt, format, malformed strings verify false |
 | `auth/token.service.spec.ts` | step 4 U2: round trip; expired, foreign secret, wrong issuer, `alg: none`, HS512 and garbage rejected |
 | `auth/auth-rules.spec.ts` | step 4 U3 `assertJwtSecret`, U4 login limiter (5 failures, 15-minute window, reset, per username), U5 password policy and username rules |
+| `datasets/duplicates.spec.ts` | step 6 U1: `textHash` and `duplicateGroups` equal `test/fixtures/duplicate-groups.json` (written by `scripts/export_duplicate_fixture.py` from the reference `src/feedback/dataset.py`) for every text; the threshold, chain and empty-text cases |
+| `datasets/csv.spec.ts` | step 6 U2: quoting, null, `True`/`False`, header order, no BOM, `\n`; Python `json.dumps` formatting of `structured` |
+| `reviews/resolve-blind-decision.spec.ts` | step 6 U3: every blind-labelling rule and message; `suggestion_shown` for a reviewer who revealed the suggestion (Issue B) |
+| `config/configuration.spec.ts` (U4) | step 6: the `EXPORTS_DIR` default (`%LOCALAPPDATA%\ComplaintRouting\exports`, with a home-folder fallback, never inside the repository) and override |
 
 ## Database and HTTP tests (`npm run test:db`)
 
@@ -35,18 +39,23 @@ triggers, privileges, constraints; `credentials.db-spec.ts` (step 4, B13):
 migration 002 columns, the runtime role's column-level UPDATE grant, denied
 DELETE/TRUNCATE and the scrypt CHECK.
 
-`test/api/*.db-spec.ts` (steps 3-4) run the real Nest application
+`test/api/*.db-spec.ts` (steps 3-6) run the real Nest application
 (`test/api/app.ts`: `AppModule` with the pool pointed at the test database as
 the runtime role, the ML base URL pointed at `test/api/ml-stub.ts`, an
 in-process ML server whose answers each test programs and which records every
-request, and `AUTH_SECRET` replaced by a fixed test secret). Callers
+request, `AUTH_SECRET` replaced by a fixed test secret, and `EXPORTS_DIR_PATH`
+pointed at a fresh temporary directory, removed again by `close()`, so no test
+writes an export into the repository or leaves a folder behind). Callers
 authenticate with `Authorization: Bearer <token>`; `createLoginUser` makes a
 user with a known password and `t.bearer(userId)` signs a token:
 
 | Spec | Cases |
 |---|---|
 | `complaints.db-spec.ts` | A1 stored exactly as typed; A2 prediction equals the stub response, stub received `{"text"}`; A3 invalid submissions store nothing and reach no model; A10 low-confidence stored and confirmed through the table; A11 null-category stored, confirm refused, refer succeeds; A13 ML unavailable (500, dropped connection, timeout, closed port) → 201 without prediction, review 409, retry 201 then 409, submitter 403; A14 rejected ML answers (department, `model_input_text`, unknown category, contract) store nothing and retry 502; A15 ids, list validation, filters; A17 audit rows and no text in details; A19 `current_user` is the runtime role |
-| `reviews.db-spec.ts` | A4 confirmed; A5 corrected routes through the table (+ audit row); A6 prediction preserved after correction; A7 referred; A8 invalid decisions with oracle messages, 401/403, no row inserted; A9 second review appended, PUT/PATCH/DELETE 404; A12 blind assignment withholds and records `suggestion_shown` |
+| `reviews.db-spec.ts` | A4 confirmed; A5 corrected routes through the table (+ audit row); A6 prediction preserved after correction; A7 referred; A8 invalid decisions with oracle messages, 401/403, no row inserted; A9 second review appended, PUT/PATCH/DELETE 404; A12 blind assignment withholds and records `suggestion_shown` (step 6: the first review is a `blind_label`) |
+| `blind.db-spec.ts` | step 6 E3 assign, `blind_label` → confirmed / corrected with `suggestion_shown` false, referred, confirmed/corrected refused, normal decisions after the first review; Issue B (a reviewer who never saw the suggestion stays blind after an admin reveal; an admin who revealed is recorded as having seen it and cannot blind-label; reveals audited only when something was withheld); E4 assignment rules, idempotence, 401/403; E5 random sample of eligible complaints only; no ML call |
+| `datasets.db-spec.ts` | step 6 E1 the reference export scenario (v001, 3 rows, referred counted, duplicate groups, SHA-256, members, v002, listing); E2 `min_label_quality`, `blind_only`, latest review wins, prediction fields from the reviewed prediction; E6 label quality and one-way exclusion (400/403/404/409); E7 hash-checked download (403, 404, modified 409, deleted 409); E8 concurrent exports; E9 audit rows and no complaint text; E10 runtime role, no ML call; E11 the manifest is served only when it matches `manifest_sha256` (valid 200; modified, missing and pre-003 unverifiable 409), every failed check audited as `dataset.integrity_failed` without paths; E12 an export directory that cannot be created is a 503 naming no path and records nothing |
+| `dashboard.db-spec.ts` | D1 empty; D2 latest review wins, exclusions; D3 per-category counts; D4 access; D5 no complaint text; D6 blind labels (matched / differed / referred) apart from decisions with the suggestion visible, a blind label followed by a visible review counted only as the latter, `decisions` = the sum of both |
 | `service.db-spec.ts` | A16 categories and departments equal `routing.snapshot.json`; A18 health and readiness (manifest match, mismatch 503, ML down 503); A20 the full flow over HTTP |
 | `auth.db-spec.ts` | B1 login and `/api/auth/me`; B2 identical 401 for every failure with audit reasons; B3 rate limit 429; B4 `X-Actor-Id` grants nothing; B5 expired/tampered/foreign tokens, deactivation and demotion apply at once; B6 the access matrix for anonymous, submitter, reviewer, admin; B7 anonymous vs authenticated submission; B8 `reveal=1` admin-only; B9 `reviewer_id` is the token user; B11 password change; B14 CORS preflight allows `Authorization` |
 | `users.db-spec.ts` | B10 admin user management (create, validate, list, update, self-protection, reset, 403 for non-admins, audit without secrets); B12 `createAdmin` |
