@@ -1,4 +1,4 @@
-<!-- The review screen: the complaint as typed, the model's suggestion, and the human decision. -->
+<!-- The review screen: the complaint as typed, its location, the model's suggestion, and the human decision (reviewers only; admins and superadmins supervise). -->
 <template>
   <div>
     <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-4">
@@ -22,6 +22,8 @@
         </v-card-text>
       </v-card>
 
+      <LocationDetails :location="record.complaint.location" />
+
       <SuggestionPanel :prediction="record.prediction" :withheld="record.prediction_withheld" />
 
       <v-alert v-if="!record.prediction && !record.prediction_withheld" type="warning" variant="tonal" class="mb-4">
@@ -38,8 +40,9 @@
           Assign to blind labelling
         </v-btn>
       </div>
-      <v-alert v-if="revealedByMe" type="info" variant="tonal" density="compact" class="mb-4" data-testid="revealed-note">
-        You have seen the hidden suggestion. Your decision will be recorded as made with the suggestion shown, so it will not count as a blind label.
+      <v-alert v-if="isAdmin" type="info" variant="tonal" density="compact" class="mb-4" data-testid="admin-readonly">
+        Administrators do not record decisions; the department reviewers do. You can reveal a hidden suggestion, assign blind labelling and
+        set label quality or exclusions below.
       </v-alert>
 
       <ApiErrorAlert :error="actionError" />
@@ -55,7 +58,7 @@
         <v-btn color="primary" variant="flat" to="/review" class="mt-2">Back to queue</v-btn>
       </v-card>
 
-      <template v-else-if="record.prediction || record.prediction_withheld">
+      <template v-else-if="!isAdmin && (record.prediction || record.prediction_withheld)">
         <v-alert v-if="record.reviews.length" type="warning" variant="tonal" class="mb-4" data-testid="repeat-warning">
           <p class="mb-1">
             <strong>This complaint already has {{ record.reviews.length }} {{ record.reviews.length === 1 ? 'review' : 'reviews' }}.</strong>
@@ -112,6 +115,7 @@ import { mdiArrowLeft } from '@mdi/js';
 import type { ComplaintRecord, LabelQuality, ReviewRecord, ReviewRequest } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 import { formatLocal, reviewLabel } from '~/utils/format';
+import { isAdministrator } from '~/utils/policy';
 
 definePageMeta({ access: ['reviewer', 'admin'], title: 'Review complaint' });
 
@@ -127,10 +131,10 @@ const busy = ref(false);
 const loadError = ref<ApiError | null>(null);
 const actionError = ref<ApiError | null>(null);
 const justSaved = ref<ReviewRecord | null>(null);
-const revealedByMe = ref(false);
 const assignOpen = ref(false);
 
-const isAdmin = computed(() => auth.role === 'admin');
+// admins and superadmins supervise; only reviewers decide
+const isAdmin = computed(() => isAdministrator(auth.role));
 const canAssignBlind = computed(() => !!record.value && !record.value.blind && !!record.value.prediction && record.value.reviews.length === 0);
 const latestSummary = computed(() => {
   const r = record.value?.latest_review;
@@ -148,7 +152,8 @@ async function load(): Promise<void> {
     record.value = rec;
   } catch (e) {
     const err = asError(e, 'Could not load the complaint.');
-    loadError.value = err.status === 404 ? { status: 404, messages: ['Complaint not found.'] } : err;
+    loadError.value = err.status === 404 ? { status: 404, messages: ['Complaint not found.'] }
+      : err.status === 403 ? { status: 403, messages: ['This complaint is not routed to your department.'] } : err;
   } finally {
     loading.value = false;
   }
@@ -184,9 +189,7 @@ async function retry(): Promise<void> {
 }
 
 const reveal = () => act('Reveal failed.', async () => {
-  const wasWithheld = !!record.value?.prediction_withheld;
   record.value = await api.getComplaint(id.value, true);
-  if (wasWithheld) revealedByMe.value = true;
 });
 
 const assignBlind = () => {

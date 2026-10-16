@@ -12,7 +12,7 @@
 | Component | Owns | Must not |
 |---|---|---|
 | **frontend** | presentation, client state, calls to the backend API | call the ML service or PostgreSQL; contain business rules |
-| **backend** | authentication and authorisation, users, complaints, predictions (as records), reviews, categories, departments, routing table, dashboard, audit, database access, ML-service client | retrain, change categories, change routing rules, route automatically |
+| **backend** | authentication and authorisation (roles submitter, reviewer, admin, superadmin), users, complaints and their locations, predictions (as records), reviews, categories, departments, routing table, dashboard, audit, database access, ML-service client, the rate-limited address-lookup proxy | retrain, change categories, change routing rules, route automatically |
 | **ml** | loading the existing artifact, `predict` over an internal API, health | access PostgreSQL; contain frontend or NestJS code; retrain; change the threshold |
 | **database** | schema, migrations, seeds | store ML logic |
 
@@ -32,11 +32,22 @@ no ML-service or database configuration); the ML service has no database
 client (a test asserts it); only the backend holds `ML_SERVICE_URL` and the
 database credentials.
 
+Two outside services, for the complaint map only: the browser loads map
+**tiles** (images) from `NUXT_PUBLIC_MAP_TILE_URL` (default the OpenStreetMap
+tile servers) and nothing else from outside; **address lookups** go from the
+browser to the backend (`/api/geocode/*`), which alone calls the geocoder
+(`GEOCODER_URL`, default OpenStreetMap Nominatim) with rate limiting, caching
+and an identifying User-Agent. Neither receives complaint text, and neither
+is needed: with tiles or lookups unavailable the form still submits (GPS
+coordinates, or no location).
+
 ## Flow
 
-1. A complaint is submitted in the frontend and sent to the backend.
-2. The backend stores the complaint exactly as submitted and calls
-   `POST /predict` on the ML service.
+1. A complaint is submitted in the frontend and sent to the backend, with an
+   optional location the submitter confirmed (GPS fix or map pin).
+2. The backend stores the complaint exactly as submitted (the location in its
+   own columns) and calls `POST /predict` on the ML service with the text
+   only: the location never reaches the model.
 3. The ML service normalises the text with the existing preprocessing, scores
    it with the existing calibrated pipeline, applies the existing 0.65
    threshold read from metadata, routes the category with the existing table,
@@ -44,7 +55,10 @@ database credentials.
    needs-manual-review flag and reason, predicted department, model version,
    artifact hash, threshold used.
 4. The backend stores that prediction as an **immutable** record.
-5. A reviewer confirms, corrects or refers. The backend stores the decision
+5. The complaint waits in the review queue of the department the prediction
+   named (fallback department below the threshold). A reviewer of that
+   department confirms, corrects or refers; the model never makes the final
+   assignment. The backend stores the decision
    beside the prediction (`final_category`, `final_department`, decision,
    reviewer, time, note, override flags, whether the suggestion was shown).
    A corrected category is routed by the same routing table.

@@ -19,6 +19,8 @@
  *   dashboard/     GET /api/dashboard/summary: read-only aggregates for the frontend (step 5)
  *   datasets/      blind-labelling assignment, versioned labelled-data export with duplicate groups (step 6);
  *                  label quality and exclusions live in reviews/
+ *   geocoding/     GET /api/geocode/search|reverse: rate-limited address lookup for the complaint map
+ *   audit/         also GET /api/audit: the read-only audit trail for superadmins
  *
  * ActorGuard (common/actor.ts) is the global guard: bearer token -> user
  * re-read from the database -> roles declared by @RequireActor.
@@ -40,6 +42,7 @@ import configuration from './config/configuration';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { DatabaseModule } from './database/database.module';
 import { DatasetsModule } from './datasets/datasets.module';
+import { GeocodingModule } from './geocoding/geocoding.module';
 import { DepartmentsModule } from './departments/departments.module';
 import { HealthModule } from './health/health.module';
 import { MlModule } from './ml/ml.module';
@@ -69,6 +72,7 @@ import { UsersModule } from './users/users.module';
     HealthModule,
     DashboardModule,
     DatasetsModule,
+    GeocodingModule,
   ],
   controllers: [],
   providers: [{ provide: APP_GUARD, useClass: ActorGuard }],

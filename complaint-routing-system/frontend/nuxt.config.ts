@@ -41,6 +41,16 @@ export default defineNuxtConfig({
     public: {
       // Browser-facing backend API base; overridden by NUXT_PUBLIC_API_BASE.
       apiBase: 'http://localhost:3001/api',
+      // Complaint map (components/location/LocationMap.vue). Tiles are the only
+      // thing the browser loads from elsewhere; address lookups go through the
+      // backend. The OpenStreetMap tile servers are for light use only: set
+      // NUXT_PUBLIC_MAP_TILE_URL to a tile provider you may use in production.
+      mapTileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      mapAttribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      // "lat,lng" where the map opens before a location is chosen; set it to the service area
+      // (NUXT_PUBLIC_MAP_CENTER, NUXT_PUBLIC_MAP_ZOOM). Default: New York City.
+      mapCenter: '40.7128,-74.0060',
+      mapZoom: 11,
     },
   },
   typescript: {

@@ -7,14 +7,22 @@ npm run types:check    # types/api.d.ts matches contracts/openapi/backend.openap
 ```
 
 No frontend test calls the backend, the ML service or the database:
-`tests/helpers.ts` stubs `$fetch`.
+`tests/helpers.ts` stubs `$fetch`. No test asks for a real position or loads
+map tiles: the browser's `navigator.geolocation` is replaced per test, and
+`tests/leaflet-fake.ts` stands in for Leaflet (`vi.mock('leaflet', ...)`),
+recording the map, tiles, marker and circle and letting a test click the map
+or drag the marker.
 
 | Spec | Cases |
 |---|---|
 | `utils.spec.ts` | T1 code points, 5000/5001, blank detection; T2 every confidence type, null confidence, decision margin never a %; T3 string, array and network errors, and a failed download's JSON error body read from a real Blob (non-JSON Blobs and non-Blob errors unchanged) |
 | `auth.spec.ts` | T4 store: login persists to sessionStorage, logout clears, expiry, restore with a failing /auth/me; T5 useApi: Authorization only when logged in, 401 logs out and redirects with reason=expired, 401 on /auth/login does not; T6 middleware: anonymous redirect, submitter 403, reviewer 403 on /admin, public allowed |
+| `departments.spec.ts` | T16 department-scoped review: the queue's scope line, a 403 outside the department explained, admins read-only, the department on the create form for reviewers only (an admin account is created by a superadmin), editing a scoped reviewer |
 | `review-components.spec.ts` | T7 SuggestionPanel (labels, chip and reason, threshold from `threshold_used`, null category, blind); T8 DecisionForm (confirm, correct with the excluded category and "Will go to", refer, never `reviewer_id`); T13 blind mode (all ten categories, Save label, `blind_label` payload, refer); Issue C (one click one emit, the repeat warning in the dialog) |
 | `step6.spec.ts` | T14 review page (Issue C repeat warning and double-click guard, blind label shown as matched/differed never "Confirmed", admin-only blind assignment, reveal note, admin-only label quality and exclusion with required reason and "cannot be undone"); T15 admin Datasets tab (sample 1–500 and result, export criteria and summary, versions table, download with the bearer token and its 409 shown with the backend's message from a real Blob error body); T16 history chips |
-| `pages.spec.ts` | T9 submit page (disabled states, exact text, receipt without suggestion, 400 messages, prediction_error still a receipt); T10 admin users (rules, own controls disabled, 409 message); T11 dashboard (null override rate, no accuracy wording; blind labels shown apart from decisions with the suggestion visible) |
+| `pages.spec.ts` | T10 admin users (rules, own controls disabled, 409 message); T11 dashboard (null override rate, no accuracy wording; blind labels shown apart from decisions with the suggestion visible) |
+| `submit-flow.spec.ts` | T9 the four-step submit page: text limits; GPS fix shown, confirmed with the looked-up address and accuracy, sent with a `submission_key`; GPS refused / unavailable / timed out explained with the pin offered; a moved GPS marker becomes a pin without accuracy; a coarse fix warns; place search only on request, through the backend, hidden when unavailable; a failed lookup keeps the coordinates; "not about a specific place" sends null; a retry repeats the key, a double submit sends one request, new content gets a new key; 400 messages; prediction_error still a receipt; the receipt never shows the suggestion |
+| `location.spec.ts` | location helpers (ranges, configured centre, longitude wrap, formatting, the API body: accuracy for GPS only, label only when found; v4 keys without `randomUUID`); `useGeolocation` (the browser's fix, error codes, out-of-range and useless accuracy refused, insecure page and missing API without asking); `LocationMap` (configured centre, tiles and attribution, click, drag, keyboard centre pin, circle, read-only, removed on unmount); `LocationDetails` |
+| `roles.spec.ts` | T18 role rules mirrored from the backend; superadmin page access and admin refused `/audit`; navigation per role; the admin page offers admins submitters and reviewers only and superadmins also admins, never superadmin accounts; the queue's reference, location and department columns and the referred tab; the superadmin's read-only review with the location map; the audit page (filters, paging by `before_id`) |
 | `a11y.spec.ts` | T17 every page declares a document title, `lang="en"`, the sign-in page has one h1 "Sign in" |
 | `boundary.spec.ts` | T12 no source references `:8000`, `ML_SERVICE`, `DATABASE_` or `postgres` |

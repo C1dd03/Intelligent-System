@@ -37,7 +37,17 @@ export interface AppConfig {
    * OneDrive-synced repository.
    */
   exportsDir: string;
+  /**
+   * Address lookup for the complaint map (geocoding/): GEOCODER_URL, default
+   * OpenStreetMap Nominatim, `off` disables lookups; GEOCODER_USER_AGENT
+   * identifies this application to the service (its policy requires it; put a
+   * contact address in it).
+   */
+  geocoder: { baseUrl: string | null; userAgent: string };
 }
+
+export const DEFAULT_GEOCODER_URL = 'https://nominatim.openstreetmap.org';
+export const DEFAULT_GEOCODER_USER_AGENT = 'complaint-routing-system/0.1 (development; set GEOCODER_USER_AGENT with a contact address)';
 
 const env = (name: string, fallback: string): string => {
   const value = process.env[name];
@@ -77,6 +87,10 @@ export default function configuration(): AppConfig {
     jwtSecret: env('JWT_SECRET', ''),
     database: { ...database, url: env('DATABASE_URL', buildDatabaseUrl(database)) },
     exportsDir: env('EXPORTS_DIR', '') || defaultExportsDir(),
+    geocoder: {
+      baseUrl: env('GEOCODER_URL', DEFAULT_GEOCODER_URL).toLowerCase() === 'off' ? null : env('GEOCODER_URL', DEFAULT_GEOCODER_URL).replace(/\/+$/, ''),
+      userAgent: env('GEOCODER_USER_AGENT', DEFAULT_GEOCODER_USER_AGENT),
+    },
   };
 }
 
@@ -88,5 +102,6 @@ export function describeConfig(config: AppConfig): Record<string, string> {
     mlServiceUrl: config.mlServiceUrl,
     database: `${config.database.host}:${config.database.port}/${config.database.name} (user ${config.database.user})`,
     exportsDir: config.exportsDir,
+    geocoder: config.geocoder.baseUrl ?? 'off',
   };
 }

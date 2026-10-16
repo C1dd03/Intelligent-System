@@ -41,6 +41,7 @@ describe('datasets API', () => {
   let stub: MlStub;
   let t: TestApp;
   let reviewer: string;
+  let reviewer2: string;
   let admin: string;
   const texts: string[] = [];
 
@@ -70,6 +71,7 @@ describe('datasets API', () => {
     await resetTestDatabase(owner);
     runtime = await runtimeClient();
     reviewer = await insertUser(runtime, 'reviewer');
+    reviewer2 = await insertUser(runtime, 'reviewer');
     admin = await insertUser(runtime, 'admin');
     stub = await new MlStub().start();
     t = await createTestApp(stub.baseUrl);
@@ -157,7 +159,7 @@ describe('datasets API', () => {
 
     const z = await submit('sewer backup basement smell');
     await review(z.complaint.complaint_id, { decision: 'confirmed' });
-    const latest = (await review(z.complaint.complaint_id, { decision: 'corrected', final_category: 'Water & Sewer' }, admin)).latest_review;
+    const latest = (await review(z.complaint.complaint_id, { decision: 'corrected', final_category: 'Water & Sewer' }, reviewer2)).latest_review;
     // a newer prediction after the review: the export must use the prediction the review was made against
     await insertPrediction(runtime, z.complaint.complaint_id, {
       predicted_category: 'Parks & Grounds', predicted_department: 'Parks & Recreation Department', normalized_text: 'a newer different text',
@@ -172,7 +174,7 @@ describe('datasets API', () => {
   it('E6 (test_second_review_is_appended_..., data-quality half): label quality and one-way exclusion', async () => {
     const rec = await submit('fire hydrant leaking onto street');
     const first = (await review(rec.complaint.complaint_id, { decision: 'confirmed' })).latest_review;
-    await review(rec.complaint.complaint_id, { decision: 'corrected', final_category: 'Water & Sewer' }, admin);
+    await review(rec.complaint.complaint_id, { decision: 'corrected', final_category: 'Water & Sewer' }, reviewer2);
 
     const q = await setQuality(first.review_id, 'adjudicated');
     expect(q.status).toBe(200);

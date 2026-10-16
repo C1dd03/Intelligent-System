@@ -76,7 +76,7 @@ export async function resetTestDatabase(owner: Client): Promise<void> {
 let counter = 0;
 const unique = (prefix: string): string => `${prefix}_${Date.now().toString(36)}_${++counter}`;
 
-export async function insertUser(client: Client, role: 'submitter' | 'reviewer' | 'admin' = 'reviewer'): Promise<string> {
+export async function insertUser(client: Client, role: 'submitter' | 'reviewer' | 'admin' | 'superadmin' = 'reviewer'): Promise<string> {
   const { rows } = await client.query(
     'INSERT INTO users (username, display_name, role) VALUES ($1, $2, $3) RETURNING user_id',
     [unique(role), `Test ${role}`, role],

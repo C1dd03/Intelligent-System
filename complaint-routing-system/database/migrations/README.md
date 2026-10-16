@@ -24,4 +24,15 @@ Rules:
 
 Files so far: `001_initial_schema.sql` (roadmap step 2), `002_user_credentials.sql`
 (step 4), `003_dataset_manifest_hash.sql` (step 6 follow-up: the manifest's
-SHA-256; a PostgreSQL-only column, the reference does not hash manifests).
+SHA-256; a PostgreSQL-only column, the reference does not hash manifests),
+`004_reviewer_departments.sql` (department-scoped review: `users.department_name`,
+reviewers only), `005_complaint_location.sql` (the optional complaint location:
+`location_lat`, `location_lng`, `location_source` gps/map_pin,
+`location_accuracy_m` for GPS only, `location_label`, with range and
+completeness CHECKs; and `submission_key`, unique, for safe retries; the
+location is never sent to the model and not exported), `006_superadmin_role.sql`
+(the `superadmin` role in `users_role_check`).
+
+Applying 005 and 006 to an existing database changes no row: the new columns
+are NULL for every existing complaint, and existing roles stay valid. Run
+`npm run db:status` to see what is pending, then `npm run db:migrate`.

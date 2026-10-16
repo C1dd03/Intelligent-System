@@ -1,7 +1,9 @@
 /**
- * Create the first admin account (decision F3).
+ * Create the first admin account (decision F3), or a super administrator
+ * (migration 006). Superadmin accounts can be created ONLY here, never through
+ * the API.
  *
- *   npm run users:create-admin -- --username <name> --display-name "<name>"
+ *   npm run users:create-admin -- --username <name> --display-name "<name>" [--role superadmin]
  *
  * Connects as the RUNTIME role from backend/.env (never the owner role),
  * creates an active admin with a generated 20-character password, records
@@ -29,8 +31,14 @@ interface TxClient {
   query(text: string, values?: unknown[]): Promise<{ rows: Array<Record<string, unknown>> }>;
 }
 
-/** Creates the admin in one transaction; throws when the username exists. Exported for the database tests. */
-export async function createAdmin(client: TxClient, username: string, displayName: string): Promise<{ user_id: string; password: string }> {
+export const CLI_ROLES = ['admin', 'superadmin'] as const;
+export type CliRole = (typeof CLI_ROLES)[number];
+
+/** Creates the admin (or superadmin) in one transaction; throws when the username exists. Exported for the database tests. */
+export async function createAdmin(
+  client: TxClient, username: string, displayName: string, role: CliRole = 'admin',
+): Promise<{ user_id: string; password: string }> {
+  if (!(CLI_ROLES as readonly string[]).includes(role)) throw new Error(`--role must be one of ${CLI_ROLES.join(', ')}`);
   checkUsername(username);
   checkDisplayName(displayName);
   const existing = await client.query('SELECT 1 FROM users WHERE username = $1', [username]);
@@ -40,13 +48,13 @@ export async function createAdmin(client: TxClient, username: string, displayNam
   await client.query('BEGIN');
   try {
     const { rows } = await client.query(
-      "INSERT INTO users (username, display_name, role, password_hash, is_active) VALUES ($1, $2, 'admin', $3, true) RETURNING user_id",
-      [username, displayName, hash],
+      'INSERT INTO users (username, display_name, role, password_hash, is_active) VALUES ($1, $2, $3, $4, true) RETURNING user_id',
+      [username, displayName, role, hash],
     );
     const userId = String(rows[0].user_id);
     await client.query(
       "INSERT INTO audit_log (actor_user_id, action, entity_type, entity_id, details) VALUES (NULL, 'user.created', 'user', $1, $2)",
-      [userId, JSON.stringify({ role: 'admin', via: 'cli' })],
+      [userId, JSON.stringify({ role, via: 'cli' })],
     );
     await client.query('COMMIT');
     return { user_id: userId, password };
@@ -65,8 +73,9 @@ async function main(argv: string[]): Promise<number> {
   loadBackendEnv();
   const username = argValue(argv, '--username');
   const displayName = argValue(argv, '--display-name');
-  if (!username || !displayName) {
-    console.error('usage: npm run users:create-admin -- --username <name> --display-name "<name>"');
+  const role = (argValue(argv, '--role') ?? 'admin') as CliRole;
+  if (!username || !displayName || !(CLI_ROLES as readonly string[]).includes(role)) {
+    console.error('usage: npm run users:create-admin -- --username <name> --display-name "<name>" [--role admin|superadmin]');
     return 1;
   }
   const db = configuration().database;
@@ -78,8 +87,8 @@ async function main(argv: string[]): Promise<number> {
       console.error(explainConnectionError(error, { host: db.host, port: db.port, database: db.name, user: db.user, url: db.url }));
       return 1;
     }
-    const result = await createAdmin(client, username, displayName);
-    console.log(`created admin "${username}" (user_id ${result.user_id})`);
+    const result = await createAdmin(client, username, displayName, role);
+    console.log(`created ${role} "${username}" (user_id ${result.user_id})`);
     console.log(`initial password (shown once): ${result.password}`);
     console.log('log in with POST /api/auth/login and change it immediately with POST /api/auth/password');
     return 0;

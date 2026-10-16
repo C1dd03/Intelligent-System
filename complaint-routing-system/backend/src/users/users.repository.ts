@@ -7,15 +7,22 @@ import { Injectable } from '@nestjs/common';
 
 import { DatabaseService, Queryable } from '../database/database.service';
 
-export type ActorRole = 'submitter' | 'reviewer' | 'admin';
-export const ROLES: readonly ActorRole[] = ['submitter', 'reviewer', 'admin'];
+/** 'superadmin' since migration 006 (see account-rules.ts for who manages whom). */
+export type ActorRole = 'submitter' | 'reviewer' | 'admin' | 'superadmin';
+export const ROLES: readonly ActorRole[] = ['submitter', 'reviewer', 'admin', 'superadmin'];
 
-/** What controllers and services see as "who is calling". */
+/**
+ * What controllers and services see as "who is calling". `department_name`
+ * is set only on a reviewer scoped to one department (migration 004): such a
+ * reviewer sees and decides that department's complaints only. Null on every
+ * other account, including an unscoped reviewer.
+ */
 export interface Actor {
   user_id: string;
   username: string;
   display_name: string;
   role: ActorRole;
+  department_name: string | null;
 }
 
 export interface UserAccount extends Actor {
@@ -39,15 +46,19 @@ export interface UserPatch {
   display_name?: string;
   role?: ActorRole;
   is_active?: boolean;
+  department_name?: string | null;
 }
 
-const VIEW_COLUMNS = 'user_id, username, display_name, role, is_active, password_hash IS NOT NULL AS has_password, created_at_utc';
+const ACTOR_COLUMNS = 'user_id, username, display_name, role, department_name';
+const VIEW_COLUMNS = `${ACTOR_COLUMNS}, is_active, password_hash IS NOT NULL AS has_password, created_at_utc`;
+const UPDATABLE = ['display_name', 'role', 'is_active', 'department_name'];
 
 const toView = (row: Record<string, unknown>): UserView => ({
   user_id: String(row.user_id),
   username: String(row.username),
   display_name: String(row.display_name),
   role: row.role as ActorRole,
+  department_name: row.department_name === null || row.department_name === undefined ? null : String(row.department_name),
   is_active: Boolean(row.is_active),
   has_password: Boolean(row.has_password),
   created_at_utc: row.created_at_utc instanceof Date ? row.created_at_utc.toISOString() : String(row.created_at_utc),
@@ -60,7 +71,7 @@ export class UsersRepository {
   /** Used by ActorGuard on every request: never the hash. */
   async findById(userId: string, client: Queryable = this.db): Promise<UserAccount | null> {
     const { rows } = await client.query<UserAccount>(
-      'SELECT user_id, username, display_name, role, is_active, created_at_utc FROM users WHERE user_id = $1',
+      `SELECT ${ACTOR_COLUMNS}, is_active, created_at_utc FROM users WHERE user_id = $1`,
       [userId],
     );
     return rows[0] ?? null;
@@ -69,7 +80,7 @@ export class UsersRepository {
   /** Login only: includes the hash. */
   async findByUsername(username: string, client: Queryable = this.db): Promise<Credentials | null> {
     const { rows } = await client.query<Credentials>(
-      'SELECT user_id, username, display_name, role, is_active, created_at_utc, password_hash FROM users WHERE username = $1',
+      `SELECT ${ACTOR_COLUMNS}, is_active, created_at_utc, password_hash FROM users WHERE username = $1`,
       [username],
     );
     return rows[0] ?? null;
@@ -86,11 +97,12 @@ export class UsersRepository {
   }
 
   async create(
-    client: Queryable, input: { username: string; display_name: string; role: ActorRole; password_hash: string | null },
+    client: Queryable,
+    input: { username: string; display_name: string; role: ActorRole; password_hash: string | null; department_name: string | null },
   ): Promise<UserView> {
     const { rows } = await client.query(
-      `INSERT INTO users (username, display_name, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING ${VIEW_COLUMNS}`,
-      [input.username, input.display_name, input.role, input.password_hash],
+      `INSERT INTO users (username, display_name, role, password_hash, department_name) VALUES ($1, $2, $3, $4, $5) RETURNING ${VIEW_COLUMNS}`,
+      [input.username, input.display_name, input.role, input.password_hash, input.department_name],
     );
     return toView(rows[0]);
   }
@@ -100,7 +112,7 @@ export class UsersRepository {
     const values: unknown[] = [];
     for (const [column, value] of Object.entries(patch)) {
       if (value === undefined) continue;
-      if (!['display_name', 'role', 'is_active'].includes(column)) throw new Error(`not an updatable column: ${column}`);
+      if (!UPDATABLE.includes(column)) throw new Error(`not an updatable column: ${column}`);
       values.push(value);
       sets.push(`${column} = $${values.length}`);
     }

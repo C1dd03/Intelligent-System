@@ -1,9 +1,10 @@
 /**
- * Builds the real Nest application for the HTTP tests with four overrides:
+ * Builds the real Nest application for the HTTP tests with five overrides:
  * the pool points at the test database as the RUNTIME role, the ML base URL
- * points at the stub ML server, AUTH_SECRET is a fixed test secret, and
- * dataset exports go to a fresh temporary directory (never the repository).
- * DATABASE_NAME is never mutated.
+ * points at the stub ML server, AUTH_SECRET is a fixed test secret, dataset
+ * exports go to a fresh temporary directory (never the repository), and
+ * address lookups are off or go to a test's own stub (never the public
+ * service). DATABASE_NAME is never mutated.
  */
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,6 +22,7 @@ import { AUTH_SECRET, TokenService } from '../../src/auth/token.service';
 import configuration, { buildDatabaseUrl } from '../../src/config/configuration';
 import { PG_POOL } from '../../src/database/database.module';
 import { EXPORTS_DIR_PATH } from '../../src/datasets/export.service';
+import { GEOCODER_SETTINGS, GeocoderSettings } from '../../src/geocoding/geocoding.service';
 import { ML_BASE_URL, MlClient } from '../../src/ml/ml-client';
 import { ActorRole } from '../../src/users/users.repository';
 import { TEST_DB } from '../database/support';
@@ -43,7 +45,12 @@ export interface TestApp {
 /** The runtime role's URL, with the database replaced by the test database. */
 export const runtimeTestUrl = (): string => buildDatabaseUrl({ ...configuration().database, name: TEST_DB });
 
-export async function createTestApp(mlBaseUrl: string, givenExportsDir?: string): Promise<TestApp> {
+/** Address lookups are off unless a test points them at its own stub (never the public service). */
+export const GEOCODER_OFF: GeocoderSettings = { baseUrl: null, userAgent: 'complaint-routing-system/test' };
+
+export async function createTestApp(
+  mlBaseUrl: string, givenExportsDir?: string, geocoder: GeocoderSettings = GEOCODER_OFF,
+): Promise<TestApp> {
   // a directory this harness creates is removed again by close(); a given one is the caller's
   const exportsDir = givenExportsDir ?? mkdtempSync(join(tmpdir(), 'crs-exports-'));
   const pool = new Pool({ connectionString: runtimeTestUrl(), max: 3 });
@@ -52,6 +59,7 @@ export async function createTestApp(mlBaseUrl: string, givenExportsDir?: string)
     .overrideProvider(ML_BASE_URL).useValue(mlBaseUrl)
     .overrideProvider(AUTH_SECRET).useValue(TEST_SECRET)
     .overrideProvider(EXPORTS_DIR_PATH).useValue(exportsDir)
+    .overrideProvider(GEOCODER_SETTINGS).useValue(geocoder)
     .compile();
   const app = moduleRef.createNestApplication({ logger: false });
   configureApp(app);

@@ -51,6 +51,93 @@
         ]
       }
     },
+    "/api/audit": {
+      "get": {
+        "operationId": "AuditTrailController_list",
+        "summary": "The audit trail, newest first (superadmin only): who did what, when; read-only",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "only entries strictly older than this time",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "before_id",
+            "required": false,
+            "in": "query",
+            "description": "paging: only entries listed after this one (pass the last audit_id of the previous page)",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "exact action name",
+            "schema": {
+              "example": "user.updated",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_id",
+            "required": false,
+            "in": "query",
+            "description": "exact entity id (a complaint, review, user or dataset version id)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEntryDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "superadmin only"
+          }
+        },
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/users": {
       "get": {
         "operationId": "UsersController_list",
@@ -74,7 +161,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only)"
           }
         },
         "tags": [
@@ -112,13 +199,13 @@
             }
           },
           "400": {
-            "description": "username, display name, role or password rule broken"
+            "description": "username, display name, role, password or department rule broken (a department needs role reviewer and a seeded name)"
           },
           "401": {
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only)"
           },
           "409": {
             "description": "username already exists"
@@ -137,7 +224,7 @@
     "/api/users/{id}": {
       "patch": {
         "operationId": "UsersController_update",
-        "summary": "Change display name, role or active flag (admin); users are never deleted",
+        "summary": "Change display name, role, active flag or department (admin); users are never deleted",
         "parameters": [
           {
             "name": "id",
@@ -170,13 +257,13 @@
             }
           },
           "400": {
-            "description": "empty body, invalid value, or an admin changing their own role / deactivating themselves"
+            "description": "empty body, invalid value, a department on a non-reviewer, or an admin changing their own role / deactivating themselves"
           },
           "401": {
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only)"
           },
           "404": {
             "description": ""
@@ -227,7 +314,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only)"
           },
           "404": {
             "description": ""
@@ -393,15 +480,18 @@
       "get": {
         "operationId": "ComplaintsController_list",
         "summary": "List complaint records, newest first (reviewer or admin); the prediction is withheld for blind, unreviewed complaints",
+        "description": "A reviewer scoped to a department gets only that department's complaints: routed there by the latest prediction, finally sent there by the latest review, or (fallback department only) without any prediction yet. Admins and unscoped reviewers see all.",
         "parameters": [
           {
             "name": "status",
             "required": false,
             "in": "query",
+            "description": "referred = the latest review referred the complaint for manual handling",
             "schema": {
               "enum": [
                 "pending",
                 "reviewed",
+                "referred",
                 "all"
               ],
               "type": "string"
@@ -454,7 +544,7 @@
     "/api/complaints/{id}": {
       "get": {
         "operationId": "ComplaintsController_get",
-        "summary": "One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only) and records that this admin has seen it",
+        "summary": "One complaint record (reviewer or admin, within the reviewer's department); ?reveal=1 shows a withheld prediction (admin only) and records that this admin has seen it",
         "parameters": [
           {
             "name": "id",
@@ -468,7 +558,7 @@
             "name": "reveal",
             "required": false,
             "in": "query",
-            "description": "1 to reveal a withheld prediction; admin only. Audited as prediction.revealed; a later review by the same admin is recorded with suggestion_shown = true and cannot be a blind_label",
+            "description": "1 to reveal a withheld prediction; admin only. Audited as prediction.revealed",
             "schema": {
               "type": "string"
             }
@@ -489,7 +579,7 @@
             "description": ""
           },
           "403": {
-            "description": "reviewer or admin only; reveal is admin-only"
+            "description": "reviewer or admin only; reveal is admin-only; a department reviewer outside their department"
           },
           "404": {
             "description": ""
@@ -508,7 +598,7 @@
     "/api/complaints/{id}/prediction": {
       "post": {
         "operationId": "ComplaintsController_retry",
-        "summary": "Retry the prediction for a complaint that has none (e.g. the ML service was down at submission)",
+        "summary": "Retry the prediction for a complaint that has none (e.g. the ML service was down at submission); such complaints belong to the fallback department",
         "parameters": [
           {
             "name": "id",
@@ -534,7 +624,7 @@
             "description": ""
           },
           "403": {
-            "description": "reviewer or admin only"
+            "description": "reviewer or admin only; a department reviewer outside their department"
           },
           "404": {
             "description": ""
@@ -563,6 +653,7 @@
       "post": {
         "operationId": "ReviewsController_create",
         "summary": "Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user.",
+        "description": "Reviewers only: admins supervise (history, dashboard, data quality) and do not decide. A reviewer scoped to a department may decide only complaints inside that department (403 otherwise); correcting to a category of another department is allowed and recorded.",
         "parameters": [
           {
             "name": "id",
@@ -601,7 +692,7 @@
             "description": ""
           },
           "403": {
-            "description": "reviewer or admin only"
+            "description": "reviewer only; a department reviewer outside their department"
           },
           "404": {
             "description": ""
@@ -1102,6 +1193,119 @@
           }
         ]
       }
+    },
+    "/api/geocode/search": {
+      "get": {
+        "operationId": "GeocodingController_search",
+        "summary": "Find a place by name for the complaint map (public; at most 5 results; rate-limited upstream)",
+        "parameters": [
+          {
+            "name": "lat",
+            "required": false,
+            "in": "query",
+            "description": "bias results towards this point (with lng)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lng",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "3 to 200 characters",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaceResultDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": ""
+          },
+          "429": {
+            "description": "the lookup is busy"
+          },
+          "502": {
+            "description": "the lookup service failed"
+          },
+          "503": {
+            "description": "lookups are not configured"
+          }
+        },
+        "tags": [
+          "geocoding"
+        ]
+      }
+    },
+    "/api/geocode/reverse": {
+      "get": {
+        "operationId": "GeocodingController_reverse",
+        "summary": "Approximate address of a point for the location confirmation (public; rate-limited upstream)",
+        "parameters": [
+          {
+            "name": "lat",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lng",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReverseResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": ""
+          },
+          "429": {
+            "description": "the lookup is busy"
+          },
+          "502": {
+            "description": "the lookup service failed; keep the coordinates"
+          },
+          "503": {
+            "description": "lookups are not configured"
+          }
+        },
+        "tags": [
+          "geocoding"
+        ]
+      }
     }
   },
   "info": {
@@ -1161,6 +1365,57 @@
           "is_fallback"
         ]
       },
+      "AuditEntryDto": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurred_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_user_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "actor_username": {
+            "type": "string",
+            "nullable": true,
+            "description": "the acting account; null for anonymous submissions and command-line actions"
+          },
+          "action": {
+            "type": "string",
+            "example": "review.recorded"
+          },
+          "entity_type": {
+            "type": "string",
+            "example": "review"
+          },
+          "entity_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "details": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "never complaint text or password material"
+          }
+        },
+        "required": [
+          "audit_id",
+          "occurred_at_utc",
+          "actor_user_id",
+          "actor_username",
+          "action",
+          "entity_type",
+          "entity_id",
+          "details"
+        ]
+      },
       "UserViewDto": {
         "type": "object",
         "properties": {
@@ -1179,8 +1434,14 @@
             "enum": [
               "submitter",
               "reviewer",
-              "admin"
+              "admin",
+              "superadmin"
             ]
+          },
+          "department_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback \"Needs Manual Review\" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department)"
           },
           "is_active": {
             "type": "boolean"
@@ -1199,6 +1460,7 @@
           "username",
           "display_name",
           "role",
+          "department_name",
           "is_active",
           "has_password",
           "created_at_utc"
@@ -1223,12 +1485,19 @@
               "submitter",
               "reviewer",
               "admin"
-            ]
+            ],
+            "description": "admins may create submitter and reviewer accounts; superadmins also admin accounts; superadmin accounts only with the command-line tool (403)"
           },
           "password": {
             "type": "string",
             "format": "password",
             "description": "initial password, 12 to 128 characters, not equal to the username"
+          },
+          "department_name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Sanitation Department",
+            "description": "reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback \"Needs Manual Review\" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department)"
           }
         },
         "required": [
@@ -1250,11 +1519,17 @@
               "submitter",
               "reviewer",
               "admin"
-            ]
+            ],
+            "description": "changing a scoped reviewer to another role clears the department; admins assign submitter or reviewer only, superadmins also admin"
           },
           "is_active": {
             "type": "boolean",
             "description": "false deactivates the account; existing tokens stop working at once"
+          },
+          "department_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback \"Needs Manual Review\" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department); null clears it"
           }
         }
       },
@@ -1305,15 +1580,22 @@
             "enum": [
               "submitter",
               "reviewer",
-              "admin"
+              "admin",
+              "superadmin"
             ]
+          },
+          "department_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "the department a reviewer is scoped to (sees and decides its complaints only); null for admins, submitters and unscoped reviewers"
           }
         },
         "required": [
           "user_id",
           "username",
           "display_name",
-          "role"
+          "role",
+          "department_name"
         ]
       },
       "LoginResultDto": {
@@ -1361,6 +1643,51 @@
           "new_password"
         ]
       },
+      "ComplaintLocationDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "example": 40.7128,
+            "description": "WGS84 degrees; stored to 6 decimals"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "example": -74.006,
+            "description": "WGS84 degrees; stored to 6 decimals"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "gps",
+              "map_pin"
+            ],
+            "description": "gps = the device position, not moved; map_pin = placed or moved on the map by the submitter"
+          },
+          "accuracy_m": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "metres, as reported by the browser; only with source gps"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "approximate address the submitter saw and confirmed (map lookup); not verified"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "source"
+        ]
+      },
       "SubmitComplaintDto": {
         "type": "object",
         "properties": {
@@ -1388,6 +1715,20 @@
           "pii_flag": {
             "type": "boolean",
             "default": false
+          },
+          "location": {
+            "nullable": true,
+            "description": "where the problem is (GPS or map pin, confirmed by the submitter); null or absent when the complaint is not about a specific place. Never sent to the model",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ComplaintLocationDto"
+              }
+            ]
+          },
+          "submission_key": {
+            "type": "string",
+            "format": "uuid",
+            "description": "a random id the submitting client creates once per complaint and repeats on retries: a repeated request returns the stored complaint (replayed = true) instead of storing a second one; the same key with different content is 409"
           }
         },
         "required": [
@@ -1429,6 +1770,15 @@
           "created_at_utc": {
             "type": "string",
             "format": "date-time"
+          },
+          "location": {
+            "nullable": true,
+            "description": "where the problem is, as the submitter chose and confirmed it; null when none was given",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ComplaintLocationDto"
+              }
+            ]
           }
         },
         "required": [
@@ -1438,7 +1788,8 @@
           "raw_text",
           "structured",
           "pii_flag",
-          "created_at_utc"
+          "created_at_utc",
+          "location"
         ]
       },
       "PredictionRecordDto": {
@@ -1712,6 +2063,10 @@
                 "$ref": "#/components/schemas/PredictionErrorDto"
               }
             ]
+          },
+          "replayed": {
+            "type": "boolean",
+            "description": "true when this request repeated an earlier submission (same submission_key, text and location): the stored complaint is returned and nothing new is stored"
           }
         },
         "required": [
@@ -1723,7 +2078,8 @@
           "reviews",
           "latest_review",
           "status",
-          "prediction_error"
+          "prediction_error",
+          "replayed"
         ]
       },
       "ComplaintRecordDto": {
@@ -2305,6 +2661,39 @@
           "requested",
           "assigned",
           "complaint_ids"
+        ]
+      },
+      "PlaceResultDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "the place as the lookup service names it (OpenStreetMap data)"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "ReverseResultDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "description": "approximate address of the point; null when none is known"
+          }
+        },
+        "required": [
+          "label"
         ]
       }
     }

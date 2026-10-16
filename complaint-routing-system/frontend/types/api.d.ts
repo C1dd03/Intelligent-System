@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The audit trail, newest first (superadmin only): who did what, when; read-only */
+        get: operations["AuditTrailController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -69,7 +86,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change display name, role or active flag (admin); users are never deleted */
+        /** Change display name, role, active flag or department (admin); users are never deleted */
         patch: operations["UsersController_update"];
         trace?: never;
     };
@@ -148,7 +165,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List complaint records, newest first (reviewer or admin); the prediction is withheld for blind, unreviewed complaints */
+        /**
+         * List complaint records, newest first (reviewer or admin); the prediction is withheld for blind, unreviewed complaints
+         * @description A reviewer scoped to a department gets only that department's complaints: routed there by the latest prediction, finally sent there by the latest review, or (fallback department only) without any prediction yet. Admins and unscoped reviewers see all.
+         */
         get: operations["ComplaintsController_list"];
         put?: never;
         /**
@@ -169,7 +189,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One complaint record (reviewer or admin); ?reveal=1 shows a withheld prediction (admin only) and records that this admin has seen it */
+        /** One complaint record (reviewer or admin, within the reviewer's department); ?reveal=1 shows a withheld prediction (admin only) and records that this admin has seen it */
         get: operations["ComplaintsController_get"];
         put?: never;
         post?: never;
@@ -188,7 +208,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Retry the prediction for a complaint that has none (e.g. the ML service was down at submission) */
+        /** Retry the prediction for a complaint that has none (e.g. the ML service was down at submission); such complaints belong to the fallback department */
         post: operations["ComplaintsController_retry"];
         delete?: never;
         options?: never;
@@ -205,7 +225,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user. */
+        /**
+         * Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user.
+         * @description Reviewers only: admins supervise (history, dashboard, data quality) and do not decide. A reviewer scoped to a department may decide only complaints inside that department (403 otherwise); correcting to a category of another department is allowed and recorded.
+         */
         post: operations["ReviewsController_create"];
         delete?: never;
         options?: never;
@@ -387,6 +410,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/geocode/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find a place by name for the complaint map (public; at most 5 results; rate-limited upstream) */
+        get: operations["GeocodingController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/geocode/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approximate address of a point for the location confirmation (public; rate-limited upstream) */
+        get: operations["GeocodingController_reverse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -408,13 +465,34 @@ export interface components {
             /** @description true for exactly one department: Needs Manual Review */
             is_fallback: boolean;
         };
+        AuditEntryDto: {
+            /** Format: uuid */
+            audit_id: string;
+            /** Format: date-time */
+            occurred_at_utc: string;
+            /** Format: uuid */
+            actor_user_id: string | null;
+            /** @description the acting account; null for anonymous submissions and command-line actions */
+            actor_username: string | null;
+            /** @example review.recorded */
+            action: string;
+            /** @example review */
+            entity_type: string;
+            entity_id: string | null;
+            /** @description never complaint text or password material */
+            details: {
+                [key: string]: unknown;
+            } | null;
+        };
         UserViewDto: {
             /** Format: uuid */
             user_id: string;
             username: string;
             display_name: string;
             /** @enum {string} */
-            role: "submitter" | "reviewer" | "admin";
+            role: "submitter" | "reviewer" | "admin" | "superadmin";
+            /** @description reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback "Needs Manual Review" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department) */
+            department_name: string | null;
             is_active: boolean;
             /** @description the hash itself is never returned */
             has_password: boolean;
@@ -429,20 +507,33 @@ export interface components {
              * @example Reviewer One
              */
             display_name: string;
-            /** @enum {string} */
+            /**
+             * @description admins may create submitter and reviewer accounts; superadmins also admin accounts; superadmin accounts only with the command-line tool (403)
+             * @enum {string}
+             */
             role: "submitter" | "reviewer" | "admin";
             /**
              * Format: password
              * @description initial password, 12 to 128 characters, not equal to the username
              */
             password: string;
+            /**
+             * @description reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback "Needs Manual Review" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department)
+             * @example Sanitation Department
+             */
+            department_name?: string | null;
         };
         UpdateUserDto: {
             display_name?: string;
-            /** @enum {string} */
+            /**
+             * @description changing a scoped reviewer to another role clears the department; admins assign submitter or reviewer only, superadmins also admin
+             * @enum {string}
+             */
             role?: "submitter" | "reviewer" | "admin";
             /** @description false deactivates the account; existing tokens stop working at once */
             is_active?: boolean;
+            /** @description reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback "Needs Manual Review" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department); null clears it */
+            department_name?: string | null;
         };
         ResetPasswordDto: {
             /** Format: password */
@@ -460,7 +551,9 @@ export interface components {
             username: string;
             display_name: string;
             /** @enum {string} */
-            role: "submitter" | "reviewer" | "admin";
+            role: "submitter" | "reviewer" | "admin" | "superadmin";
+            /** @description the department a reviewer is scoped to (sees and decides its complaints only); null for admins, submitters and unscoped reviewers */
+            department_name: string | null;
         };
         LoginResultDto: {
             /** @description HS256 JWT; send as Authorization: Bearer <token> */
@@ -483,6 +576,27 @@ export interface components {
              */
             new_password: string;
         };
+        ComplaintLocationDto: {
+            /**
+             * @description WGS84 degrees; stored to 6 decimals
+             * @example 40.7128
+             */
+            latitude: number;
+            /**
+             * @description WGS84 degrees; stored to 6 decimals
+             * @example -74.006
+             */
+            longitude: number;
+            /**
+             * @description gps = the device position, not moved; map_pin = placed or moved on the map by the submitter
+             * @enum {string}
+             */
+            source: "gps" | "map_pin";
+            /** @description metres, as reported by the browser; only with source gps */
+            accuracy_m?: number | null;
+            /** @description approximate address the submitter saw and confirmed (map lookup); not verified */
+            label?: string | null;
+        };
         SubmitComplaintDto: {
             /**
              * @description the complaint exactly as typed; at least one non-whitespace character, at most 5000 code points; never trimmed
@@ -500,6 +614,13 @@ export interface components {
             } | null;
             /** @default false */
             pii_flag: boolean;
+            /** @description where the problem is (GPS or map pin, confirmed by the submitter); null or absent when the complaint is not about a specific place. Never sent to the model */
+            location?: components["schemas"]["ComplaintLocationDto"] | null;
+            /**
+             * Format: uuid
+             * @description a random id the submitting client creates once per complaint and repeats on retries: a repeated request returns the stored complaint (replayed = true) instead of storing a second one; the same key with different content is 409
+             */
+            submission_key?: string;
         };
         ComplaintDto: {
             /** Format: uuid */
@@ -516,6 +637,8 @@ export interface components {
             pii_flag: boolean;
             /** Format: date-time */
             created_at_utc: string;
+            /** @description where the problem is, as the submitter chose and confirmed it; null when none was given */
+            location: components["schemas"]["ComplaintLocationDto"] | null;
         };
         PredictionRecordDto: {
             /** Format: uuid */
@@ -594,6 +717,8 @@ export interface components {
             status: "pending" | "reviewed";
             /** @description null when the prediction was stored; otherwise why it was not (the complaint is stored either way) */
             prediction_error: components["schemas"]["PredictionErrorDto"] | null;
+            /** @description true when this request repeated an earlier submission (same submission_key, text and location): the stored complaint is returned and nothing new is stored */
+            replayed: boolean;
         };
         ComplaintRecordDto: {
             complaint: components["schemas"]["ComplaintDto"];
@@ -781,6 +906,16 @@ export interface components {
             assigned: number;
             complaint_ids: string[];
         };
+        PlaceResultDto: {
+            /** @description the place as the lookup service names it (OpenStreetMap data) */
+            label: string;
+            latitude: number;
+            longitude: number;
+        };
+        ReverseResultDto: {
+            /** @description approximate address of the point; null when none is known */
+            label: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -828,6 +963,48 @@ export interface operations {
             };
         };
     };
+    AuditTrailController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description only entries strictly older than this time */
+                before?: string;
+                /** @description paging: only entries listed after this one (pass the last audit_id of the previous page) */
+                before_id?: string;
+                /** @description exact action name */
+                action?: string;
+                /** @description exact entity id (a complaint, review, user or dataset version id) */
+                entity_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEntryDto"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description superadmin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     UsersController_list: {
         parameters: {
             query?: never;
@@ -851,7 +1028,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description admin only */
+            /** @description admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -881,7 +1058,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserViewDto"];
                 };
             };
-            /** @description username, display name, role or password rule broken */
+            /** @description username, display name, role, password or department rule broken (a department needs role reviewer and a seeded name) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -894,7 +1071,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description admin only */
+            /** @description admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -933,7 +1110,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserViewDto"];
                 };
             };
-            /** @description empty body, invalid value, or an admin changing their own role / deactivating themselves */
+            /** @description empty body, invalid value, a department on a non-reviewer, or an admin changing their own role / deactivating themselves */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -946,7 +1123,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description admin only */
+            /** @description admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -995,7 +1172,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description admin only */
+            /** @description admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1109,7 +1286,8 @@ export interface operations {
     ComplaintsController_list: {
         parameters: {
             query?: {
-                status?: "pending" | "reviewed" | "all";
+                /** @description referred = the latest review referred the complaint for manual handling */
+                status?: "pending" | "reviewed" | "referred" | "all";
                 /** @description 1..500, default 50 */
                 limit?: number;
             };
@@ -1183,7 +1361,7 @@ export interface operations {
     ComplaintsController_get: {
         parameters: {
             query?: {
-                /** @description 1 to reveal a withheld prediction; admin only. Audited as prediction.revealed; a later review by the same admin is recorded with suggestion_shown = true and cannot be a blind_label */
+                /** @description 1 to reveal a withheld prediction; admin only. Audited as prediction.revealed */
                 reveal?: string;
             };
             header?: never;
@@ -1208,7 +1386,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description reviewer or admin only; reveal is admin-only */
+            /** @description reviewer or admin only; reveal is admin-only; a department reviewer outside their department */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1248,7 +1426,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description reviewer or admin only */
+            /** @description reviewer or admin only; a department reviewer outside their department */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1321,7 +1499,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description reviewer or admin only */
+            /** @description reviewer only; a department reviewer outside their department */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1799,6 +1977,107 @@ export interface operations {
             };
             /** @description admin only */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GeocodingController_search: {
+        parameters: {
+            query: {
+                /** @description bias results towards this point (with lng) */
+                lat?: string;
+                lng?: string;
+                /** @description 3 to 200 characters */
+                q: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceResultDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description the lookup is busy */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description the lookup service failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description lookups are not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GeocodingController_reverse: {
+        parameters: {
+            query: {
+                lat: string;
+                lng: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseResultDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description the lookup is busy */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description the lookup service failed; keep the coordinates */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description lookups are not configured */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

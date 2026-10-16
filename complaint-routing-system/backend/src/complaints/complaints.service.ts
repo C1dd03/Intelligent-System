@@ -7,11 +7,16 @@
  *   3. call the ML service outside any transaction, with the raw text only
  *   4. check the response (E3) and store the prediction (+ audit) in one transaction
  *   5. on any failure in 3-4, audit `prediction.failed`; the complaint stays stored
+ *
+ * Department scope: a reviewer with a department sees only that department's
+ * complaints (ComplaintsRepository.scopeClause); `scopeOf` turns an actor into
+ * that filter, `assertInScope` answers 403 outside it. Admins and unscoped
+ * reviewers see everything.
  */
 import { Injectable } from '@nestjs/common';
 
 import { AuditService } from '../audit/audit.service';
-import { ConflictError, MlRejectedError, MlUnavailableError, NotFoundError } from '../common/errors';
+import { ConflictError, ForbiddenError, MlRejectedError, MlUnavailableError, NotFoundError } from '../common/errors';
 import { validateComplaintText } from '../common/text';
 import { DatabaseService } from '../database/database.service';
 import { MlClient } from '../ml/ml-client';
@@ -21,9 +26,13 @@ import { PredictionsRepository } from '../predictions/predictions.repository';
 import { ReviewsRepository } from '../reviews/reviews.repository';
 import { RoutingService } from '../routing/routing.service';
 import { Actor } from '../users/users.repository';
-import { ComplaintsRepository, ComplaintStatusFilter } from './complaints.repository';
+import { ComplaintsRepository, ComplaintStatusFilter, DepartmentScope } from './complaints.repository';
 import { Channel, SubmitComplaintDto } from './dto';
-import { buildRecord, ComplaintRecord, PredictionError, SubmitResult } from './record';
+import { ComplaintLocation, parseLocation, sameLocation } from './location';
+import { buildRecord, ComplaintRecord, locationOf, PredictionError, SubmitResult } from './record';
+
+export const OUTSIDE_DEPARTMENT = 'complaint is not routed to your department';
+export const SUBMISSION_KEY_REUSED = 'submission_key was already used for a different complaint';
 
 @Injectable()
 export class ComplaintsService {
@@ -39,28 +48,63 @@ export class ComplaintsService {
 
   async submit(input: SubmitComplaintDto, actor: Actor | null): Promise<SubmitResult> {
     const rawText = validateComplaintText(input.text);
+    const location = parseLocation(input.location);
     const channel: Channel = input.channel ?? 'web';
     const structured = input.structured ?? null;
     const piiFlag = input.pii_flag ?? false;
+    const submissionKey = input.submission_key ?? null;
     const actorId = actor?.user_id ?? null;
 
     const complaintId = await this.db.withTransaction(async (client) => {
-      const id = await this.complaints.insert(client, { rawText, channel, structured, piiFlag });
+      const id = await this.complaints.insert(client, { rawText, channel, structured, piiFlag, location, submissionKey });
+      if (id === null) return null;
       await this.audit.record(client, {
-        actorUserId: actorId, action: 'complaint.submitted', entityType: 'complaint', entityId: id, details: { channel },
+        actorUserId: actorId, action: 'complaint.submitted', entityType: 'complaint', entityId: id,
+        details: { channel, location_source: location?.source ?? null },   // never the coordinates or the text
       });
       return id;
     });
 
+    if (complaintId === null) return this.replay(submissionKey!, rawText, location);
+
     const predictionError = await this.predictAndStore(complaintId, rawText, actorId);
     const record = await this.getRecord(complaintId, true);
-    return { ...record, prediction_error: predictionError };
+    return { ...record, prediction_error: predictionError, replayed: false };
+  }
+
+  /**
+   * A repeated request (double click, network retry) with an already used
+   * submission_key: the same text and location return the stored complaint,
+   * anything else is refused, so a key cannot be used to read someone else's complaint.
+   */
+  private async replay(submissionKey: string, rawText: string, location: ComplaintLocation | null): Promise<SubmitResult> {
+    const existing = await this.complaints.findBySubmissionKey(submissionKey);
+    if (!existing || existing.raw_text !== rawText || !sameLocation(locationOf(existing), location)) {
+      throw new ConflictError(SUBMISSION_KEY_REUSED);
+    }
+    const record = await this.getRecord(existing.complaint_id, true);
+    return { ...record, prediction_error: null, replayed: true };
+  }
+
+  /** The department filter for this actor, or null when the actor sees every complaint. */
+  async scopeOf(actor: Actor): Promise<DepartmentScope | null> {
+    // admins and superadmins supervise system-wide; only a reviewer can be scoped
+    if (actor.role !== 'reviewer' || !actor.department_name) return null;
+    const fallback = await this.routing.fallbackDepartment();
+    return { department: actor.department_name, isFallback: actor.department_name === fallback };
+  }
+
+  /** 404 when the complaint is unknown, 403 when it lies outside the actor's department. */
+  async assertInScope(complaintId: string, actor: Actor): Promise<void> {
+    if (!(await this.complaints.findById(complaintId))) throw new NotFoundError('unknown complaint');
+    const scope = await this.scopeOf(actor);
+    if (scope && !(await this.complaints.isInScope(complaintId, scope))) throw new ForbiddenError(OUTSIDE_DEPARTMENT);
   }
 
   /** POST /api/complaints/:id/prediction: only when the complaint has no prediction yet (E2.4). */
   async retryPrediction(complaintId: string, actor: Actor): Promise<ComplaintRecord> {
-    const complaint = await this.complaints.findById(complaintId);
-    if (!complaint) throw new NotFoundError('unknown complaint');
+    await this.assertInScope(complaintId, actor);
+    const complaint = (await this.complaints.findById(complaintId))!;
     if (await this.predictions.latestFor(complaintId)) throw new ConflictError('complaint already has a prediction');
 
     const failure = await this.predictAndStore(complaintId, complaint.raw_text, actor.user_id);
@@ -110,8 +154,14 @@ export class ComplaintsService {
     return buildRecord(complaint, predictions, reviews, blind, reveal);
   }
 
-  async list(status: ComplaintStatusFilter, limit: number): Promise<ComplaintRecord[]> {
-    const ids = await this.complaints.listIds(status, limit);
+  /** GET /api/complaints/:id without reveal, inside the actor's department scope. */
+  async getRecordFor(complaintId: string, actor: Actor): Promise<ComplaintRecord> {
+    await this.assertInScope(complaintId, actor);
+    return this.getRecord(complaintId, false);
+  }
+
+  async list(status: ComplaintStatusFilter, limit: number, actor: Actor): Promise<ComplaintRecord[]> {
+    const ids = await this.complaints.listIds(status, limit, await this.scopeOf(actor));
     return Promise.all(ids.map((id) => this.getRecord(id, false)));
   }
 

@@ -1,4 +1,6 @@
 # composables
 
 - `useApi.ts` — the only place the frontend talks to the backend: `$fetch` with `runtimeConfig.public.apiBase`, the bearer token when logged in, errors normalised to `ApiError`; a 401 on any call except `/auth/login` ends the session and redirects to `/login?reason=expired`. Every endpoint is a typed function here, including the step 6 data-quality calls (blind assignment and sampling, label quality, exclusion, exports, and the CSV download as a Blob, fetched with the bearer token).
+  Also the public address lookup (`geocodeSearch`, `geocodeReverse`) and the superadmin's audit trail (`auditTrail`).
+- `useGeolocation.ts` — one position fix from the browser, only when `locate()` is called (the "Use my current location" button): `{ ok, fix: { lat, lng, accuracyM } }` or `{ ok: false, kind }` with kind `denied`, `unavailable`, `timeout`, `insecure` (not https), `unsupported` or `imprecise`. High accuracy, 15 s timeout, no cached position, no watching. The reading is passed on as reported, never adjusted.
 - `useCategories.ts` — categories (with the department each routes to) and departments (with the fallback), loaded once per session; `departmentFor(category)`. Display only: the backend decides the department.

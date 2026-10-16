@@ -4,9 +4,13 @@ Human decisions (confirmed / corrected / referred), append-only, stored beside
 the prediction with `final_category` and `final_department` kept separate from
 the predicted ones.
 
-`POST /api/complaints/:id/reviews` (reviewer or admin) with
-`{ decision, final_category?, correction_note? }` → 201 with the record, the
-prediction revealed. A complaint may be reviewed more than once (as in the
+`POST /api/complaints/:id/reviews` (reviewer only; admins supervise and do not
+decide, step 6b) with `{ decision, final_category?, correction_note? }` → 201
+with the record, the prediction revealed. A reviewer scoped to a department
+may decide only complaints inside it (403 otherwise, see
+`complaints/README.md`); correcting to a category of another department is
+allowed and recorded, after which the complaint also appears in that
+department's history. A complaint may be reviewed more than once (as in the
 reference store): every review is a new row, earlier ones never change, and
 the latest is the current outcome. No endpoint deletes a review or changes a
 decision column; PUT, PATCH and DELETE on review paths answer 404.
@@ -23,11 +27,12 @@ confirmed/corrected as an independent label rather than an accepted
 suggestion; the frontend never shows such a review as "Confirmed".
 
 **Who saw the suggestion (Issue B).** An admin's `GET ?reveal=1` on a blind,
-unreviewed complaint is audited as `prediction.revealed`. That admin's own
-later review is recorded with `suggestion_shown = true` and cannot be a
-`blind_label`; another reviewer who never saw it still labels blind. The
-reference implementation follows the same rule (`store.record_reveal`,
-`store.has_revealed`, `service.review`).
+unreviewed complaint is audited as `prediction.revealed`; a reviewer who never
+saw it still labels blind. The rule that a revealer's own later review is
+recorded with `suggestion_shown = true` and cannot be a `blind_label`
+(`resolve-blind-decision.ts`, mirroring `store.record_reveal`,
+`store.has_revealed`, `service.review`) is kept, although since step 6b only
+admins can reveal and admins no longer decide.
 
 **Data quality (step 6, decision H3), admin only:**
 

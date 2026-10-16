@@ -12,6 +12,7 @@ describe('reviews API', () => {
   let stub: MlStub;
   let t: TestApp;
   let reviewer: string;
+  let reviewer2: string;
   let admin: string;
   let submitter: string;
   const snapshot = routingSnapshot();
@@ -36,6 +37,7 @@ describe('reviews API', () => {
     await resetTestDatabase(owner);
     runtime = await runtimeClient();
     reviewer = await insertUser(runtime, 'reviewer');
+    reviewer2 = await insertUser(runtime, 'reviewer');
     admin = await insertUser(runtime, 'admin');
     submitter = await insertUser(runtime, 'submitter');
     stub = await new MlStub().start();
@@ -69,13 +71,13 @@ describe('reviews API', () => {
   it('A5 (test_corrected_category_routes_through_the_existing_table)', async () => {
     const rec = await submit();
     const other = snapshot.categories.find((c) => c !== rec.prediction.predicted_category)!;
-    const res = await review(rec.complaint.complaint_id, { decision: 'corrected', final_category: other, correction_note: 'wrong' }, admin);
+    const res = await review(rec.complaint.complaint_id, { decision: 'corrected', final_category: other, correction_note: 'wrong' }, reviewer2);
     expect(res.status).toBe(201);
     const rv = res.body.latest_review;
-    expect(rv).toMatchObject({ decision: 'corrected', final_category: other, final_department: snapshot.routing[other], category_changed: true, override: true, correction_note: 'wrong', reviewer_id: admin });
+    expect(rv).toMatchObject({ decision: 'corrected', final_category: other, final_department: snapshot.routing[other], category_changed: true, override: true, correction_note: 'wrong', reviewer_id: reviewer2 });
     const audit = await runtime.query('SELECT action, actor_user_id, details FROM audit_log WHERE entity_id = $1', [rv.review_id]);
     expect(audit.rows).toHaveLength(1);
-    expect(audit.rows[0]).toMatchObject({ action: 'review.recorded', actor_user_id: admin });
+    expect(audit.rows[0]).toMatchObject({ action: 'review.recorded', actor_user_id: reviewer2 });
     expect(audit.rows[0].details).toMatchObject({ complaint_id: rec.complaint.complaint_id, prediction_id: rec.prediction.prediction_id, decision: 'corrected', final_category: other, override: true });
   });
 
@@ -121,9 +123,11 @@ describe('reviews API', () => {
     expect((await review(id, { decision: 'confirmed' }, null)).status).toBe(401);
     expect((await review(id, { decision: 'confirmed' }, 'Bearer not-a-token')).status).toBe(401);
     expect((await review(id, { decision: 'confirmed' }, t.bearer(reviewer, -10))).status).toBe(401);
-    const forbidden = await review(id, { decision: 'confirmed' }, submitter);
-    expect(forbidden.status).toBe(403);
-    expect(forbidden.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
+    for (const other of [submitter, admin]) {                                   // admins supervise; they do not decide
+      const forbidden = await review(id, { decision: 'confirmed' }, other);
+      expect(forbidden.status).toBe(403);
+      expect(forbidden.body).toMatchObject({ statusCode: 403, error: 'Forbidden' });
+    }
     expect(await reviewCount(id)).toBe(0);
   });
 
@@ -132,11 +136,11 @@ describe('reviews API', () => {
     const id = rec.complaint.complaint_id;
     expect((await review(id, { decision: 'confirmed' })).status).toBe(201);
     const other = snapshot.categories.find((c) => c !== rec.prediction.predicted_category)!;
-    const res = await review(id, { decision: 'corrected', final_category: other }, admin);
+    const res = await review(id, { decision: 'corrected', final_category: other }, reviewer2);
     expect(res.status).toBe(201);
     expect(res.body.reviews.map((r: { decision: string }) => r.decision)).toEqual(['confirmed', 'corrected']);
     expect(res.body.latest_review.decision).toBe('corrected');
-    expect(res.body.latest_review.reviewer_id).toBe(admin);
+    expect(res.body.latest_review.reviewer_id).toBe(reviewer2);
     const reviewId = res.body.reviews[0].review_id;
     const asAdmin = t.bearer(admin);
     for (const path of [`/api/complaints/${id}/reviews`, `/api/complaints/${id}/reviews/${reviewId}`]) {
@@ -175,7 +179,7 @@ describe('reviews API', () => {
     expect(first.body.prediction_withheld).toBe(false);
     expect((await t.http.get(`/api/complaints/${id}`).set('Authorization', asReviewer)).body.prediction_withheld).toBe(false);
 
-    const second = await review(id, { decision: 'referred' }, admin);
+    const second = await review(id, { decision: 'referred' }, reviewer2);      // already reviewed: the suggestion counts as shown
     expect(second.status).toBe(201);
     expect(second.body.latest_review.suggestion_shown).toBe(true);
   });

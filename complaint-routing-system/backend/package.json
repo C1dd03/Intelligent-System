@@ -15,7 +15,8 @@
     "test:db": "jest --config test/jest-db.config.json --runInBand",
     "openapi:export": "ts-node src/openapi/export.ts",
     "openapi:check": "ts-node src/openapi/export.ts --check",
-    "users:create-admin": "ts-node src/users/create-admin.cli.ts"
+    "users:create-admin": "ts-node src/users/create-admin.cli.ts",
+    "users:create-department-reviewers": "ts-node src/users/create-department-reviewers.cli.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.0",

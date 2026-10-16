@@ -41,7 +41,7 @@ export class ReviewsService {
   ) {}
 
   async review(complaintId: string, input: ReviewInput, actor: Actor): Promise<ComplaintRecord> {
-    if (!(await this.complaints.findById(complaintId))) throw new NotFoundError('unknown complaint');
+    await this.complaintRecords.assertInScope(complaintId, actor);   // 404 unknown, 403 outside the reviewer's department
     const prediction = await this.predictions.latestFor(complaintId);
     if (!prediction) throw new ConflictError(`complaint ${complaintId} has no prediction to review`);
 

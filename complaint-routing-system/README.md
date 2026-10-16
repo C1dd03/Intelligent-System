@@ -23,8 +23,14 @@ the backend only. Feedback data quality (step 6) is implemented: blind
 labelling (admin assignment by hand or by random sample; reviewers label
 without seeing the suggestion), label quality and one-way exclusions, and a
 versioned, duplicate-grouped export of the labelled complaints with a
-hash-checked download. See `ROADMAP.md` for the order of work and
-`ARCHITECTURE.md` for the boundaries.
+hash-checked download. The complaint workflow is complete end to end: a
+public user describes the problem, gives its location by GPS or by a pin on a
+map (or none), confirms it and submits; the model suggests a category and the
+routing table a department; the complaint waits in that department's review
+queue; a department reviewer confirms, corrects or refers it, and every
+decision and action is audited. Roles: public user (`submitter`), department
+reviewer, administrator and super administrator (migration 006). See
+`ROADMAP.md` for the order of work and `ARCHITECTURE.md` for the boundaries.
 
 ```
 frontend/   Nuxt 3 + Vue 3 + Vuetify        talks to the backend only
@@ -113,8 +119,8 @@ Each service reads its own `.env` (git-ignored). Copy the template and edit:
 
 | Service | Template | Keys |
 |---|---|---|
-| backend | `backend/.env.example` | `PORT=3001`, `BACKEND_HOST=127.0.0.1`, `FRONTEND_ORIGIN=http://localhost:3000`, `ML_SERVICE_URL=http://localhost:8000`, `DATABASE_HOST=localhost`, `DATABASE_PORT=5432`, `DATABASE_USER` (runtime role `complaints`), `DATABASE_PASSWORD`, `DATABASE_NAME` (or `DATABASE_URL`), `JWT_SECRET`, `EXPORTS_DIR` (optional; where dataset exports are written, default `%LOCALAPPDATA%\ComplaintRouting\exports` — local, per user, not synced by OneDrive; exports hold raw complaint text); runner only: `DATABASE_MIGRATION_USER` (`complaints_owner`), `DATABASE_MIGRATION_PASSWORD` (or `DATABASE_MIGRATION_URL`), `DATABASE_TEST_NAME` (`complaints_test`, wiped by `test:db`) |
-| frontend | `frontend/.env.example` | `NUXT_PUBLIC_API_BASE=http://localhost:3001/api`, `NUXT_PORT=3000` |
+| backend | `backend/.env.example` | `PORT=3001`, `BACKEND_HOST=127.0.0.1`, `FRONTEND_ORIGIN=http://localhost:3000`, `ML_SERVICE_URL=http://localhost:8000`, `DATABASE_HOST=localhost`, `DATABASE_PORT=5432`, `DATABASE_USER` (runtime role `complaints`), `DATABASE_PASSWORD`, `DATABASE_NAME` (or `DATABASE_URL`), `JWT_SECRET`, `EXPORTS_DIR` (optional; where dataset exports are written, default `%LOCALAPPDATA%\ComplaintRouting\exports` — local, per user, not synced by OneDrive; exports hold raw complaint text), `GEOCODER_URL` (optional; address lookup for the complaint map, default OpenStreetMap Nominatim, `off` disables it), `GEOCODER_USER_AGENT` (identify the installation with a contact address; required by the Nominatim policy); runner only: `DATABASE_MIGRATION_USER` (`complaints_owner`), `DATABASE_MIGRATION_PASSWORD` (or `DATABASE_MIGRATION_URL`), `DATABASE_TEST_NAME` (`complaints_test`, wiped by `test:db`) |
+| frontend | `frontend/.env.example` | `NUXT_PUBLIC_API_BASE=http://localhost:3001/api`, `NUXT_PORT=3000`; the complaint map: `NUXT_PUBLIC_MAP_TILE_URL` (default the OpenStreetMap tile servers, light use only), `NUXT_PUBLIC_MAP_ATTRIBUTION`, `NUXT_PUBLIC_MAP_CENTER` (`lat,lng` where the map opens; set it to the service area, default New York City), `NUXT_PUBLIC_MAP_ZOOM` |
 | ML service | `ml/.env.example` | `ML_SERVICE_HOST=127.0.0.1`, `ML_SERVICE_PORT=8000`, `ML_MAX_TEXT_CHARS`; model paths default to the repository layout |
 
 No service has a threshold setting: the 0.65 threshold is read from the
@@ -166,13 +172,25 @@ $rec.prediction                                         # the stored, immutable 
 
 ### Accounts and login (roadmap step 4)
 
-There is no self-registration. Create the first admin once (it prints a
-generated password a single time; change it after the first login):
+There is no self-registration. Create the first super administrator once (it
+prints a generated password a single time; change it after the first login).
+Super administrators are created only this way, never through the API:
 
 ```powershell
 cd complaint-routing-system\backend
+npm run users:create-admin -- --username <you> --display-name "<Your Name>" --role superadmin
+# an administrator the same way (or by a superadmin under Admin -> Users):
 npm run users:create-admin -- --username admin --display-name "System Admin"
 ```
+
+Roles:
+
+| Role | Label in the app | Can |
+|---|---|---|
+| `submitter` | Public user | submit complaints (signing in is optional for that) |
+| `reviewer` | Department reviewer | the review queue, history and dashboard of their department (all departments when unscoped); confirm, correct or refer |
+| `admin` | Administrator | supervise every department read-only (no decisions), dashboard, data quality and exports; manage public-user and reviewer accounts |
+| `superadmin` | Super administrator | everything an administrator can, plus manage administrator accounts and read the audit trail (`/audit`); never records decisions; superadmin accounts are changed with the command-line tool only |
 
 Log in and use the bearer token (valid 8 hours):
 
@@ -193,23 +211,115 @@ Access matrix:
 
 | Route | Access |
 |---|---|
+A superadmin passes every route open to `admin` below; routes open to
+`reviewer` only stay closed to it.
+
+| Route | Access |
+|---|---|
 | `GET /api/health`, `GET /api/ready`, `GET /api/categories`, `GET /api/departments`, `POST /api/auth/login` | public |
+| `GET /api/geocode/search`, `GET /api/geocode/reverse` | public (the complaint form's address lookup; rate-limited, see below) |
 | `POST /api/complaints` | public; anonymous submission allowed. A token, if sent, must be valid and its user is recorded as the actor |
 | `GET /api/auth/me`, `POST /api/auth/password` | any logged-in user |
-| `GET /api/complaints`, `GET /api/complaints/:id`, `POST /api/complaints/:id/prediction`, `POST /api/complaints/:id/reviews` | `reviewer` or `admin` |
+| `GET /api/complaints`, `GET /api/complaints/:id`, `POST /api/complaints/:id/prediction` | `reviewer` or `admin`; a reviewer with a department sees only that department's complaints (403 outside it) |
+| `POST /api/complaints/:id/reviews` | `reviewer` only, inside the reviewer's department; admins and superadmins supervise and do not decide |
 | `?reveal=1` on `GET /api/complaints/:id` | `admin` only (blind labelling cannot be bypassed); audited, and that admin's own review then counts as made with the suggestion shown |
-| `/api/users` endpoints | `admin` only |
+| `/api/users` endpoints | `admin`: submitter and reviewer accounts (and their own display name and password); `superadmin`: also admin accounts; superadmin accounts: nobody (command-line tool) |
 | `POST /api/complaints/:id/blind`, `POST /api/blind-assignments/sample`, `PATCH /api/reviews/:reviewId/label-quality`, `POST /api/reviews/:reviewId/exclusion`, `/api/datasets` endpoints | `admin` only (step 6) |
+| `GET /api/audit` | `superadmin` only (read-only audit trail) |
+
+### Department accounts (department-scoped review)
+
+Each department reviews its own complaints. A reviewer account carries
+`department_name` (one of the seeded departments); that reviewer's queue,
+history and decisions are limited to complaints whose latest prediction
+named the department, or whose latest review sent them there. Low-confidence
+(below 0.65), unclassifiable and prediction-less complaints belong to the
+fallback department "Needs Manual Review", whose account triages them. A
+reviewer without a department sees every department; admins see everything
+but no longer record decisions. Nothing is dispatched: the department only
+determines who sees the complaint, using the department the routing table
+already named.
+
+One account per department, created once (passwords printed a single time;
+each account changes its own through "Change password"):
+
+```powershell
+cd complaint-routing-system\backend
+npm run users:create-department-reviewers
+```
+
+Usernames come from the departments' contact e-mails: `facilities`,
+`healthsafety`, `servicedesk` (the triage account for "Needs Manual Review"),
+`parks`, `police-nonemergency`, `publicworks`, `sanitation`, `parking`,
+`water`. Admin → Users shows and edits each account's department; per-person
+accounts for a department are created the same way with the department set.
 
 Rules: passwords are 12 to 128 characters and never equal the username; five
 failed logins for a username within 15 minutes block it for the rest of the
-window (429); users are never deleted, only deactivated; an admin cannot
-change their own role or deactivate themselves. Known limitation: logout is
+window (429); users are never deleted, only deactivated; nobody can change
+their own role or deactivate themselves. Known limitation: logout is
 client-side and a password change does not revoke tokens already issued (they
 expire within 8 hours); deactivation and role changes apply at once; changing
 `JWT_SECRET` signs everyone out. The backend stays bound to 127.0.0.1.
 
 The public API is documented in `contracts/openapi/backend.openapi.json`.
+
+### Complaint workflow and location
+
+1. **Public user** (`/complaints/new`, no account needed): describes the
+   problem; says where it is: "Use my current location" (the browser asks for
+   permission only then), "Pin it on the map" (click or tap, drag, place-name
+   search, or the keyboard: arrow keys and "Place pin at map centre"), or "Not
+   about a specific place"; confirms the location (map, approximate address,
+   coordinates, and the device's accuracy for an unmoved GPS fix); submits. A
+   refused or failed GPS request is explained and the map pin is offered;
+   nobody is forced to share their position. Retries and double clicks store
+   one complaint (`submission_key`). The receipt shows the reference, time and
+   location, never the model's suggestion.
+2. **System:** stores the complaint exactly as typed with the confirmed
+   location; the ML service suggests a category from the text only (the
+   location is never sent to the model); the existing routing table gives the
+   suggested department (below the 0.65 threshold: "Needs Manual Review").
+3. **Queue:** the complaint appears in that department's queue (`/review`,
+   "Awaiting review"), with its reference, location, suggested category and
+   department.
+4. **Department reviewer:** sees the text, the location on a map and the
+   suggestion, then confirms, corrects (another category; the table names the
+   department) or refers it (manual handling, listed under "Referred for
+   manual handling"). The machine never makes the final assignment. Each
+   decision is a new review row beside the unchanged prediction, and audited.
+
+**What is stored about the location.** Latitude and longitude (6 decimals),
+how it was given (`gps` or `map_pin`), the accuracy the browser reported for
+an unmoved GPS fix, and the address text the submitter confirmed (from
+OpenStreetMap, approximate, not verified). Nothing is invented: a pin has no
+accuracy, and a failed address lookup leaves the address empty. The location
+is checked again by the backend and the database (`database/migrations/005_complaint_location.sql`),
+is not in the audit details (only `location_source`) and is not in dataset
+exports.
+
+**GPS needs a secure page.** Browsers share the position only with `https://`
+pages or `http://localhost`. On a phone or another computer reaching this
+machine over the network by plain `http://`, "Use my current location" says so
+and the map pin still works; serve the frontend over HTTPS for GPS there.
+
+**Map tiles and address lookup.** The map tiles load in the browser from
+`NUXT_PUBLIC_MAP_TILE_URL` (default: the OpenStreetMap tile servers, which
+allow light use with the attribution shown on the map; use a tile provider
+you may use for production traffic). Address lookups go through the backend
+(`GET /api/geocode/*`, see `backend/src/geocoding/README.md`), which follows
+the Nominatim usage policy: one request at a time and at least 1.1 s apart,
+a 24-hour cache, an identifying `GEOCODER_USER_AGENT`, and searches only when
+the person presses Search (no autocomplete). `GEOCODER_URL=off` disables
+lookups; the map, GPS and pins keep working.
+
+**Upgrading an existing database.** Migrations 005 (complaint location and
+`submission_key`) and 006 (the `superadmin` role) only add columns and widen
+a CHECK: existing rows are unchanged. From `complaint-routing-system\backend`:
+`npm run db:status`, then `npm run db:migrate`. A backend running the new code
+against a database without 005 fails every submission until it is migrated.
+Then create the first super administrator (above): administrator accounts can
+from now on be changed only by a super administrator.
 
 Port 3001 is the backend default; if another program already uses it on your
 machine, set `PORT` in `backend/.env` and `NUXT_PUBLIC_API_BASE` in
@@ -226,13 +336,14 @@ service or the database.
 
 | Page | Who | What |
 |---|---|---|
-| `/complaints/new` | everyone | submit a complaint; the receipt shows the reference and time only, never the model's suggestion: nothing is routed until a staff member decides |
+| `/complaints/new` | everyone | submit a complaint in four steps (describe, location by GPS / map pin / none, confirm, submit); the receipt shows the reference, time and location, never the model's suggestion: nothing is routed until a staff member decides |
 | `/login` | everyone | sign in |
-| `/review` | reviewer, admin | the pending queue |
-| `/review/:id` | reviewer, admin | the complaint as typed, "Model suggestion (not yet routed)" with the labelled confidence and manual-review status, Confirm / Correct / Refer with "Will go to" from the routing table (or, on a blind complaint, the reviewer's own category / Refer), earlier reviews with the current outcome marked, and a warning when the complaint already has reviews; retry a missing classification; admins may reveal a blind-hidden suggestion, assign the complaint to blind labelling, and set label quality or exclude a review |
-| `/history` | reviewer, admin | the 500 most recent reviewed complaints, prediction and decision side by side, with label quality and exclusion |
-| `/dashboard` | reviewer, admin | queue and decision figures, override rate (the share of reviewed complaints where the reviewer changed the category or department), per-category bars, and how the decisions were made: with the model's suggestion visible, or as blind labels (independent labels that matched or differed from the hidden suggestion); no model-performance figure |
-| `/admin` | admin | users (create, edit, deactivate, reset password), the read-only departments and routing table, and Datasets (random blind sample, export, versions and download) |
+| `/review` | reviewer, admin, superadmin | "Awaiting review" and "Referred for manual handling", with reference, location, suggested category and department: a department reviewer's own department only; administrators see all, read-only |
+| `/review/:id` | reviewer, admin, superadmin | the complaint as typed, its location (map, address, coordinates, accuracy, link to OpenStreetMap), "Model suggestion (not yet routed)" with the labelled confidence and manual-review status, Confirm / Correct / Refer with "Will go to" from the routing table (or, on a blind complaint, the reviewer's own category / Refer), earlier reviews with the current outcome marked, and a warning when the complaint already has reviews; retry a missing classification. Admins get no decision form; they may reveal a blind-hidden suggestion, assign the complaint to blind labelling, and set label quality or exclude a review |
+| `/history` | reviewer, admin, superadmin | the 500 most recent reviewed complaints (a department reviewer's own department only), prediction and decision side by side, with label quality and exclusion |
+| `/dashboard` | reviewer, admin, superadmin | queue and decision figures, override rate (the share of reviewed complaints where the reviewer changed the category or department), per-category bars, and how the decisions were made: with the model's suggestion visible, or as blind labels (independent labels that matched or differed from the hidden suggestion); no model-performance figure |
+| `/admin` | admin, superadmin | users (create, edit, deactivate, reset password, a reviewer's department; admins manage public users and reviewers, superadmins also administrators), the read-only departments and routing table, and Datasets (random blind sample, export, versions and download) |
+| `/audit` | superadmin | the read-only audit trail, newest first, filterable by action or entity |
 | `/account/password` | any signed-in user | change the own password |
 
 Frontend tests: `npm test` (Vitest, API mocked), `npm run typecheck`,
@@ -267,15 +378,16 @@ Frontend tests: `npm test` (Vitest, API mocked), `npm run typecheck`,
 
 ### Frontend acceptance (owner checklist, in a browser, on the dev database)
 
-1. **Setup.** Create your own admin: `npm run users:create-admin -- --username <you> --display-name "<Your Name>"`. Start the ML service, the backend and the frontend. Sign in and change the password through "Change password".
-2. **Admin → Users.** Create a reviewer and a submitter. Deactivate the leftover test accounts `admin`, `smoke_admin`, `smoke_reviewer2`, `smoke_submitter2` and `smoke_reviewer_010136`. Confirm that you cannot change your own role.
-3. **Signed out, submit a complaint.** The receipt shows a reference and no suggestion.
-4. **As the reviewer.** The queue shows it. The review screen shows the text exactly, the suggestion, the confidence label, the department, "not yet routed" and the manual-review status. Correct it to another category: "Will go to" shows the table department, and after saving there is an Override chip.
+1. **Setup.** Apply migrations 005 and 006 (`npm run db:migrate`). Create your own super administrator: `npm run users:create-admin -- --username <you> --display-name "<Your Name>" --role superadmin`. Start the ML service, the backend and the frontend. Sign in and change the password through "Change password".
+2. **Admin → Users.** Create a reviewer and a submitter. Deactivate leftover test accounts (administrator accounts such as `admin` and `smoke_admin` need the super administrator). Confirm that you cannot change your own role, that an administrator is not offered "Administrator" when creating a user, and that super administrator accounts show "command-line tool only".
+3. **Signed out, submit a complaint.** Try "Use my current location" (allow, then once more with location blocked for the site: the message offers the map pin), pin a place on the map, search a place, and confirm: the address, coordinates and (GPS only) accuracy are shown. The receipt shows a reference, the location and no suggestion.
+4. **As the reviewer.** The queue shows it with its location and suggested department. The review screen shows the text exactly, the location on a map, the suggestion, the confidence label, the department, "not yet routed" and the manual-review status. Correct it to another category: "Will go to" shows the table department, and after saving there is an Override chip.
 5. **History** shows the prediction and the decision side by side. On the **Dashboard**, note the figures before step 4 and check afterwards that "corrected" went up by one and "pending" went down by one. The dev database already holds earlier test reviews, so compare before and after rather than expecting fixed numbers.
 6. **As the submitter,** Review, History, Dashboard and Admin are not reachable.
 7. **Sign out.** Protected pages redirect to sign-in.
 8. **Blind review (step 6).** As the admin, submit two complaints, then Admin → Datasets → sample 2. As the reviewer, open one: the suggestion is hidden, only "Choose the category yourself" and Refer are offered; save a label and check the message says whether it matched the model, and that the review shows as "Blind label (...)". Open a reviewed complaint and check the warning that saving adds another review.
-9. **Label quality and export (step 6).** As the admin, set one review to "Adjudicated" and exclude another with a reason (note the "cannot be undone" warning). Admin → Datasets → Create export: the summary shows the records and duplicate groups; "Download CSV" saves the file, and the excluded review is not in it.
+9. **Label quality and export (step 6).** As the admin, set one review to "Adjudicated" and exclude another with a reason (note the "cannot be undone" warning). Admin → Datasets → Create export: the summary shows the records and duplicate groups; "Download CSV" saves the file, and the excluded review is not in it (nor any location).
+10. **Refer and audit.** As the reviewer, refer a complaint: it leaves "Awaiting review" and appears under "Referred for manual handling". As the super administrator, open Audit: the submissions (with `location_source`), the decisions and the account changes are listed; as the administrator, Audit is not offered and `/audit` shows the 403 page.
 
 ### Tests and verification (read-only)
 

@@ -9,7 +9,8 @@
  * read it with `@CurrentActor()` and never touch the header.
  *
  *   @RequireActor()                   any active, logged-in user
- *   @RequireActor('reviewer','admin')  one of these roles
+ *   @RequireActor('reviewer','admin')  one of these roles; a superadmin satisfies any
+ *                                     route open to 'admin' (users/account-rules.ts)
  *   @OptionalActor()                  token optional; when present it must be valid
  *   (no decorator)                    public; no actor is resolved
  *
@@ -25,6 +26,7 @@ import { Reflector } from '@nestjs/core';
 import type { IncomingMessage } from 'node:http';
 
 import { TokenService } from '../auth/token.service';
+import { roleSatisfies } from '../users/account-rules';
 import { Actor, ActorRole, UsersRepository } from '../users/users.repository';
 import { ForbiddenError, UnauthenticatedError } from './errors';
 
@@ -82,8 +84,11 @@ export class ActorGuard implements CanActivate {
     const userId = this.tokens.verify(token);
     const account = await this.users.findById(userId);
     if (!account || !account.is_active) throw new UnauthenticatedError('unknown or inactive user');
-    const actor: Actor = { user_id: account.user_id, username: account.username, display_name: account.display_name, role: account.role };
-    if (policy.roles.length && !policy.roles.includes(actor.role)) {
+    const actor: Actor = {
+      user_id: account.user_id, username: account.username, display_name: account.display_name, role: account.role,
+      department_name: account.department_name ?? null,
+    };
+    if (policy.roles.length && !roleSatisfies(actor.role, policy.roles)) {
       throw new ForbiddenError(`role ${actor.role} is not allowed here; allowed: ${policy.roles.join(', ')}`);
     }
     request.actor = actor;

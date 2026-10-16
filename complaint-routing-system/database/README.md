@@ -36,7 +36,7 @@ Two roles and two databases (`local_setup.sql`):
 | Object | Purpose |
 |---|---|
 | role `complaints_owner` | owns both databases and every table; used **only** by the migration/seed runner and the database tests |
-| role `complaints` | the runtime role the backend connects with; least privilege, granted by the migration: SELECT/INSERT on the application tables, UPDATE of the three data-quality columns of `reviews`, SELECT on the reference tables; no DELETE, no TRUNCATE, nothing on `schema_migrations` |
+| role `complaints` | the runtime role the backend connects with; least privilege, granted by the migrations: SELECT/INSERT on the application tables, UPDATE of the three data-quality columns of `reviews` and of the account columns of `users` (including `department_name`, migration 004), SELECT on the reference tables; no DELETE, no TRUNCATE, nothing on `schema_migrations` |
 | database `complaints` | development database (`DATABASE_NAME`) |
 | database `complaints_test` | wiped and rebuilt by every `npm run test:db` run |
 

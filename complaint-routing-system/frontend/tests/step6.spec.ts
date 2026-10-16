@@ -131,15 +131,19 @@ describe('T14 review page', () => {
     expect(w.find('[data-testid="blind-chip"]').exists()).toBe(true);
   });
 
-  it('after an admin reveals a hidden suggestion, the page says the decision will not count as blind', async () => {
+  it('an admin can reveal a hidden suggestion but is never offered a decision (admins supervise; reviewers decide)', async () => {
     signIn('admin');
     fetch.on('GET', '/complaints/:id', (call: { query?: Record<string, unknown> }) => (call.query?.reveal ? record({ blind: true }) : blindRecord()));
     const w = await mountSuspended(ReviewPage, { route: `/review/${ID}` });
     await flush(30);
+    expect(w.find('[data-testid="admin-readonly"]').exists()).toBe(true);
+    expect(w.find('input[value="blind_label"]').exists()).toBe(false);
     await w.find('[data-testid="reveal"]').trigger('click');
     await flush(30);
-    expect(w.find('[data-testid="revealed-note"]').text()).toContain('will not count as a blind label');
-    expect(w.find('input[value="confirmed"]').exists()).toBe(true);
+    expect(fetch.requests('GET', `/complaints/${ID}`).some((c) => c.query?.reveal === 1)).toBe(true);
+    expect(w.text()).toContain('Road Infrastructure');
+    expect(w.find('input[value="confirmed"]').exists()).toBe(false);
+    expect(w.find('[data-testid="send-decision"]').exists()).toBe(false);
   });
 
   it('label quality and exclusion: admin controls only; exclusion needs a reason and warns it cannot be undone', async () => {

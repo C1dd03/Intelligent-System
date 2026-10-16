@@ -6,13 +6,19 @@ with the write it describes.
 
 | Action | Entity | Details |
 |---|---|---|
-| `complaint.submitted` | complaint | `{ channel }` |
+| `complaint.submitted` | complaint | `{ channel, location_source }` (`gps`, `map_pin` or null; never the coordinates) |
 | `prediction.recorded` | prediction | `{ complaint_id, model_version, predicted_category, needs_manual_review }` |
 | `prediction.failed` | complaint | `{ reason, message }` |
 | `review.recorded` | review | `{ complaint_id, prediction_id, decision, final_category, override }` |
 
 `details` never contains `raw_text`, `normalized_text` or `model_input_text`
-(the service refuses those keys). No update, delete or read endpoint in this
-step; a read endpoint may come with the dashboard.
+(the service refuses those keys). No update or delete endpoint.
+
+**Read endpoint (superadmin only).** `GET /api/audit` (`audit-trail.controller.ts`)
+returns the trail newest first, with the acting account's username. Query:
+`limit` 1..500 (default 100), `action` (exact, e.g. `user.updated`), `entity_id`
+(exact), `before` (a time), and `before_id` for paging (the last `audit_id` of
+the previous page; exact even when several entries share a timestamp). Admins,
+reviewers and submitters get 403, anonymous callers 401.
 
 Must not: retrain or modify the model, change categories or routing rules, or route automatically.

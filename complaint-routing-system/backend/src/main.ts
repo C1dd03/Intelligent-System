@@ -39,6 +39,7 @@ async function bootstrap(): Promise<void> {
     jwtSecret: '',
     database: config.get<AppConfig['database']>('database')!,
     exportsDir: config.get<string>('exportsDir')!,
+    geocoder: config.get<AppConfig['geocoder']>('geocoder')!,
   };
   // eslint-disable-next-line no-console
   console.log('backend listening', JSON.stringify(describeConfig(resolved)));

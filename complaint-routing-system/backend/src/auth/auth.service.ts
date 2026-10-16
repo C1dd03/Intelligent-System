@@ -53,7 +53,10 @@ export class AuthService {
     await this.audit.record(this.db, {
       actorUserId: account.user_id, action: 'auth.login_succeeded', entityType: 'user', entityId: account.user_id, details: {},
     });
-    const actor: Actor = { user_id: account.user_id, username: account.username, display_name: account.display_name, role: account.role };
+    const actor: Actor = {
+      user_id: account.user_id, username: account.username, display_name: account.display_name, role: account.role,
+      department_name: account.department_name ?? null,
+    };
     return { ...this.tokens.sign(account.user_id), user: actor };
   }
 

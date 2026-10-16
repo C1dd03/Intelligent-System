@@ -33,8 +33,13 @@ export type CreateExport = Schemas['CreateExportDto'];
 export type ExportManifest = Schemas['ExportManifestDto'];
 export type DatasetVersion = Schemas['DatasetVersionDto'];
 export type SampleResult = Schemas['SampleResultDto'];
+export type ComplaintLocation = Schemas['ComplaintLocationDto'];
+export type PlaceResult = Schemas['PlaceResultDto'];
+export type ReverseResult = Schemas['ReverseResultDto'];
+export type AuditEntry = Schemas['AuditEntryDto'];
 
 /** What a reviewer can send; blind_label is stored as confirmed or corrected with suggestion_shown = false. */
 export type Decision = 'confirmed' | 'corrected' | 'referred' | 'blind_label';
 export type LabelQuality = 'single_review' | 'double_review' | 'adjudicated';
-export type ComplaintStatus = 'pending' | 'reviewed' | 'all';
+/** referred = the latest decision sent it to the fallback department for manual handling. */
+export type ComplaintStatus = 'pending' | 'reviewed' | 'referred' | 'all';

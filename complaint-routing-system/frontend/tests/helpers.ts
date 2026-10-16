@@ -78,9 +78,12 @@ export function blobHttpError(status: number, body: string, type = 'application/
 export const networkError = (): Error => Object.assign(new Error('fetch failed'), { code: 'ECONNREFUSED' });
 
 export const USERS: Record<string, Actor> = {
-  submitter: { user_id: '11111111-1111-4111-8111-111111111111', username: 'sub1', display_name: 'Sub One', role: 'submitter' },
-  reviewer: { user_id: '22222222-2222-4222-8222-222222222222', username: 'rev1', display_name: 'Rev One', role: 'reviewer' },
-  admin: { user_id: '33333333-3333-4333-8333-333333333333', username: 'adm1', display_name: 'Adm One', role: 'admin' },
+  submitter: { user_id: '11111111-1111-4111-8111-111111111111', username: 'sub1', display_name: 'Sub One', role: 'submitter', department_name: null },
+  reviewer: { user_id: '22222222-2222-4222-8222-222222222222', username: 'rev1', display_name: 'Rev One', role: 'reviewer', department_name: null },
+  admin: { user_id: '33333333-3333-4333-8333-333333333333', username: 'adm1', display_name: 'Adm One', role: 'admin', department_name: null },
+  superadmin: { user_id: '55555555-5555-4555-8555-555555555555', username: 'super1', display_name: 'Super One', role: 'superadmin', department_name: null },
+  /** a reviewer scoped to one department (sees and decides its complaints only) */
+  sanitation: { user_id: '44444444-4444-4444-8444-444444444444', username: 'sanitation', display_name: 'Sanitation Department', role: 'reviewer', department_name: 'Sanitation Department' },
 };
 
 export const loginResult = (user: Actor): LoginResult => ({ access_token: `token-${user.role}`, token_type: 'Bearer', expires_in: 28800, user });
@@ -153,7 +156,7 @@ export function record(overrides: Record<string, unknown> = {}, predictionOverri
   return {
     complaint: {
       complaint_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', submitted_at_utc: '2026-09-27T11:59:00.000Z', channel: 'web', raw_text: POTHOLE,
-      structured: null, pii_flag: false, created_at_utc: '2026-09-27T11:59:00.000Z',
+      structured: null, pii_flag: false, created_at_utc: '2026-09-27T11:59:00.000Z', location: null,
     },
     blind: false,
     prediction_withheld: false,

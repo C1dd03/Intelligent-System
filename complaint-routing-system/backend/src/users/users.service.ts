@@ -1,7 +1,18 @@
 /**
  * Admin user management (decision F3): create, update (display name, role,
- * active flag), reset password. No deletion. An admin cannot change their own
- * role or deactivate themselves, so one active admin always remains.
+ * active flag, department), reset password. No deletion. Nobody can change
+ * their own role or deactivate themselves, so one active administrator always
+ * remains.
+ *
+ * Who manages whom (migration 006, account-rules.ts): admins manage submitter
+ * and reviewer accounts; superadmins also manage admin accounts; superadmin
+ * accounts are handled by the command-line tool only. Changing one's own
+ * display name or resetting one's own password is always allowed.
+ *
+ * Department scoping: only a reviewer may carry a department, and it must be
+ * one of the seeded departments (the fallback "Needs Manual Review" included:
+ * its reviewers triage what the model could not route). Changing a scoped
+ * reviewer to another role clears the department in the same write.
  */
 import { Injectable } from '@nestjs/common';
 
@@ -10,30 +21,45 @@ import { checkDisplayName, checkPassword, checkUsername } from '../auth/password
 import { hashPassword } from '../auth/password';
 import { ConflictError, NotFoundError, ValidationError } from '../common/errors';
 import { DatabaseService } from '../database/database.service';
+import { RoutingService } from '../routing/routing.service';
+import { assertCanManage } from './account-rules';
 import { Actor, ActorRole, ROLES, UserPatch, UsersRepository, UserView } from './users.repository';
 
 export const SELF_CHANGE_MESSAGE = 'admins cannot change their own role or deactivate themselves';
+export const DEPARTMENT_REVIEWER_ONLY = 'department_name applies to reviewers only';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly db: DatabaseService, private readonly users: UsersRepository, private readonly audit: AuditService) {}
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly users: UsersRepository,
+    private readonly routing: RoutingService,
+    private readonly audit: AuditService,
+  ) {}
 
   list(): Promise<UserView[]> {
     return this.users.list();
   }
 
-  async create(admin: Actor, input: { username: unknown; display_name: unknown; role: unknown; password: unknown }): Promise<UserView> {
+  async create(
+    admin: Actor, input: { username: unknown; display_name: unknown; role: unknown; password: unknown; department_name?: unknown },
+  ): Promise<UserView> {
     const username = checkUsername(input.username);
     const displayName = checkDisplayName(input.display_name);
     const role = checkRole(input.role);
+    assertCanManage(admin.role, null, role);
     const password = checkPassword(input.password, username);
+    const departmentName = await this.checkDepartment(input.department_name ?? null, role);
     if (await this.users.findByUsername(username)) throw new ConflictError('username already exists');
     const passwordHash = await hashPassword(password);
     try {
       return await this.db.withTransaction(async (client) => {
-        const user = await this.users.create(client, { username, display_name: displayName, role, password_hash: passwordHash });
+        const user = await this.users.create(client, {
+          username, display_name: displayName, role, password_hash: passwordHash, department_name: departmentName,
+        });
         await this.audit.record(client, {
-          actorUserId: admin.user_id, action: 'user.created', entityType: 'user', entityId: user.user_id, details: { role },
+          actorUserId: admin.user_id, action: 'user.created', entityType: 'user', entityId: user.user_id,
+          details: { role, department_name: departmentName },
         });
         return user;
       });
@@ -43,7 +69,9 @@ export class UsersService {
     }
   }
 
-  async update(admin: Actor, userId: string, patch: { display_name?: unknown; role?: unknown; is_active?: unknown }): Promise<UserView> {
+  async update(
+    admin: Actor, userId: string, patch: { display_name?: unknown; role?: unknown; is_active?: unknown; department_name?: unknown },
+  ): Promise<UserView> {
     const changes: UserPatch = {};
     if (patch.display_name !== undefined) changes.display_name = checkDisplayName(patch.display_name);
     if (patch.role !== undefined) changes.role = checkRole(patch.role);
@@ -51,11 +79,26 @@ export class UsersService {
       if (typeof patch.is_active !== 'boolean') throw new ValidationError('is_active must be a boolean');
       changes.is_active = patch.is_active;
     }
-    if (!Object.keys(changes).length) throw new ValidationError('no fields to update');
+    if (patch.department_name !== undefined && !(patch.department_name === null || typeof patch.department_name === 'string')) {
+      throw new ValidationError('department_name must be a department name or null');
+    }
+    if (patch.department_name === undefined && !Object.keys(changes).length) throw new ValidationError('no fields to update');
     if (userId === admin.user_id && (changes.role !== undefined || changes.is_active !== undefined)) {
       throw new ValidationError(SELF_CHANGE_MESSAGE);
     }
-    if (!(await this.users.findById(userId))) throw new NotFoundError('unknown user');
+    const current = await this.users.findById(userId);
+    if (!current) throw new NotFoundError('unknown user');
+    const ownDisplayNameOnly = userId === admin.user_id && Object.keys(changes).every((k) => k === 'display_name')
+      && patch.department_name === undefined;
+    if (!ownDisplayNameOnly) assertCanManage(admin.role, current.role, changes.role ?? current.role);
+
+    // the department is checked against the role the user will have after this write
+    const nextRole = changes.role ?? current.role;
+    if (patch.department_name !== undefined) {
+      changes.department_name = await this.checkDepartment(patch.department_name, nextRole);
+    } else if (nextRole !== 'reviewer' && current.department_name) {
+      changes.department_name = null;
+    }
 
     return this.db.withTransaction(async (client) => {
       const user = await this.users.update(client, userId, changes);
@@ -63,6 +106,7 @@ export class UsersService {
       const details: Record<string, unknown> = { changed: Object.keys(changes) };
       if (changes.role !== undefined) details.role = changes.role;
       if (changes.is_active !== undefined) details.is_active = changes.is_active;
+      if (changes.department_name !== undefined) details.department_name = changes.department_name;
       await this.audit.record(client, { actorUserId: admin.user_id, action: 'user.updated', entityType: 'user', entityId: userId, details });
       return user;
     });
@@ -71,12 +115,25 @@ export class UsersService {
   async resetPassword(admin: Actor, userId: string, newPassword: unknown): Promise<void> {
     const user = await this.users.findById(userId);
     if (!user) throw new NotFoundError('unknown user');
+    if (userId !== admin.user_id) assertCanManage(admin.role, user.role, user.role);
     const password = checkPassword(newPassword, user.username);
     const hash = await hashPassword(password);
     await this.db.withTransaction(async (client) => {
       await this.users.setPasswordHash(client, userId, hash);
       await this.audit.record(client, { actorUserId: admin.user_id, action: 'user.password_reset', entityType: 'user', entityId: userId, details: {} });
     });
+  }
+
+  /** Null passes for every role; a name must be a seeded department and the role must be reviewer. */
+  private async checkDepartment(value: unknown, role: ActorRole): Promise<string | null> {
+    if (value === null) return null;
+    if (typeof value !== 'string' || !/\S/.test(value)) throw new ValidationError('department_name must be a department name or null');
+    if (role !== 'reviewer') throw new ValidationError(DEPARTMENT_REVIEWER_ONLY);
+    const table = await this.routing.snapshot();
+    if (!table.departments.some((d) => d.name === value)) {
+      throw new ValidationError(`unknown department '${value}'; known: ${table.departments.map((d) => `'${d.name}'`).join(', ')}`);
+    }
+    return value;
   }
 }
 

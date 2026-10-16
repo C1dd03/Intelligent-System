@@ -41,13 +41,17 @@ export class ReviewsController {
 
   @Post()
   @HttpCode(201)
-  @RequireActor('reviewer', 'admin')
+  @RequireActor('reviewer')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token\'s user.' })
+  @ApiOperation({
+    summary: 'Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token\'s user.',
+    description: 'Reviewers only: admins supervise (history, dashboard, data quality) and do not decide. A reviewer scoped to a department '
+      + 'may decide only complaints inside that department (403 otherwise); correcting to a category of another department is allowed and recorded.',
+  })
   @ApiCreatedResponse({ type: ComplaintRecordDto, description: 'the record with the prediction revealed' })
   @ApiBadRequestResponse({ description: 'the oracle messages of store.add_review (e.g. corrected category equals the prediction; use confirmed) and the blind-labelling rules' })
   @ApiUnauthorizedResponse()
-  @ApiForbiddenResponse({ description: 'reviewer or admin only' })
+  @ApiForbiddenResponse({ description: 'reviewer only; a department reviewer outside their department' })
   @ApiNotFoundResponse()
   @ApiConflictResponse({ description: 'complaint has no prediction to review' })
   create(

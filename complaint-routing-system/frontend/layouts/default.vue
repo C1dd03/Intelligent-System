@@ -15,7 +15,7 @@
           </v-btn>
         </template>
         <v-list density="compact" min-width="220">
-          <v-list-item :title="auth.user.display_name" :subtitle="`${auth.user.username} · ${auth.user.role}`" />
+          <v-list-item :title="auth.user.display_name" :subtitle="userSubtitle" data-testid="user-subtitle" />
           <v-divider />
           <v-list-item to="/account/password" :prepend-icon="mdiKeyOutline" title="Change password" />
           <v-list-item :prepend-icon="mdiLogout" title="Sign out" @click="signOut" />
@@ -42,23 +42,32 @@
 <script setup lang="ts">
 import {
   mdiAccountCircleOutline, mdiChartBoxOutline, mdiClipboardCheckOutline, mdiCogOutline, mdiHistory, mdiKeyOutline, mdiLogin, mdiLogout,
-  mdiMessagePlusOutline,
+  mdiMessagePlusOutline, mdiShieldSearch,
 } from '@mdi/js';
+
+import { isAdministrator, type Role, ROLE_LABELS } from '~/utils/policy';
 
 const auth = useAuthStore();
 const drawer = ref(false);
 
 const navItems = computed(() => {
   const role = auth.role;
-  const staff = role === 'reviewer' || role === 'admin';
+  const staff = role === 'reviewer' || isAdministrator(role);
   const items = [{ to: '/complaints/new', label: 'Submit', icon: mdiMessagePlusOutline }];
   if (staff) {
     items.push({ to: '/review', label: 'Review', icon: mdiClipboardCheckOutline });
     items.push({ to: '/history', label: 'History', icon: mdiHistory });
     items.push({ to: '/dashboard', label: 'Dashboard', icon: mdiChartBoxOutline });
   }
-  if (role === 'admin') items.push({ to: '/admin', label: 'Admin', icon: mdiCogOutline });
+  if (isAdministrator(role)) items.push({ to: '/admin', label: 'Admin', icon: mdiCogOutline });
+  if (role === 'superadmin') items.push({ to: '/audit', label: 'Audit', icon: mdiShieldSearch });
   return items;
+});
+
+const userSubtitle = computed(() => {
+  const u = auth.user;
+  if (!u) return '';
+  return [u.username, ROLE_LABELS[u.role as Role] ?? u.role, u.department_name].filter(Boolean).join(' · ');
 });
 
 async function signOut(): Promise<void> {

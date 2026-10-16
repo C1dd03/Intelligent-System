@@ -17,6 +17,7 @@ describe('authentication and access (roadmap step 4)', () => {
   let submitter: LoginUser;
   let reviewer: LoginUser;
   let admin: LoginUser;
+  let superadmin: LoginUser;
   let inactive: LoginUser;
   let noPassword: string;
 
@@ -41,6 +42,7 @@ describe('authentication and access (roadmap step 4)', () => {
     submitter = await createLoginUser(runtime, 'submitter');
     reviewer = await createLoginUser(runtime, 'reviewer');
     admin = await createLoginUser(runtime, 'admin');
+    superadmin = await createLoginUser(runtime, 'superadmin');
     inactive = await createLoginUser(runtime, 'reviewer');
     await runtime.query('UPDATE users SET is_active = false WHERE user_id = $1', [inactive.user_id]);
     noPassword = await insertUser(runtime, 'reviewer');
@@ -61,7 +63,7 @@ describe('authentication and access (roadmap step 4)', () => {
     const res = await login(reviewer.username, reviewer.password);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ token_type: 'Bearer', expires_in: 28800 });
-    expect(res.body.user).toEqual({ user_id: reviewer.user_id, username: reviewer.username, display_name: 'Test reviewer', role: 'reviewer' });
+    expect(res.body.user).toEqual({ user_id: reviewer.user_id, username: reviewer.username, display_name: 'Test reviewer', role: 'reviewer', department_name: null });
     expect(JSON.stringify(res.body)).not.toMatch(/scrypt|password/);
     const me = await t.http.get('/api/auth/me').set('Authorization', `Bearer ${res.body.access_token}`);
     expect(me.status).toBe(200);
@@ -149,29 +151,34 @@ describe('authentication and access (roadmap step 4)', () => {
     expect(refused.status).toBe(403);
   });
 
-  it('B6: the access matrix (F4) for anonymous, submitter, reviewer and admin', async () => {
+  it('B6: the access matrix (F4) for anonymous, submitter, reviewer, admin and superadmin', async () => {
     const id = await submitPothole();
     const callers: Array<[string, string | null]> = [
       ['anonymous', null], ['submitter', await tokenOf(submitter)], ['reviewer', await tokenOf(reviewer)], ['admin', await tokenOf(admin)],
+      ['superadmin', await tokenOf(superadmin)],
     ];
     const rows: Array<[string, string, unknown, number[]]> = [
-      ['GET', '/api/health', undefined, [200, 200, 200, 200]],
-      ['GET', '/api/ready', undefined, [200, 200, 200, 200]],
-      ['GET', '/api/categories', undefined, [200, 200, 200, 200]],
-      ['GET', '/api/departments', undefined, [200, 200, 200, 200]],
-      ['POST', '/api/auth/login', { username: submitter.username, password: submitter.password }, [200, 200, 200, 200]],
-      ['POST', '/api/complaints', { text: POTHOLE }, [201, 201, 201, 201]],
-      ['GET', '/api/auth/me', undefined, [401, 200, 200, 200]],
-      ['POST', '/api/auth/password', { current_password: 'wrong-current-password', new_password: 'another valid password' }, [401, 400, 400, 400]],
-      ['GET', '/api/complaints', undefined, [401, 403, 200, 200]],
-      ['GET', `/api/complaints/${id}`, undefined, [401, 403, 200, 200]],
-      ['GET', `/api/complaints/${id}?reveal=1`, undefined, [401, 403, 403, 200]],
-      ['POST', `/api/complaints/${id}/prediction`, undefined, [401, 403, 409, 409]],
-      ['POST', `/api/complaints/${id}/reviews`, { decision: 'confirmed' }, [401, 403, 201, 201]],
-      ['GET', '/api/users', undefined, [401, 403, 403, 200]],
-      ['POST', '/api/users', {}, [401, 403, 403, 400]],
-      ['PATCH', `/api/users/${submitter.user_id}`, { display_name: 'Renamed Submitter' }, [401, 403, 403, 200]],
-      ['POST', `/api/users/${submitter.user_id}/password`, { new_password: 'a brand new password' }, [401, 403, 403, 204]],
+      ['GET', '/api/health', undefined, [200, 200, 200, 200, 200]],
+      ['GET', '/api/ready', undefined, [200, 200, 200, 200, 200]],
+      ['GET', '/api/categories', undefined, [200, 200, 200, 200, 200]],
+      ['GET', '/api/departments', undefined, [200, 200, 200, 200, 200]],
+      ['GET', '/api/geocode/reverse?lat=14.5&lng=121', undefined, [503, 503, 503, 503, 503]],   // public; lookups are off in tests
+      ['POST', '/api/auth/login', { username: submitter.username, password: submitter.password }, [200, 200, 200, 200, 200]],
+      ['POST', '/api/complaints', { text: POTHOLE }, [201, 201, 201, 201, 201]],
+      ['GET', '/api/auth/me', undefined, [401, 200, 200, 200, 200]],
+      ['POST', '/api/auth/password', { current_password: 'wrong-current-password', new_password: 'another valid password' }, [401, 400, 400, 400, 400]],
+      ['GET', '/api/complaints', undefined, [401, 403, 200, 200, 200]],
+      ['GET', `/api/complaints/${id}`, undefined, [401, 403, 200, 200, 200]],
+      ['GET', `/api/complaints/${id}?reveal=1`, undefined, [401, 403, 403, 200, 200]],
+      ['POST', `/api/complaints/${id}/prediction`, undefined, [401, 403, 409, 409, 409]],
+      // admins and superadmins supervise; only reviewers decide
+      ['POST', `/api/complaints/${id}/reviews`, { decision: 'confirmed' }, [401, 403, 201, 403, 403]],
+      ['GET', '/api/datasets', undefined, [401, 403, 403, 200, 200]],
+      ['GET', '/api/audit', undefined, [401, 403, 403, 403, 200]],
+      ['GET', '/api/users', undefined, [401, 403, 403, 200, 200]],
+      ['POST', '/api/users', {}, [401, 403, 403, 400, 400]],
+      ['PATCH', `/api/users/${submitter.user_id}`, { display_name: 'Renamed Submitter' }, [401, 403, 403, 200, 200]],
+      ['POST', `/api/users/${submitter.user_id}/password`, { new_password: 'a brand new password' }, [401, 403, 403, 204, 204]],
     ];
     const observed: string[] = [];
     const expected: string[] = [];

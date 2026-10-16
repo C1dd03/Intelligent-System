@@ -2,75 +2,12 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AdminPage from '~/pages/admin/index.vue';
-import SubmitPage from '~/pages/complaints/new.vue';
 import DashboardPage from '~/pages/dashboard/index.vue';
-import { CATEGORIES, DEPARTMENTS, FetchStub, flush, httpError, record, signIn, signOut, USERS } from './helpers';
+import { CATEGORIES, DEPARTMENTS, FetchStub, flush, httpError, signIn, USERS } from './helpers';
 
 mockNuxtImport('navigateTo', () => vi.fn());
 
-const setText = async (w: { find: (s: string) => { setValue: (v: string) => Promise<void> } }, text: string) => {
-  await w.find('textarea').setValue(text);
-  await flush();
-};
-
-describe('T9 submit page', () => {
-  let fetch: FetchStub;
-  beforeEach(() => {
-    signOut();
-    fetch = new FetchStub().install();
-  });
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('disables the button for blank text and for 5001 code points, and counts code points', async () => {
-    const w = await mountSuspended(SubmitPage);
-    const button = () => w.find('[data-testid="submit"]').element as HTMLButtonElement;
-    expect(button().disabled).toBe(true);
-    await setText(w, '   \n');
-    expect(button().disabled).toBe(true);
-    await setText(w, '\u{1F6A7}'.repeat(5000));
-    expect(w.find('[data-testid="counter"]').text()).toBe('5000 / 5000 characters');
-    expect(button().disabled).toBe(false);
-    await setText(w, '\u{1F6A7}'.repeat(5001));
-    expect(w.find('[data-testid="counter"]').text()).toBe('5001 / 5000 characters');
-    expect(button().disabled).toBe(true);
-  });
-
-  it('sends the text exactly as typed and shows a receipt without any suggestion', async () => {
-    const text = '  Garbage has NOT been collected!!  ';
-    fetch.on('POST', '/complaints', () => ({ ...record({}, { predicted_category: 'Waste & Sanitation', predicted_department: 'Sanitation Department', confidence: 0.9356 }), prediction_error: null }));
-    const w = await mountSuspended(SubmitPage);
-    await setText(w, text);
-    await w.find('form').trigger('submit');
-    await flush(20);
-    expect(fetch.requests('POST', '/complaints')).toHaveLength(1);
-    expect(fetch.requests('POST', '/complaints')[0].body).toEqual({ text, channel: 'web' });
-    expect(fetch.requests('POST', '/complaints')[0].headers.Authorization).toBeUndefined();
-    const receipt = w.find('[data-testid="receipt"]');
-    expect(receipt.exists()).toBe(true);
-    expect(receipt.text()).toContain('Received — a staff member will review it.');
-    expect(w.find('[data-testid="receipt-ref"]').text()).toBe('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
-    const html = w.html();
-    for (const forbidden of ['Waste & Sanitation', 'Sanitation Department', '0.9356', '93.6', 'Road Infrastructure', 'Public Works', 'confidence']) {
-      expect(html).not.toContain(forbidden);
-    }
-  });
-
-  it('a 400 shows the backend messages and a prediction_error still yields the receipt', async () => {
-    fetch.on('POST', '/complaints', () => { throw httpError(400, ['text must be a string'], 'Bad Request'); });
-    const w = await mountSuspended(SubmitPage);
-    await setText(w, 'a real complaint');
-    await w.find('form').trigger('submit');
-    await flush(20);
-    expect(w.text()).toContain('text must be a string');
-    expect(w.find('[data-testid="receipt"]').exists()).toBe(false);
-
-    fetch.on('POST', '/complaints', () => ({ ...record({}, null), prediction_error: { reason: 'unavailable', message: 'ML service unreachable' } }));
-    await w.find('form').trigger('submit');
-    await flush(20);
-    expect(w.find('[data-testid="receipt"]').exists()).toBe(true);
-    expect(w.html()).not.toContain('unreachable');
-  });
-});
+// T9 (the submit page) is in submit-flow.spec.ts
 
 describe('T10 admin users', () => {
   let fetch: FetchStub;

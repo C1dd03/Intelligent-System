@@ -119,7 +119,7 @@ describe('blind labelling API', () => {
     expect(res.body.latest_review.suggestion_shown).toBe(false);
   });
 
-  it('Issue B: an admin who revealed the suggestion before deciding is recorded with suggestion_shown = true and cannot blind-label', async () => {
+  it('Issue B: an admin may reveal the suggestion (audited) but never decides: blind_label and confirmed by the admin are 403', async () => {
     const rec = await submit();
     const id = rec.complaint.complaint_id;
     await assign(id);
@@ -129,14 +129,13 @@ describe('blind labelling API', () => {
     const [reveal] = await audits('prediction.revealed', id);
     expect(reveal).toMatchObject({ actor_user_id: admin, entity_type: 'complaint', details: { prediction_id: rec.prediction.prediction_id } });
 
-    const refused = await review(id, { decision: 'blind_label', final_category: 'Road Infrastructure' }, admin);
-    expect(refused.status).toBe(400);
-    expect(refused.body.message).toBe(BLIND_LABEL_AFTER_REVEAL);
-    const res = await review(id, { decision: 'confirmed' }, admin);
-    expect(res.status).toBe(201);
-    expect(res.body.latest_review).toMatchObject({ decision: 'confirmed', reviewer_id: admin, suggestion_shown: true });
-    const [audit] = await audits('review.recorded', res.body.latest_review.review_id);
-    expect(audit.details).toMatchObject({ requested_decision: 'confirmed', suggestion_shown: true });
+    for (const body of [{ decision: 'blind_label', final_category: 'Road Infrastructure' }, { decision: 'confirmed' }]) {
+      const refused = await review(id, body, admin);
+      expect(refused.status).toBe(403);
+    }
+    expect(Number((await runtime.query('SELECT count(*)::int AS n FROM reviews WHERE complaint_id = $1', [id])).rows[0].n)).toBe(0);
+    // the reveal rule itself (a revealer cannot blind-label) is covered by resolve-blind-decision.spec.ts
+    expect(typeof BLIND_LABEL_AFTER_REVEAL).toBe('string');
   });
 
   it('Issue B: a reveal is audited only when something was withheld', async () => {

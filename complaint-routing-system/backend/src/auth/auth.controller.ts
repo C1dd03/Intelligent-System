@@ -23,7 +23,9 @@ export class ActorDto {
   @ApiProperty({ format: 'uuid' }) user_id!: string;
   @ApiProperty() username!: string;
   @ApiProperty() display_name!: string;
-  @ApiProperty({ enum: ['submitter', 'reviewer', 'admin'] }) role!: string;
+  @ApiProperty({ enum: ['submitter', 'reviewer', 'admin', 'superadmin'] }) role!: string;
+  @ApiProperty({ type: String, nullable: true, description: 'the department a reviewer is scoped to (sees and decides its complaints only); null for admins, submitters and unscoped reviewers' })
+  department_name!: string | null;
 }
 
 export class LoginResultDto {

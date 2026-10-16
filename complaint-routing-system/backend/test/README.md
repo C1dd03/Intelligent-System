@@ -24,7 +24,10 @@ Two suites:
 | `datasets/duplicates.spec.ts` | step 6 U1: `textHash` and `duplicateGroups` equal `test/fixtures/duplicate-groups.json` (written by `scripts/export_duplicate_fixture.py` from the reference `src/feedback/dataset.py`) for every text; the threshold, chain and empty-text cases |
 | `datasets/csv.spec.ts` | step 6 U2: quoting, null, `True`/`False`, header order, no BOM, `\n`; Python `json.dumps` formatting of `structured` |
 | `reviews/resolve-blind-decision.spec.ts` | step 6 U3: every blind-labelling rule and message; `suggestion_shown` for a reviewer who revealed the suggestion (Issue B) |
-| `config/configuration.spec.ts` (U4) | step 6: the `EXPORTS_DIR` default (`%LOCALAPPDATA%\ComplaintRouting\exports`, with a home-folder fallback, never inside the repository) and override |
+| `config/configuration.spec.ts` (U4) | step 6: the `EXPORTS_DIR` default (`%LOCALAPPDATA%\ComplaintRouting\exports`, with a home-folder fallback, never inside the repository) and override; the geocoder default (Nominatim, identifying User-Agent), `GEOCODER_URL` / `GEOCODER_USER_AGENT` overrides, `off` |
+| `complaints/location.spec.ts` | the location rules: ranges and bounds, 6-decimal and 0.1 m rounding, unknown fields, source, accuracy only with `gps`, label limits in characters; `sameLocation` |
+| `users/account-rules.spec.ts` | the role hierarchy (`roleSatisfies`: superadmin passes admin routes, never reviewer-only ones) and who may manage whom (`assertCanManage`: admins submitters and reviewers, superadmins also admins, superadmin accounts CLI only) |
+| `geocoding/geocoding.service.spec.ts` | coordinate and query validation before any lookup; disabled → 503 without a call; the identifying User-Agent and parameters; well-formed results only (at most 5); 502 / 429 mapping; 24 h cache, failures not cached; identical questions share one call; calls at least 1.1 s apart and a queue over 8 s refused (fake timers, stubbed `fetch`: no public service) |
 
 ## Database and HTTP tests (`npm run test:db`)
 
@@ -37,7 +40,7 @@ the database is unreachable.
 `test/database/*.db-spec.ts` (step 2): migration ledger, seeds, immutability
 triggers, privileges, constraints; `credentials.db-spec.ts` (step 4, B13):
 migration 002 columns, the runtime role's column-level UPDATE grant, denied
-DELETE/TRUNCATE and the scrypt CHECK.
+DELETE/TRUNCATE and the scrypt CHECK; the migration ledger lists 001 to 006.
 
 `test/api/*.db-spec.ts` (steps 3-6) run the real Nest application
 (`test/api/app.ts`: `AppModule` with the pool pointed at the test database as
@@ -45,7 +48,8 @@ the runtime role, the ML base URL pointed at `test/api/ml-stub.ts`, an
 in-process ML server whose answers each test programs and which records every
 request, `AUTH_SECRET` replaced by a fixed test secret, and `EXPORTS_DIR_PATH`
 pointed at a fresh temporary directory, removed again by `close()`, so no test
-writes an export into the repository or leaves a folder behind). Callers
+writes an export into the repository or leaves a folder behind; address
+lookups are off, or point at a test's own stub, never the public service). Callers
 authenticate with `Authorization: Bearer <token>`; `createLoginUser` makes a
 user with a known password and `t.bearer(userId)` signs a token:
 
@@ -57,5 +61,7 @@ user with a known password and `t.bearer(userId)` signs a token:
 | `datasets.db-spec.ts` | step 6 E1 the reference export scenario (v001, 3 rows, referred counted, duplicate groups, SHA-256, members, v002, listing); E2 `min_label_quality`, `blind_only`, latest review wins, prediction fields from the reviewed prediction; E6 label quality and one-way exclusion (400/403/404/409); E7 hash-checked download (403, 404, modified 409, deleted 409); E8 concurrent exports; E9 audit rows and no complaint text; E10 runtime role, no ML call; E11 the manifest is served only when it matches `manifest_sha256` (valid 200; modified, missing and pre-003 unverifiable 409), every failed check audited as `dataset.integrity_failed` without paths; E12 an export directory that cannot be created is a 503 naming no path and records nothing |
 | `dashboard.db-spec.ts` | D1 empty; D2 latest review wins, exclusions; D3 per-category counts; D4 access; D5 no complaint text; D6 blind labels (matched / differed / referred) apart from decisions with the suggestion visible, a blind label followed by a visible review counted only as the latter, `decisions` = the sum of both |
 | `service.db-spec.ts` | A16 categories and departments equal `routing.snapshot.json`; A18 health and readiness (manifest match, mismatch 503, ML down 503); A20 the full flow over HTTP |
-| `auth.db-spec.ts` | B1 login and `/api/auth/me`; B2 identical 401 for every failure with audit reasons; B3 rate limit 429; B4 `X-Actor-Id` grants nothing; B5 expired/tampered/foreign tokens, deactivation and demotion apply at once; B6 the access matrix for anonymous, submitter, reviewer, admin; B7 anonymous vs authenticated submission; B8 `reveal=1` admin-only; B9 `reviewer_id` is the token user; B11 password change; B14 CORS preflight allows `Authorization` |
-| `users.db-spec.ts` | B10 admin user management (create, validate, list, update, self-protection, reset, 403 for non-admins, audit without secrets); B12 `createAdmin` |
+| `auth.db-spec.ts` | B1 login and `/api/auth/me`; B2 identical 401 for every failure with audit reasons; B3 rate limit 429; B4 `X-Actor-Id` grants nothing; B5 expired/tampered/foreign tokens, deactivation and demotion apply at once; B6 the access matrix for anonymous, submitter, reviewer, admin and superadmin (incl. datasets, audit and the public geocode route); B7 anonymous vs authenticated submission; B8 `reveal=1` admin-only; B9 `reviewer_id` is the token user; B11 password change; B14 CORS preflight allows `Authorization` |
+| `users.db-spec.ts` | B10 admin user management (create, validate, list, update, self-protection, reset, 403 for non-admins, audit without secrets; promoting to admin is a superadmin's call); B12 `createAdmin`; B13 superadmins from the CLI only, admins limited to submitters and reviewers, superadmins manage admins but no superadmin account, self rules; B14 `GET /api/audit` superadmin only, newest first, filters, exact paging by `before_id`, input validation, read-only, no secrets |
+| `departments.db-spec.ts` | department-scoped review (migration 004): scope by prediction, review and fallback; 403 outside it; admins never decide; the user API validates the department (an admin account is created by a superadmin); the CLI creates one scoped reviewer per department |
+| `location.db-spec.ts` | migrations 005/006 over HTTP: L1 a GPS fix stored (rounded), returned, never sent to the model, audited as its source only; L2 a pin with its label, and no location; L3 invalid locations 400 with nothing stored or sent; L4 the database CHECKs; L5 `submission_key` replay (one complaint, one ML call, one audit row), 409 for other content, racing requests store one; L6 the `referred` filter follows the latest decision; L7 scope tampering by URL and query; L8 a superadmin never records a decision; L9 exports contain no location; L10 lookups public, validated first, 503 when off; L11 lookups through a stub upstream (User-Agent, mapping, cache, 502) |

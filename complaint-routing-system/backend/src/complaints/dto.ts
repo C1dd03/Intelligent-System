@@ -1,9 +1,19 @@
 /** Request and response models of the complaint endpoints (validated by the global ValidationPipe). */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
 
 import { MAX_COMPLAINT_TEXT_CHARS } from '../common/text';
+import { LOCATION_SOURCES, MAX_ACCURACY_M, MAX_LOCATION_LABEL_CHARS } from './location';
+
+/** The complaint location, as sent and as returned (validated by complaints/location.ts). */
+export class ComplaintLocationDto {
+  @ApiProperty({ minimum: -90, maximum: 90, example: 40.7128, description: 'WGS84 degrees; stored to 6 decimals' }) latitude!: number;
+  @ApiProperty({ minimum: -180, maximum: 180, example: -74.006, description: 'WGS84 degrees; stored to 6 decimals' }) longitude!: number;
+  @ApiProperty({ enum: LOCATION_SOURCES, description: 'gps = the device position, not moved; map_pin = placed or moved on the map by the submitter' }) source!: string;
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0, maximum: MAX_ACCURACY_M, description: 'metres, as reported by the browser; only with source gps' }) accuracy_m?: number | null;
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: MAX_LOCATION_LABEL_CHARS, description: 'approximate address the submitter saw and confirmed (map lookup); not verified' }) label?: string | null;
+}
 
 export const CHANNELS = ['web', 'mobile', 'api', 'test'] as const;
 export type Channel = (typeof CHANNELS)[number];
@@ -27,13 +37,22 @@ export class SubmitComplaintDto {
   @IsOptional()
   @IsBoolean()
   pii_flag?: boolean;
+
+  @ApiPropertyOptional({ type: ComplaintLocationDto, nullable: true, description: 'where the problem is (GPS or map pin, confirmed by the submitter); null or absent when the complaint is not about a specific place. Never sent to the model' })
+  @IsOptional()
+  location?: unknown;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'a random id the submitting client creates once per complaint and repeats on retries: a repeated request returns the stored complaint (replayed = true) instead of storing a second one; the same key with different content is 409' })
+  @IsOptional()
+  @IsUUID()
+  submission_key?: string;
 }
 
 export class ListComplaintsQuery {
-  @ApiPropertyOptional({ enum: ['pending', 'reviewed', 'all'], default: 'pending' })
+  @ApiPropertyOptional({ enum: ['pending', 'reviewed', 'referred', 'all'], default: 'pending', description: 'referred = the latest review referred the complaint for manual handling' })
   @IsOptional()
-  @IsIn(['pending', 'reviewed', 'all'])
-  status?: 'pending' | 'reviewed' | 'all';
+  @IsIn(['pending', 'reviewed', 'referred', 'all'])
+  status?: 'pending' | 'reviewed' | 'referred' | 'all';
 
   @ApiPropertyOptional({ type: Number, default: 50, minimum: 1, maximum: 500 })
   @IsOptional()
@@ -52,6 +71,7 @@ export class ComplaintDto {
   @ApiProperty({ type: 'object', nullable: true, additionalProperties: true }) structured!: Record<string, unknown> | null;
   @ApiProperty() pii_flag!: boolean;
   @ApiProperty({ format: 'date-time' }) created_at_utc!: string;
+  @ApiProperty({ type: ComplaintLocationDto, nullable: true, description: 'where the problem is, as the submitter chose and confirmed it; null when none was given' }) location!: ComplaintLocationDto | null;
 }
 
 export class PredictionRecordDto {
@@ -112,4 +132,7 @@ export class PredictionErrorDto {
 export class SubmitResultDto extends ComplaintRecordDto {
   @ApiProperty({ type: PredictionErrorDto, nullable: true, description: 'null when the prediction was stored; otherwise why it was not (the complaint is stored either way)' })
   prediction_error!: PredictionErrorDto | null;
+
+  @ApiProperty({ description: 'true when this request repeated an earlier submission (same submission_key, text and location): the stored complaint is returned and nothing new is stored' })
+  replayed!: boolean;
 }

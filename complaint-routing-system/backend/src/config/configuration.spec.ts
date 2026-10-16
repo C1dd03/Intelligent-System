@@ -2,12 +2,14 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { findSystemRoot } from '../common/paths';
-import configuration, { buildDatabaseUrl, defaultExportsDir, describeConfig } from './configuration';
+import configuration, {
+  buildDatabaseUrl, DEFAULT_GEOCODER_URL, DEFAULT_GEOCODER_USER_AGENT, defaultExportsDir, describeConfig,
+} from './configuration';
 
 const KEYS = [
   'PORT', 'BACKEND_HOST', 'FRONTEND_ORIGIN', 'ML_SERVICE_URL', 'JWT_SECRET',
   'DATABASE_HOST', 'DATABASE_PORT', 'DATABASE_USER', 'DATABASE_PASSWORD', 'DATABASE_NAME', 'DATABASE_URL',
-  'EXPORTS_DIR', 'LOCALAPPDATA',
+  'EXPORTS_DIR', 'LOCALAPPDATA', 'GEOCODER_URL', 'GEOCODER_USER_AGENT',
 ];
 
 describe('configuration (host development defaults)', () => {
@@ -80,5 +82,19 @@ describe('configuration (host development defaults)', () => {
   it('U4 uses EXPORTS_DIR as given when it is set', () => {
     process.env.EXPORTS_DIR = 'D:\\private\\exports';
     expect(configuration().exportsDir).toBe('D:\\private\\exports');
+  });
+
+  it('defaults the address lookup to Nominatim with an identifying User-Agent', () => {
+    expect(configuration().geocoder).toEqual({ baseUrl: DEFAULT_GEOCODER_URL, userAgent: DEFAULT_GEOCODER_USER_AGENT });
+    expect(describeConfig(configuration()).geocoder).toBe(DEFAULT_GEOCODER_URL);
+  });
+
+  it('reads GEOCODER_URL (trailing slash dropped) and GEOCODER_USER_AGENT; GEOCODER_URL=off disables lookups', () => {
+    process.env.GEOCODER_URL = 'https://geocoder.example.org/';
+    process.env.GEOCODER_USER_AGENT = 'complaints/1.0 (ops@example.org)';
+    expect(configuration().geocoder).toEqual({ baseUrl: 'https://geocoder.example.org', userAgent: 'complaints/1.0 (ops@example.org)' });
+    process.env.GEOCODER_URL = 'OFF';
+    expect(configuration().geocoder.baseUrl).toBeNull();
+    expect(describeConfig(configuration()).geocoder).toBe('off');
   });
 });
