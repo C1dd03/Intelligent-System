@@ -1,4 +1,8 @@
-<!-- The review screen: the complaint as typed, its location, the model's suggestion, and the human decision (reviewers only; admins and superadmins supervise). -->
+<!--
+  The complaint screen: the complaint as typed, its location, the model's suggestion, and the office's decision
+  (approve, forward to another office, or reject). Only an office admin of the office the complaint is with now
+  decides; the super administrator views everything read-only.
+-->
 <template>
   <div>
     <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-4">
@@ -32,36 +36,48 @@
           <v-btn color="warning" variant="flat" :loading="busy" :disabled="busy" data-testid="retry" @click="retry">Retry classification</v-btn>
         </div>
       </v-alert>
-      <div v-if="isAdmin" class="d-flex flex-wrap ga-2 mb-4">
+      <v-alert v-if="forwardedHere" type="info" variant="tonal" class="mb-4" data-testid="forwarded-note">
+        Forwarded to <strong>{{ forwardedHere.final_department }}</strong> on <LocalTime :iso="forwardedHere.reviewed_at_utc" />.
+        <template v-if="forwardedHere.correction_note"><br>Note: {{ forwardedHere.correction_note }}</template>
+      </v-alert>
+      <v-alert v-if="rejected" type="error" variant="tonal" class="mb-4" data-testid="rejected-note">
+        <strong>Rejected</strong> by {{ rejected.final_department }} as not a valid complaint
+        (<LocalTime :iso="rejected.reviewed_at_utc" />). Reason: {{ rejected.correction_note }}
+      </v-alert>
+
+      <div v-if="isSuper" class="d-flex flex-wrap ga-2 mb-4">
         <v-btn v-if="record.prediction_withheld" variant="outlined" :loading="busy" :disabled="busy" data-testid="reveal" @click="reveal">
-          Reveal suggestion (admin)
+          Reveal suggestion
         </v-btn>
         <v-btn v-if="canAssignBlind" variant="outlined" color="info" :disabled="busy" data-testid="open-assign-blind" @click="assignOpen = true">
           Assign to blind labelling
         </v-btn>
       </div>
-      <v-alert v-if="isAdmin" type="info" variant="tonal" density="compact" class="mb-4" data-testid="admin-readonly">
-        Administrators do not record decisions; the department reviewers do. You can reveal a hidden suggestion, assign blind labelling and
-        set label quality or exclusions below.
+      <v-alert v-if="isSuper" type="info" variant="tonal" density="compact" class="mb-4" data-testid="admin-readonly">
+        The super administrator views complaints and decisions; the office admins decide. You can reveal a hidden suggestion, assign blind
+        labelling and set label quality or exclusions below.
+      </v-alert>
+      <v-alert v-else-if="otherOffice" type="info" variant="tonal" density="compact" class="mb-4" data-testid="not-your-queue">
+        This complaint is now with <strong>{{ currentOffice }}</strong>; only that office can decide it.
       </v-alert>
 
       <ApiErrorAlert :error="actionError" />
 
       <v-card v-if="justSaved" variant="tonal" color="success" class="pa-4 mb-4" role="status" data-testid="saved">
-        <h2 class="text-h6 mb-2">{{ justSaved.suggestion_shown ? 'Decision saved' : 'Label saved' }}</h2>
-        <p v-if="!justSaved.suggestion_shown && justSaved.decision !== 'referred'" class="mb-1" data-testid="blind-outcome">
+        <h2 class="text-h6 mb-2">{{ savedTitle }}</h2>
+        <p v-if="isBlindLabel(justSaved)" class="mb-1" data-testid="blind-outcome">
           {{ justSaved.decision === 'confirmed' ? "Your label matched the model's suggestion." : "Your label differed from the model's suggestion." }}
         </p>
-        <p class="mb-1"><strong>{{ reviewLabel(justSaved) }}</strong> · final category: {{ justSaved.final_category ?? 'none' }} · final department: {{ justSaved.final_department }}
-          <v-chip v-if="justSaved.override" size="small" color="warning" variant="flat" class="ml-2">Override</v-chip>
+        <p class="mb-1"><strong>{{ reviewLabel(justSaved) }}</strong> · category: {{ justSaved.final_category ?? 'none' }} · office: {{ justSaved.final_department }}
+          <v-chip v-if="justSaved.override && (justSaved.decision === 'confirmed' || justSaved.decision === 'corrected')" size="small" color="warning" variant="flat" class="ml-2">Override</v-chip>
         </p>
         <v-btn color="primary" variant="flat" to="/review" class="mt-2">Back to queue</v-btn>
       </v-card>
 
-      <template v-else-if="!isAdmin && (record.prediction || record.prediction_withheld)">
-        <v-alert v-if="record.reviews.length" type="warning" variant="tonal" class="mb-4" data-testid="repeat-warning">
+      <template v-else-if="canDecide">
+        <v-alert v-if="decisions.length" type="warning" variant="tonal" class="mb-4" data-testid="repeat-warning">
           <p class="mb-1">
-            <strong>This complaint already has {{ record.reviews.length }} {{ record.reviews.length === 1 ? 'review' : 'reviews' }}.</strong>
+            <strong>This complaint already has {{ decisions.length }} {{ decisions.length === 1 ? 'decision' : 'decisions' }}.</strong>
             The current outcome is the latest one:
             <span data-testid="current-outcome-summary">{{ latestSummary }}</span>.
           </p>
@@ -75,9 +91,11 @@
           :prediction="record.prediction"
           :withheld="record.prediction_withheld"
           :categories="categories"
-          :fallback-department="fallbackDepartment"
+          :departments="departments.map((d) => d.name)"
+          :office="auth.user?.department_name ?? null"
+          :current-office="currentOffice"
           :busy="busy"
-          :existing-reviews="record.reviews.length"
+          :existing-reviews="decisions.length"
           @submit="decide"
         />
       </template>
@@ -85,7 +103,7 @@
       <ReviewHistoryList
         :reviews="record.reviews"
         :current-user-id="auth.user?.user_id"
-        :can-edit="isAdmin"
+        :can-edit="isSuper"
         :busy="busy"
         @set-quality="setQuality"
         @exclude="exclude"
@@ -95,8 +113,8 @@
         <v-card>
           <v-card-title>Assign to blind labelling?</v-card-title>
           <v-card-text>
-            Reviewers will label this complaint without seeing the model's suggestion until the first decision is saved. An assignment
-            cannot be undone.
+            Office admins will label this complaint without seeing the model's suggestion until the first decision is saved (forwarding
+            it to another office is not a decision). An assignment cannot be undone.
           </v-card-text>
           <v-card-actions>
             <v-spacer />
@@ -115,14 +133,14 @@ import { mdiArrowLeft } from '@mdi/js';
 import type { ComplaintRecord, LabelQuality, ReviewRecord, ReviewRequest } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 import { formatLocal, reviewLabel } from '~/utils/format';
-import { isAdministrator } from '~/utils/policy';
+import { isSuperadmin } from '~/utils/policy';
 
-definePageMeta({ access: ['reviewer', 'admin'], title: 'Review complaint' });
+definePageMeta({ access: ['reviewer', 'superadmin'], title: 'Review complaint' });
 
 const route = useRoute();
 const api = useApi();
 const auth = useAuthStore();
-const { categories, fallbackDepartment, load: loadCategories } = useCategories();
+const { categories, departments, fallbackDepartment, load: loadCategories } = useCategories();
 
 const id = computed(() => String(route.params.id));
 const record = ref<ComplaintRecord | null>(null);
@@ -133,11 +151,28 @@ const actionError = ref<ApiError | null>(null);
 const justSaved = ref<ReviewRecord | null>(null);
 const assignOpen = ref(false);
 
-// admins and superadmins supervise; only reviewers decide
-const isAdmin = computed(() => isAdministrator(auth.role));
+// the super administrator views; office admins decide
+const isSuper = computed(() => isSuperadmin(auth.role));
 const canAssignBlind = computed(() => !!record.value && !record.value.blind && !!record.value.prediction && record.value.reviews.length === 0);
+/** reviews that decided something: a forward only moves the complaint between offices */
+const decisions = computed(() => (record.value?.reviews ?? []).filter((r) => r.decision !== 'forwarded'));
+/** the office the complaint is with now (the backend decides who may act; this only shapes the page) */
+const currentOffice = computed(() => record.value?.latest_review?.final_department
+  ?? record.value?.prediction?.predicted_department ?? auth.user?.department_name ?? fallbackDepartment.value ?? '');
+const otherOffice = computed(() => auth.role === 'reviewer' && !!auth.user?.department_name && currentOffice.value !== auth.user.department_name);
+const canDecide = computed(() => auth.role === 'reviewer' && !otherOffice.value && !!record.value && (!!record.value.prediction || record.value.prediction_withheld));
+const forwardedHere = computed(() => (record.value?.status === 'pending' && record.value.latest_review?.decision === 'forwarded' ? record.value.latest_review : null));
+const rejected = computed(() => (record.value?.latest_review?.decision === 'rejected' ? record.value.latest_review : null));
+const isBlindLabel = (r: ReviewRecord): boolean => !r.suggestion_shown && (r.decision === 'confirmed' || r.decision === 'corrected');
+const savedTitle = computed(() => {
+  const r = justSaved.value;
+  if (!r) return '';
+  if (r.decision === 'forwarded') return `Forwarded to ${r.final_department}`;
+  if (r.decision === 'rejected') return 'Complaint rejected';
+  return isBlindLabel(r) ? 'Label saved' : 'Approved';
+});
 const latestSummary = computed(() => {
-  const r = record.value?.latest_review;
+  const r = decisions.value[decisions.value.length - 1];
   if (!r) return '';
   return `${reviewLabel(r)}, ${r.final_category ?? 'no category'} → ${r.final_department}, ${formatLocal(r.reviewed_at_utc)}`;
 });
@@ -153,7 +188,7 @@ async function load(): Promise<void> {
   } catch (e) {
     const err = asError(e, 'Could not load the complaint.');
     loadError.value = err.status === 404 ? { status: 404, messages: ['Complaint not found.'] }
-      : err.status === 403 ? { status: 403, messages: ['This complaint is not routed to your department.'] } : err;
+      : err.status === 403 ? { status: 403, messages: ['This complaint was never routed or forwarded to your office.'] } : err;
   } finally {
     loading.value = false;
   }

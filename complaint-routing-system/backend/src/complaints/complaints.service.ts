@@ -29,9 +29,10 @@ import { Actor } from '../users/users.repository';
 import { ComplaintsRepository, ComplaintStatusFilter, DepartmentScope } from './complaints.repository';
 import { Channel, SubmitComplaintDto } from './dto';
 import { ComplaintLocation, parseLocation, sameLocation } from './location';
-import { buildRecord, ComplaintRecord, locationOf, PredictionError, SubmitResult } from './record';
+import { buildRecord, ComplaintRecord, hasDecision, locationOf, PredictionError, SubmitResult } from './record';
 
 export const OUTSIDE_DEPARTMENT = 'complaint is not routed to your department';
+export const notYourQueue = (office: string): string => `this complaint is now with ${office}; only that office can decide it`;
 export const SUBMISSION_KEY_REUSED = 'submission_key was already used for a different complaint';
 
 @Injectable()
@@ -86,19 +87,33 @@ export class ComplaintsService {
     return { ...record, prediction_error: null, replayed: true };
   }
 
-  /** The department filter for this actor, or null when the actor sees every complaint. */
+  /** The office filter for this actor, or null when the actor sees every complaint. */
   async scopeOf(actor: Actor): Promise<DepartmentScope | null> {
-    // admins and superadmins supervise system-wide; only a reviewer can be scoped
+    // the super administrator sees everything; only an office admin (a reviewer with an office) is scoped
     if (actor.role !== 'reviewer' || !actor.department_name) return null;
     const fallback = await this.routing.fallbackDepartment();
     return { department: actor.department_name, isFallback: actor.department_name === fallback };
   }
 
-  /** 404 when the complaint is unknown, 403 when it lies outside the actor's department. */
+  /** 404 when the complaint is unknown, 403 when it was never routed or forwarded to the actor's office. */
   async assertInScope(complaintId: string, actor: Actor): Promise<void> {
     if (!(await this.complaints.findById(complaintId))) throw new NotFoundError('unknown complaint');
     const scope = await this.scopeOf(actor);
     if (scope && !(await this.complaints.isInScope(complaintId, scope))) throw new ForbiddenError(OUTSIDE_DEPARTMENT);
+  }
+
+  /** As assertInScope, and the complaint must be with the actor's office NOW (after a forward only the receiving office decides). */
+  async assertCanDecide(complaintId: string, actor: Actor): Promise<void> {
+    await this.assertInScope(complaintId, actor);
+    const scope = await this.scopeOf(actor);
+    if (scope && !(await this.complaints.isCurrentOffice(complaintId, scope))) {
+      throw new ForbiddenError(notYourQueue(await this.currentOffice(complaintId)));
+    }
+  }
+
+  /** The office the complaint is with now (the fallback office before any prediction or review). */
+  async currentOffice(complaintId: string): Promise<string> {
+    return (await this.complaints.currentOffice(complaintId)) ?? this.routing.fallbackDepartment();
   }
 
   /** POST /api/complaints/:id/prediction: only when the complaint has no prediction yet (E2.4). */
@@ -124,7 +139,7 @@ export class ComplaintsService {
    */
   async revealRecord(complaintId: string, actor: Actor): Promise<ComplaintRecord> {
     const record = await this.getRecord(complaintId, true);
-    if (record.blind && record.reviews.length === 0) {
+    if (record.blind && !hasDecision(record.reviews)) {
       await this.audit.record(this.db, {
         actorUserId: actor.user_id, action: 'prediction.revealed', entityType: 'complaint', entityId: complaintId,
         details: { prediction_id: record.prediction?.prediction_id ?? null },

@@ -11,7 +11,12 @@ export interface ReviewInput {
   decision: unknown;
   final_category?: string | null;
   correction_note?: string | null;
+  /** forwarded only (office-actions.ts): the office to send the complaint to */
+  forward_to?: string | null;
 }
+
+/** forwarded and rejected are the office workflow's decisions (office-actions.ts); the reference knows the three above. */
+export type StoredDecision = Decision | 'forwarded' | 'rejected';
 
 export interface PredictionForReview {
   predicted_category: string | null;
@@ -25,7 +30,7 @@ export interface ReviewRouting {
 }
 
 export interface ReviewDecision {
-  decision: Decision;
+  decision: StoredDecision;
   final_category: string | null;
   final_department: string;
   category_changed: boolean;

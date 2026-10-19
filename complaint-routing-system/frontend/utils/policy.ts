@@ -2,6 +2,10 @@
  * Client-side mirrors of the backend account rules (src/auth/password-policy.ts,
  * src/users/account-rules.ts). They only shape the interface: the backend
  * enforces every rule itself and its messages still win.
+ *
+ * Three kinds of users: complainants (no account), office admins (role
+ * `reviewer`, linked to an office) and the super administrator. The roles
+ * `admin` and `submitter` belong to older accounts only.
  */
 import { codePointLength, isBlank } from './text';
 
@@ -10,33 +14,36 @@ export const ROLES = ['submitter', 'reviewer', 'admin', 'superadmin'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
-  submitter: 'Public user',
-  reviewer: 'Department reviewer',
-  admin: 'Administrator',
+  submitter: 'Public user (old account)',
+  reviewer: 'Office admin',
+  admin: 'Administrator (retired role)',
   superadmin: 'Super administrator',
 };
 
-/** A superadmin passes every page open to admins; a reviewer-only page admits reviewers only (as ActorGuard). */
+/** Exact roles, as ActorGuard: there is no role hierarchy. */
 export function roleSatisfies(role: Role, allowed: readonly Role[]): boolean {
-  return allowed.includes(role) || (role === 'superadmin' && allowed.includes('admin'));
+  return allowed.includes(role);
 }
 
-export const isAdministrator = (role: Role | null | undefined): boolean => role === 'admin' || role === 'superadmin';
+export const isSuperadmin = (role: Role | string | null | undefined): boolean => role === 'superadmin';
 
-/** A role the user API can grant (superadmins come from the command line only). */
-export type ManagedRole = Exclude<Role, 'superadmin'>;
+/** The only role the user API gives an account: office admin (with an office). */
+export type ManagedRole = 'reviewer';
 
-/** The roles an actor may create or assign through the user API. */
-export function manageableRoles(actorRole: Role | null | undefined): ManagedRole[] {
-  if (actorRole === 'superadmin') return ['submitter', 'reviewer', 'admin'];
-  if (actorRole === 'admin') return ['submitter', 'reviewer'];
-  return [];
+/** The roles an actor may give an account, on creation or by a role change. */
+export function grantableRoles(actorRole: Role | null | undefined): ManagedRole[] {
+  return actorRole === 'superadmin' ? ['reviewer'] : [];
 }
 
-/** Why an actor cannot manage this account, or null when it can (own display name and password are always allowed). */
+/**
+ * Why an actor cannot change this existing account, or null when it can (own
+ * display name and password are always allowed). Older administrator and
+ * public-user accounts stay manageable, so they can be deactivated or turned
+ * into office admins.
+ */
 export function manageProblem(actorRole: Role | null | undefined, targetRole: Role): string | null {
   if (targetRole === 'superadmin') return 'Super administrator accounts are managed with the command-line tool only.';
-  if (!manageableRoles(actorRole).includes(targetRole)) return 'Administrator accounts are managed by a super administrator.';
+  if (actorRole !== 'superadmin') return 'Accounts are managed by the super administrator.';
   return null;
 }
 

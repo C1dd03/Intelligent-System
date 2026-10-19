@@ -13,8 +13,8 @@ import { ExportManifest, ExportService } from './export.service';
 @ApiTags('datasets')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse()
-@ApiForbiddenResponse({ description: 'admin only' })
-@RequireActor('admin')
+@ApiForbiddenResponse({ description: 'super administrator only' })
+@RequireActor('superadmin')
 @Controller('datasets')
 export class DatasetsController {
   constructor(private readonly exports: ExportService, private readonly datasets: DatasetsService) {}

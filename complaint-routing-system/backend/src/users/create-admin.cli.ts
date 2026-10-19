@@ -1,12 +1,13 @@
 /**
- * Create the first admin account (decision F3), or a super administrator
- * (migration 006). Superadmin accounts can be created ONLY here, never through
- * the API.
+ * Create a super administrator (decision F3, migration 006). Superadmin
+ * accounts can be created ONLY here, never through the API; the super
+ * administrator then creates the office admins in the app. The administrator
+ * role is retired (office workflow), so this tool no longer creates one.
  *
  *   npm run users:create-admin -- --username <name> --display-name "<name>" [--role superadmin]
  *
  * Connects as the RUNTIME role from backend/.env (never the owner role),
- * creates an active admin with a generated 20-character password, records
+ * creates an active super administrator with a generated 20-character password, records
  * `user.created` (actor null, via cli) in the same transaction, and prints
  * the password ONCE. Change it after the first login (POST /api/auth/password).
  * An existing username exits 1 without changes.
@@ -31,13 +32,15 @@ interface TxClient {
   query(text: string, values?: unknown[]): Promise<{ rows: Array<Record<string, unknown>> }>;
 }
 
-export const CLI_ROLES = ['admin', 'superadmin'] as const;
+export const CLI_ROLES = ['superadmin'] as const;
 export type CliRole = (typeof CLI_ROLES)[number];
+export const CLI_ADMIN_RETIRED = 'the administrator role is retired: this tool creates super administrators (--role superadmin)';
 
-/** Creates the admin (or superadmin) in one transaction; throws when the username exists. Exported for the database tests. */
+/** Creates the superadmin in one transaction; throws when the username exists. Exported for the database tests. */
 export async function createAdmin(
-  client: TxClient, username: string, displayName: string, role: CliRole = 'admin',
+  client: TxClient, username: string, displayName: string, role: CliRole = 'superadmin',
 ): Promise<{ user_id: string; password: string }> {
+  if ((role as string) === 'admin') throw new Error(CLI_ADMIN_RETIRED);
   if (!(CLI_ROLES as readonly string[]).includes(role)) throw new Error(`--role must be one of ${CLI_ROLES.join(', ')}`);
   checkUsername(username);
   checkDisplayName(displayName);
@@ -73,9 +76,13 @@ async function main(argv: string[]): Promise<number> {
   loadBackendEnv();
   const username = argValue(argv, '--username');
   const displayName = argValue(argv, '--display-name');
-  const role = (argValue(argv, '--role') ?? 'admin') as CliRole;
+  const role = (argValue(argv, '--role') ?? 'superadmin') as CliRole;
+  if ((role as string) === 'admin') {
+    console.error(CLI_ADMIN_RETIRED);
+    return 1;
+  }
   if (!username || !displayName || !(CLI_ROLES as readonly string[]).includes(role)) {
-    console.error('usage: npm run users:create-admin -- --username <name> --display-name "<name>" [--role admin|superadmin]');
+    console.error('usage: npm run users:create-admin -- --username <name> --display-name "<name>" [--role superadmin]');
     return 1;
   }
   const db = configuration().database;

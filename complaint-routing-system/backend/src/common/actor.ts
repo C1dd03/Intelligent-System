@@ -8,9 +8,9 @@
  * roles a route declares, and attaches the actor to the request. Controllers
  * read it with `@CurrentActor()` and never touch the header.
  *
- *   @RequireActor()                   any active, logged-in user
- *   @RequireActor('reviewer','admin')  one of these roles; a superadmin satisfies any
- *                                     route open to 'admin' (users/account-rules.ts)
+ *   @RequireActor()                         any active, logged-in user
+ *   @RequireActor('reviewer','superadmin')  one of these roles (office admin, super
+ *                                           administrator); no role hierarchy
  *   @OptionalActor()                  token optional; when present it must be valid
  *   (no decorator)                    public; no actor is resolved
  *

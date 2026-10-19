@@ -20,11 +20,11 @@ describe('B13: migration 002 (user credentials) privileges, as the runtime role'
     await owner.end();
   });
 
-  it('the migrations are recorded in order (001 to 006)', async () => {
+  it('the migrations are recorded in order (001 to 007)', async () => {
     const { rows } = await owner.query('SELECT filename FROM schema_migrations ORDER BY filename');
     expect(rows.map((r) => r.filename)).toEqual([
       '001_initial_schema.sql', '002_user_credentials.sql', '003_dataset_manifest_hash.sql', '004_reviewer_departments.sql',
-      '005_complaint_location.sql', '006_superadmin_role.sql',
+      '005_complaint_location.sql', '006_superadmin_role.sql', '007_office_workflow.sql',
     ]);
   });
 

@@ -4,8 +4,9 @@
  * A logged-out user on a protected page goes to /login?redirect=...; a user
  * whose role is not allowed sees the 403 view. On first load the session is
  * restored from sessionStorage. The backend enforces the same rules itself;
- * this only shapes the navigation. A superadmin passes every page open to
- * admins (utils/policy.ts roleSatisfies).
+ * this only shapes the navigation. Roles are exact (utils/policy.ts
+ * roleSatisfies): office admins are `reviewer`, the super administrator
+ * `superadmin`.
  */
 import type { PageAccess } from '~/types/page-meta';
 import { roleSatisfies } from '~/utils/policy';

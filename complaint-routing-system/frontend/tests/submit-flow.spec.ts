@@ -7,7 +7,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import SubmitPage from '~/pages/complaints/new.vue';
-import { FetchStub, flush, httpError, networkError, record, signOut } from './helpers';
+import { FetchStub, flush, httpError, networkError, record, signIn, signOut } from './helpers';
 import { created } from './leaflet-fake';
 
 vi.mock('leaflet', async () => (await import('./leaflet-fake')).leafletModule());
@@ -61,6 +61,19 @@ describe('T9 submit page', () => {
     if (realGeo) Object.defineProperty(navigator, 'geolocation', realGeo);
     else delete (navigator as unknown as Record<string, unknown>).geolocation;
   });
+
+  it.each([['reviewer', '/review'], ['superadmin', '/review'], ['admin', null]] as const)(
+    'a signed-in %s sees a note instead of the form and sends nothing (complaints come from the public)',
+    async (role, home) => {
+      signIn(role);
+      const w = await mountSuspended(SubmitPage);
+      expect(w.find('[data-testid="signed-in-note"]').text()).toContain('Signed-in accounts monitor complaints and do not submit them');
+      expect(w.find('textarea').exists()).toBe(false);
+      expect(w.find('[data-testid="to-location"]').exists()).toBe(false);
+      expect(w.find('[data-testid="to-monitor"]').exists()).toBe(home !== null);
+      expect(fetch.requests('POST', '/complaints')).toHaveLength(0);
+    },
+  );
 
   it('step 1 needs non-blank text of at most 5000 code points, counted as code points', async () => {
     const w = await mountSuspended(SubmitPage);

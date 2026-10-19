@@ -1,50 +1,61 @@
 /**
- * Who may manage which accounts (migration 006). Pure; unit-tested.
+ * Who may manage which accounts. Pure; unit-tested.
  *
- *   admin       manages submitter and reviewer accounts
- *   superadmin  also manages admin accounts
- *   superadmin accounts themselves are created and changed only with the
- *   command-line tool (users:create-admin --role superadmin): no API path can
- *   grant or remove the highest role
+ * Three kinds of users (migration 007, office workflow):
+ *   complainant          no account: anyone submits a complaint without signing in
+ *   office admin         role `reviewer` with an office (users.department_name):
+ *                        works the complaints routed or forwarded to that office
+ *   super administrator  role `superadmin`: views every complaint, decision and the
+ *                        audit trail, manages office admin accounts and the research
+ *                        data tools; never decides a complaint
+ *
+ * The super administrator creates office admins and changes or deactivates
+ * existing accounts. Superadmin accounts are created and changed only with the
+ * command-line tool (users:create-admin, users:reset-password): no API path can
+ * grant, change or remove the highest role. The roles `admin` (the retired
+ * administrator) and `submitter` (public-user accounts, no longer needed) are
+ * never given any more (400); accounts that have them stay valid records the
+ * super administrator can rename, reset, deactivate or turn into office admins.
  *
  * Everyone may change their own display name and reset their own password;
  * nobody may change their own role or deactivate themselves (UsersService).
- * Reviewers and submitters cannot reach the user API at all (ActorGuard).
  */
-import { ForbiddenError } from '../common/errors';
+import { ForbiddenError, ValidationError } from '../common/errors';
 import { ActorRole } from './users.repository';
 
-export const ADMIN_SCOPE_MESSAGE =
-  'administrators manage submitter and reviewer accounts only; administrator accounts are managed by a super administrator';
+export const ADMIN_SCOPE_MESSAGE = 'accounts are managed by the super administrator';
 export const SUPERADMIN_CLI_ONLY_MESSAGE = 'super administrator accounts are created and changed with the command-line tool only';
+export const PUBLIC_USER_NO_ACCOUNT_MESSAGE =
+  'public users do not need accounts: anyone can submit a complaint without signing in';
+export const ADMIN_ROLE_RETIRED_MESSAGE =
+  'the administrator role is retired: staff are office admins (role reviewer, with an office) and the super administrator';
 
-/** The roles an actor may create, assign, or whose accounts it may change. */
+/** The roles of EXISTING accounts an actor may change (rename, reset, deactivate, re-role). */
 export function managedRoles(actorRole: ActorRole): readonly ActorRole[] {
-  if (actorRole === 'superadmin') return ['submitter', 'reviewer', 'admin'];
-  if (actorRole === 'admin') return ['submitter', 'reviewer'];
-  return [];
+  return actorRole === 'superadmin' ? ['submitter', 'reviewer', 'admin'] : [];
+}
+
+/** The roles an actor may give an account, on creation or by a role change: office admin only. */
+export function grantableRoles(actorRole: ActorRole): readonly ActorRole[] {
+  return actorRole === 'superadmin' ? ['reviewer'] : [];
 }
 
 /**
- * Throws ForbiddenError unless `actorRole` may manage an account that has
- * `currentRole` (null when creating) and would have `nextRole` afterwards.
+ * Throws unless `actorRole` may manage an account that has `currentRole`
+ * (null when creating) and would have `nextRole` afterwards: ForbiddenError
+ * for an account outside the actor's reach, ValidationError for a role that
+ * no account receives any more.
  */
 export function assertCanManage(actorRole: ActorRole, currentRole: ActorRole | null, nextRole: ActorRole | null): void {
-  const involved = [currentRole, nextRole].filter((r): r is ActorRole => r !== null);
-  if (involved.includes('superadmin')) throw new ForbiddenError(SUPERADMIN_CLI_ONLY_MESSAGE);
-  const allowed = managedRoles(actorRole);
-  if (!involved.every((role) => allowed.includes(role))) throw new ForbiddenError(ADMIN_SCOPE_MESSAGE);
+  if (currentRole === 'superadmin' || nextRole === 'superadmin') throw new ForbiddenError(SUPERADMIN_CLI_ONLY_MESSAGE);
+  if (currentRole !== null && !managedRoles(actorRole).includes(currentRole)) throw new ForbiddenError(ADMIN_SCOPE_MESSAGE);
+  if (nextRole === null || nextRole === currentRole) return;
+  if (nextRole === 'submitter') throw new ValidationError(PUBLIC_USER_NO_ACCOUNT_MESSAGE);
+  if (nextRole === 'admin') throw new ValidationError(ADMIN_ROLE_RETIRED_MESSAGE);
+  if (!grantableRoles(actorRole).includes(nextRole)) throw new ForbiddenError(ADMIN_SCOPE_MESSAGE);
 }
 
-/**
- * Whether an actor's role satisfies a route's declared roles. A superadmin
- * satisfies every route open to admins (system-wide oversight); a route that
- * names only 'reviewer' (recording review decisions) admits reviewers only.
- */
+/** Whether an actor's role is one a route declares (exact: there is no role hierarchy). */
 export function roleSatisfies(actorRole: ActorRole, allowed: readonly ActorRole[]): boolean {
-  if (allowed.includes(actorRole)) return true;
-  return actorRole === 'superadmin' && allowed.includes('admin');
+  return allowed.includes(actorRole);
 }
-
-/** admin or superadmin: the roles that supervise. */
-export const isAdministrator = (role: ActorRole): boolean => role === 'admin' || role === 'superadmin';

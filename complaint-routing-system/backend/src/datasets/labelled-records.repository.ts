@@ -37,7 +37,8 @@ export interface LabelledRecord {
   predicted_department: string;
   model_version: string;
   threshold_used: number | null;
-  decision: 'confirmed' | 'corrected' | 'referred';
+  /** forwarded / rejected rows are never labels: the export keeps confirmed and corrected only */
+  decision: 'confirmed' | 'corrected' | 'referred' | 'forwarded' | 'rejected';
   final_category: string | null;
   final_department: string;
   override: boolean;

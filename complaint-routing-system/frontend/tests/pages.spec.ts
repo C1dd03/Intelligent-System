@@ -9,12 +9,12 @@ mockNuxtImport('navigateTo', () => vi.fn());
 
 // T9 (the submit page) is in submit-flow.spec.ts
 
-describe('T10 admin users', () => {
+describe('T10 users (super administrator)', () => {
   let fetch: FetchStub;
-  const adminView = { ...USERS.admin, is_active: true, has_password: true, created_at_utc: '2026-09-27T10:00:00.000Z' };
+  const adminView = { ...USERS.superadmin, is_active: true, has_password: true, created_at_utc: '2026-09-27T10:00:00.000Z' };
   const reviewerView = { ...USERS.reviewer, is_active: true, has_password: true, created_at_utc: '2026-09-27T10:00:00.000Z' };
   beforeEach(() => {
-    signIn('admin');
+    signIn('superadmin');
     fetch = new FetchStub().install()
       .on('GET', '/users', [adminView, reviewerView])
       .on('GET', '/categories', CATEGORIES)
@@ -25,10 +25,10 @@ describe('T10 admin users', () => {
     document.body.innerHTML = '';
   });
 
-  it("the current admin's own role and active controls are disabled; another user's are not", async () => {
+  it("the super administrator's own role and active controls are disabled; another user's are not", async () => {
     const w = await mountSuspended(AdminPage);
     await flush(20);
-    await w.find('[data-testid="edit-adm1"]').trigger('click');
+    await w.find('[data-testid="edit-super1"]').trigger('click');
     await flush(20);
     expect(document.body.querySelector('[data-testid="self-note"]')?.textContent).toContain('You cannot change your own role or deactivate yourself.');
     const roleSelect = document.body.querySelector('[data-testid="edit-role"]');
@@ -62,11 +62,17 @@ describe('T10 admin users', () => {
 
     await set('create-password', 'a long enough password');
     await flush();
+    expect(createButton().disabled).toBe(true);                                         // an office admin needs an office
+    const office = w.findAllComponents({ name: 'VSelect' }).find((s) => s.attributes('data-testid') === 'create-department')!;
+    await office.vm.$emit('update:modelValue', 'Public Works Department');
+    await flush();
     expect(createButton().disabled).toBe(false);
     createButton().click();
     await flush(20);
     expect(document.body.textContent).toContain('username already exists');
-    expect(fetch.requests('POST', '/users')[0].body).toEqual({ username: 'bob.reviewer', display_name: 'Bob', role: 'reviewer', password: 'a long enough password' });
+    expect(fetch.requests('POST', '/users')[0].body).toEqual({
+      username: 'bob.reviewer', display_name: 'Bob', role: 'reviewer', password: 'a long enough password', department_name: 'Public Works Department',
+    });
   });
 });
 
@@ -80,7 +86,7 @@ describe('T11 dashboard', () => {
 
   it('a null override rate shows the dash and no accuracy wording appears', async () => {
     fetch.on('GET', '/dashboard/summary', {
-      complaints: 0, reviewed: 0, pending: 0, decisions: { confirmed: 0, corrected: 0, referred: 0 }, override_rate: null,
+      complaints: 0, reviewed: 0, pending: 0, forwarded: 0, rejected: 0, decisions: { confirmed: 0, corrected: 0, referred: 0 }, override_rate: null,
       blind_labels: { matched: 0, differed: 0, referred: 0 }, with_suggestion_shown: { confirmed: 0, corrected: 0, referred: 0 },
       blind_assigned: 0, excluded: 0, dataset_versions: 0, model_versions_seen: [],
       by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: 0, final: 0 })),
@@ -88,14 +94,14 @@ describe('T11 dashboard', () => {
     const w = await mountSuspended(DashboardPage);
     await flush(20);
     expect(w.find('[data-testid="override-rate"]').text()).toBe('—');
-    expect(w.text()).toContain('share of reviewed complaints where the reviewer changed the category or department');
+    expect(w.text()).toContain('share of approved or referred complaints where the office changed the category or department');
     const text = w.text().toLowerCase();
     for (const word of ['accuracy', 'precision', 'recall']) expect(text).not.toContain(word);
   });
 
   it('renders the figures and a percentage override rate', async () => {
     fetch.on('GET', '/dashboard/summary', {
-      complaints: 12, reviewed: 8, pending: 4, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
+      complaints: 12, reviewed: 8, pending: 4, forwarded: 1, rejected: 0, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
       blind_labels: { matched: 2, differed: 1, referred: 0 }, with_suggestion_shown: { confirmed: 3, corrected: 1, referred: 1 },
       blind_assigned: 1, excluded: 0, dataset_versions: 0, model_versions_seen: ['linear_svm@2026-09-20T22:50:32+00:00'],
       by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: c.category === 'Road Infrastructure' ? 7 : 0, final: c.category === 'Road Infrastructure' ? 5 : 0 })),
@@ -110,7 +116,7 @@ describe('T11 dashboard', () => {
 
   it('T11 blind labels are shown apart from decisions made with the suggestion visible; existing figures unchanged', async () => {
     fetch.on('GET', '/dashboard/summary', {
-      complaints: 12, reviewed: 8, pending: 4, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
+      complaints: 12, reviewed: 8, pending: 4, forwarded: 1, rejected: 0, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
       blind_labels: { matched: 2, differed: 1, referred: 0 }, with_suggestion_shown: { confirmed: 3, corrected: 1, referred: 1 },
       blind_assigned: 3, excluded: 0, dataset_versions: 0, model_versions_seen: [],
       by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: 0, final: 0 })),

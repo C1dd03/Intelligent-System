@@ -1,8 +1,10 @@
 # auth module (roadmap step 4)
 
-Login, bearer tokens, password change and the login rate limit. Accounts are
-created by admins (no self-registration); the first admin comes from
-`npm run users:create-admin`.
+Login, bearer tokens, password change and the login rate limit. Complainants
+need no account. Office admins are created by the super administrator (no
+self-registration); the first super administrator comes from
+`npm run users:create-admin`, and `npm run users:reset-password` sets a new
+password for any account.
 
 | File | Purpose |
 |---|---|

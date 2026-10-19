@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import DecisionForm from '~/components/review/DecisionForm.vue';
 import SuggestionPanel from '~/components/review/SuggestionPanel.vue';
-import { CATEGORIES, flush, prediction } from './helpers';
+import { CATEGORIES, DEPARTMENTS, flush, prediction } from './helpers';
 
 describe('T7 SuggestionPanel', () => {
   it('shows category, labelled confidence, department and the not-yet-routed heading', async () => {
@@ -51,15 +51,22 @@ describe('T7 SuggestionPanel', () => {
   });
 });
 
-describe('T8 DecisionForm', () => {
+describe('T8 DecisionForm (office workflow: approve, forward, reject)', () => {
+  const ROADS = 'Public Works Department';
+  const BINS = 'Sanitation Department';
+  const OFFICES = DEPARTMENTS.map((d) => d.name);
   const mount = (props: Record<string, unknown> = {}) =>
-    mountSuspended(DecisionForm, { props: { prediction: prediction(), withheld: false, categories: CATEGORIES, fallbackDepartment: 'Needs Manual Review', ...props } });
-  const pick = async (w: Awaited<ReturnType<typeof mount>>, value: string) => {
+    mountSuspended(DecisionForm, {
+      props: { prediction: prediction(), withheld: false, categories: CATEGORIES, departments: OFFICES, office: ROADS, currentOffice: ROADS, ...props },
+    });
+  type W = Awaited<ReturnType<typeof mount>>;
+  const pick = async (w: W, value: string) => {
     await w.find(`input[value="${value}"]`).setValue(true);
     await flush();
   };
+  const select = (w: W, testId: string) => w.findAllComponents({ name: 'VSelect' }).find((s) => s.attributes('data-testid') === testId)!;
   // dialogs teleport to document.body; take the LAST send button (earlier mounts in this file leave theirs behind)
-  const save = async (w: Awaited<ReturnType<typeof mount>>) => {
+  const save = async (w: W) => {
     await w.find('[data-testid="open-confirm"]').trigger('click');
     await flush(20);
     const buttons = document.body.querySelectorAll('[data-testid="send-decision"]');
@@ -67,73 +74,114 @@ describe('T8 DecisionForm', () => {
     (buttons[buttons.length - 1] as HTMLElement).click();
     await flush();
   };
+  const submitDisabled = (w: W) => (w.find('[data-testid="open-confirm"]').element as HTMLButtonElement).disabled;
   afterEach(() => { document.body.innerHTML = ''; });
 
-  it('Confirm emits {decision: confirmed} and is disabled without a suggested category', async () => {
+  it('Approve starts from the suggested category, offers only the office\'s categories, and sends confirmed', async () => {
     const w = await mount();
-    await pick(w, 'confirmed');
-    expect(w.find('[data-testid="will-go-to"]').text()).toContain('Public Works Department');
+    expect(w.find('input[value="referred"]').exists()).toBe(false);
+    await pick(w, 'approve');
+    expect(select(w, 'category-select').props('items')).toEqual(['Road Infrastructure', 'Street Lighting & Signals']);
+    expect(select(w, 'category-select').props('modelValue')).toBe('Road Infrastructure');
+    expect(w.find('[data-testid="will-go-to"]').text()).toContain(`Approved for ${ROADS}, category Road Infrastructure.`);
+    expect(w.find('[data-testid="open-confirm"]').text()).toBe('Approve');
     await save(w);
     expect(w.emitted('submit')).toEqual([[{ decision: 'confirmed' }]]);
-
-    const none = await mount({ prediction: prediction({ predicted_category: null, predicted_department: 'Needs Manual Review', needs_manual_review: true }) });
-    expect((none.find('input[value="confirmed"]').element as HTMLInputElement).disabled).toBe(true);
   });
 
-  it('Correct excludes the suggested category, shows the table department and emits the category and note', async () => {
+  it('approving with another of the office\'s categories sends corrected with the note', async () => {
     const w = await mount();
-    await pick(w, 'corrected');
-    const select = w.findComponent({ name: 'VSelect' });
-    const items = select.props('items') as string[];
-    expect(items).not.toContain('Road Infrastructure');
-    expect(items).toHaveLength(9);
-    await select.vm.$emit('update:modelValue', 'Waste & Sanitation');
+    await pick(w, 'approve');
+    await select(w, 'category-select').vm.$emit('update:modelValue', 'Street Lighting & Signals');
     await flush();
-    expect(w.find('[data-testid="will-go-to"]').text()).toContain('Will go to: Sanitation Department');
-    await w.find('textarea').setValue('it is garbage, not a pothole');
+    await w.find('textarea').setValue('a broken street light, not a pothole');
     await save(w);
-    expect(w.emitted('submit')).toEqual([[{ decision: 'corrected', final_category: 'Waste & Sanitation', correction_note: 'it is garbage, not a pothole' }]]);
+    expect(w.emitted('submit')).toEqual([[{ decision: 'corrected', final_category: 'Street Lighting & Signals', correction_note: 'a broken street light, not a pothole' }]]);
   });
 
-  it('Refer emits no category and shows the fallback department', async () => {
+  it('a suggestion that belongs to another office is not preselected; the hint says to forward it', async () => {
+    const w = await mount({ prediction: prediction({ predicted_category: 'Waste & Sanitation', predicted_department: BINS }) });
+    await pick(w, 'approve');
+    expect(select(w, 'category-select').props('modelValue')).toBeNull();
+    expect(w.text()).toContain(`belongs to ${BINS}; forward it there if that is right`);
+    expect(submitDisabled(w)).toBe(true);
+  });
+
+  it('Forward lists every other office and sends forward_to with an optional note, never a category', async () => {
     const w = await mount();
-    await pick(w, 'referred');
-    expect(w.find('[data-testid="will-go-to"]').text()).toContain('Will go to: Needs Manual Review');
+    await pick(w, 'forwarded');
+    expect(select(w, 'office-select').props('items')).toEqual(OFFICES.filter((o) => o !== ROADS));
+    expect(submitDisabled(w)).toBe(true);
+    await select(w, 'office-select').vm.$emit('update:modelValue', BINS);
+    await flush();
+    expect(w.find('[data-testid="will-go-to"]').text()).toContain(`Moves to the queue of ${BINS}.`);
+    expect(w.find('[data-testid="open-confirm"]').text()).toBe('Forward');
+    await w.find('textarea').setValue('overflowing bins');
     await save(w);
     const payload = (w.emitted('submit') as unknown[][])[0][0] as Record<string, unknown>;
-    expect(payload).toEqual({ decision: 'referred' });
+    expect(payload).toEqual({ decision: 'forwarded', forward_to: BINS, correction_note: 'overflowing bins' });
     expect('final_category' in payload).toBe(false);
   });
 
-  it('T13 blind mode: no Confirm or Correct; the reviewer picks from all ten categories and saves a blind_label', async () => {
+  it('Reject needs a reason and sends it; nothing is deleted', async () => {
+    const w = await mount();
+    await pick(w, 'rejected');
+    expect(submitDisabled(w)).toBe(true);
+    expect(w.find('[data-testid="will-go-to"]').text()).toContain('Marked as rejected. It stays on record with Public Works Department; nothing is deleted.');
+    await w.find('textarea').setValue('   ');
+    expect(submitDisabled(w)).toBe(true);
+    await w.find('textarea').setValue('a joke: there is no such street');
+    await flush();
+    expect(submitDisabled(w)).toBe(false);
+    expect(w.find('[data-testid="open-confirm"]').text()).toBe('Reject complaint');
+    await save(w);
+    expect(w.emitted('submit')).toEqual([[{ decision: 'rejected', correction_note: 'a joke: there is no such street' }]]);
+  });
+
+  it('the triage office cannot approve (no category belongs to it): it forwards or rejects', async () => {
+    const triage = 'Needs Manual Review';
+    const w = await mount({ office: triage, currentOffice: triage, prediction: prediction({ needs_manual_review: true, predicted_department: triage }) });
+    expect((w.find('input[value="approve"]').element as HTMLInputElement).disabled).toBe(true);
+    expect(w.find('[data-testid="no-own-categories"]').text()).toContain('No category belongs to Needs Manual Review');
+    await pick(w, 'forwarded');
+    expect(select(w, 'office-select').props('items')).toContain(ROADS);
+    expect(select(w, 'office-select').props('items')).not.toContain(triage);
+  });
+
+  it('an account without an office (from before offices were required) may approve with any category', async () => {
+    const w = await mount({ office: null });
+    await pick(w, 'approve');
+    expect(select(w, 'category-select').props('items')).toHaveLength(10);
+  });
+
+  it('T13 blind mode: approve means choosing the category yourself, among the office\'s categories; saves a blind_label', async () => {
     const w = await mount({ prediction: null, withheld: true });
-    expect(w.find('input[value="confirmed"]').exists()).toBe(false);
-    expect(w.find('input[value="corrected"]').exists()).toBe(false);
-    expect(w.find('input[value="referred"]').exists()).toBe(true);
+    expect(w.find('input[value="approve"]').exists()).toBe(false);
     await pick(w, 'blind_label');
-    const select = w.findComponent({ name: 'VSelect' });
-    expect(select.props('items')).toHaveLength(10);
+    expect(select(w, 'category-select').props('items')).toEqual(['Road Infrastructure', 'Street Lighting & Signals']);
+    expect(select(w, 'category-select').props('modelValue')).toBeNull();
     expect(w.text()).toContain("Choose the category yourself; the model's suggestion is hidden so your label stays independent.");
     expect(w.find('[data-testid="open-confirm"]').text()).toBe('Save label');
-    await select.vm.$emit('update:modelValue', 'Road Infrastructure');
+    await select(w, 'category-select').vm.$emit('update:modelValue', 'Road Infrastructure');
     await flush();
-    expect(w.find('[data-testid="will-go-to"]').text()).toContain('Public Works Department');
     await save(w);
     const payload = (w.emitted('submit') as unknown[][])[0][0] as Record<string, unknown>;
     expect(payload).toEqual({ decision: 'blind_label', final_category: 'Road Infrastructure' });
     expect('reviewer_id' in payload).toBe(false);
   });
 
-  it('T13 blind mode: Refer works and sends no category', async () => {
+  it('T13 blind mode: forwarding and rejecting still work without revealing anything', async () => {
     const w = await mount({ prediction: null, withheld: true });
-    await pick(w, 'referred');
+    await pick(w, 'forwarded');
+    await select(w, 'office-select').vm.$emit('update:modelValue', BINS);
+    await flush();
     await save(w);
-    expect((w.emitted('submit') as unknown[][])[0][0]).toEqual({ decision: 'referred' });
+    expect((w.emitted('submit') as unknown[][])[0][0]).toEqual({ decision: 'forwarded', forward_to: BINS });
   });
 
   it('Issue C: one decision is sent once; the buttons stay disabled until the save finishes', async () => {
     const w = await mount();
-    await pick(w, 'confirmed');
+    await pick(w, 'approve');
     await w.find('[data-testid="open-confirm"]').trigger('click');
     await flush(20);
     const send = [...document.body.querySelectorAll('[data-testid="send-decision"]')].pop() as HTMLElement;
@@ -141,16 +189,16 @@ describe('T8 DecisionForm', () => {
     send.click();
     await flush();
     expect(w.emitted('submit')).toHaveLength(1);
-    expect((w.find('[data-testid="open-confirm"]').element as HTMLButtonElement).disabled).toBe(true);
+    expect(submitDisabled(w)).toBe(true);
     await w.setProps({ busy: true });
     await w.setProps({ busy: false });                                          // the save finished (e.g. it failed): the form is usable again
     await flush();
-    expect((w.find('[data-testid="open-confirm"]').element as HTMLButtonElement).disabled).toBe(false);
+    expect(submitDisabled(w)).toBe(false);
   });
 
-  it('Issue C: the confirmation dialog warns when the complaint already has reviews', async () => {
+  it('Issue C: the confirmation dialog warns when the complaint already has decisions', async () => {
     const w = await mount({ existingReviews: 2 });
-    await pick(w, 'confirmed');
+    await pick(w, 'approve');
     await w.find('[data-testid="open-confirm"]').trigger('click');
     await flush(20);
     const warnings = document.body.querySelectorAll('[data-testid="dialog-repeat-warning"]');

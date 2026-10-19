@@ -4,9 +4,15 @@
  * labelling (resolve-blind-decision.ts) runs first; suggestion_shown records
  * whether THIS reviewer could have seen the suggestion before deciding.
  *
- * Data quality (decision H3, admin only; mirrors store.set_label_quality and
- * store.exclude_review): label_quality, excluded and exclusion_reason are the
- * only review columns that ever change. Exclusion is one-way.
+ * Office workflow (migration 007): only the office the complaint is with now
+ * decides it (assertCanDecide). It approves (confirmed / corrected, for its own
+ * office only), forwards it to another office, or rejects it as not valid
+ * (office-actions.ts). A forward is not a decision: the complaint stays
+ * pending, and blind, for the receiving office.
+ *
+ * Data quality (decision H3, super administrator; mirrors store.set_label_quality
+ * and store.exclude_review): label_quality, excluded and exclusion_reason are
+ * the only review columns that ever change. Exclusion is one-way.
  */
 import { Injectable } from '@nestjs/common';
 
@@ -15,12 +21,13 @@ import { ConflictError, NotFoundError, ValidationError } from '../common/errors'
 import { serializeRow } from '../common/rows';
 import { ComplaintsRepository } from '../complaints/complaints.repository';
 import { ComplaintsService } from '../complaints/complaints.service';
-import { ComplaintRecord } from '../complaints/record';
+import { ComplaintRecord, hasDecision } from '../complaints/record';
 import { DatabaseService } from '../database/database.service';
 import { PredictionsRepository } from '../predictions/predictions.repository';
 import { RoutingService } from '../routing/routing.service';
 import { Actor } from '../users/users.repository';
-import { decideReview, ReviewInput } from './decide-review';
+import { decideReview, ReviewDecision, ReviewInput } from './decide-review';
+import { assertOwnOffice, decideOfficeAction, isOfficeDecision, ONLY_FORWARD_HAS_OFFICE } from './office-actions';
 import { resolveBlindDecision } from './resolve-blind-decision';
 import { ReviewRow, ReviewsRepository } from './reviews.repository';
 
@@ -41,20 +48,29 @@ export class ReviewsService {
   ) {}
 
   async review(complaintId: string, input: ReviewInput, actor: Actor): Promise<ComplaintRecord> {
-    await this.complaintRecords.assertInScope(complaintId, actor);   // 404 unknown, 403 outside the reviewer's department
+    // 404 unknown, 403 outside the office, 403 when the complaint is now with another office
+    await this.complaintRecords.assertCanDecide(complaintId, actor);
     const prediction = await this.predictions.latestFor(complaintId);
     if (!prediction) throw new ConflictError(`complaint ${complaintId} has no prediction to review`);
 
     const table = await this.routing.snapshot();
-    const [blind, earlier, revealed] = await Promise.all([
+    const [blind, earlier, revealed, currentOffice] = await Promise.all([
       this.complaints.isBlind(complaintId),
       this.reviews.listFor(complaintId),
       this.complaintRecords.hasRevealed(complaintId, actor.user_id),
+      this.complaintRecords.currentOffice(complaintId),
     ]);
     const resolved = resolveBlindDecision(input, {
-      blind, reviewed: earlier.length > 0, revealedByReviewer: revealed, predictedCategory: prediction.predicted_category,
+      blind, reviewed: hasDecision(earlier), revealedByReviewer: revealed, predictedCategory: prediction.predicted_category,
     }, table);
-    const decision = decideReview(prediction, resolved.input, table);
+    let decision: ReviewDecision;
+    if (isOfficeDecision(resolved.input.decision)) {
+      decision = decideOfficeAction(prediction, resolved.input, { currentOffice, departments: table.departments.map((d) => d.name) });
+    } else {
+      if (resolved.input.forward_to !== undefined && resolved.input.forward_to !== null) throw new ValidationError(ONLY_FORWARD_HAS_OFFICE);
+      decision = decideReview(prediction, resolved.input, table);
+      assertOwnOffice(decision, actor.role === 'reviewer' ? actor.department_name : null);
+    }
 
     await this.db.withTransaction(async (client) => {
       const reviewId = await this.reviews.insert(client, complaintId, prediction.prediction_id, actor.user_id, decision, resolved.suggestionShown);
@@ -63,7 +79,7 @@ export class ReviewsService {
         details: {
           complaint_id: complaintId, prediction_id: prediction.prediction_id, decision: decision.decision,
           requested_decision: resolved.requestedDecision, suggestion_shown: resolved.suggestionShown,
-          final_category: decision.final_category, override: decision.override,
+          final_category: decision.final_category, final_department: decision.final_department, override: decision.override,
         },
       });
     });

@@ -12,7 +12,7 @@
 | Component | Owns | Must not |
 |---|---|---|
 | **frontend** | presentation, client state, calls to the backend API | call the ML service or PostgreSQL; contain business rules |
-| **backend** | authentication and authorisation (roles submitter, reviewer, admin, superadmin), users, complaints and their locations, predictions (as records), reviews, categories, departments, routing table, dashboard, audit, database access, ML-service client, the rate-limited address-lookup proxy | retrain, change categories, change routing rules, route automatically |
+| **backend** | authentication and authorisation (office admins and the super administrator; complainants need no account), users, complaints and their locations, predictions (as records), reviews, categories, departments, routing table, dashboard, audit, database access, ML-service client, the rate-limited address-lookup proxy | retrain, change categories, change routing rules, route automatically |
 | **ml** | loading the existing artifact, `predict` over an internal API, health | access PostgreSQL; contain frontend or NestJS code; retrain; change the threshold |
 | **database** | schema, migrations, seeds | store ML logic |
 
@@ -56,9 +56,11 @@ coordinates, or no location).
    artifact hash, threshold used.
 4. The backend stores that prediction as an **immutable** record.
 5. The complaint waits in the review queue of the department the prediction
-   named (fallback department below the threshold). A reviewer of that
-   department confirms, corrects or refers; the model never makes the final
-   assignment. The backend stores the decision
+   named (fallback office below the threshold). An office admin of that office
+   approves it (with one of the office's categories), forwards it to another
+   office (whose queue it then joins) or rejects it as not valid; the model
+   never makes the final assignment; the super administrator only views. The
+   backend stores the decision
    beside the prediction (`final_category`, `final_department`, decision,
    reviewer, time, note, override flags, whether the suggestion was shown).
    A corrected category is routed by the same routing table.

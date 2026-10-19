@@ -20,8 +20,8 @@ interface StatusResponse {
 @ApiTags('blind labelling')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse()
-@ApiForbiddenResponse({ description: 'admin only' })
-@RequireActor('admin')
+@ApiForbiddenResponse({ description: 'super administrator only' })
+@RequireActor('superadmin')
 @Controller()
 export class BlindAssignmentsController {
   constructor(private readonly blind: BlindAssignmentsService, private readonly complaints: ComplaintsService) {}
@@ -29,7 +29,7 @@ export class BlindAssignmentsController {
   @Post('complaints/:id/blind')
   @HttpCode(201)
   @ApiOperation({ summary: 'Assign one complaint to blind labelling: reviewers then decide without seeing the suggestion' })
-  @ApiCreatedResponse({ type: ComplaintRecordDto, description: 'assigned now; the record as the admin sees it (prediction withheld)' })
+  @ApiCreatedResponse({ type: ComplaintRecordDto, description: 'assigned now; the record as the super administrator sees it (prediction withheld)' })
   @ApiOkResponse({ type: ComplaintRecordDto, description: 'already assigned; nothing changed' })
   @ApiNotFoundResponse()
   @ApiConflictResponse({ description: `${ASSIGN_AFTER_REVIEW}; ${ASSIGN_WITHOUT_PREDICTION}` })

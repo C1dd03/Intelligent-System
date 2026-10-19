@@ -2,6 +2,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { Client } from 'pg';
 
 import { TokenService } from '../../src/auth/token.service';
+import { REVEAL_SUPERADMIN_ONLY, SIGNED_IN_DO_NOT_SUBMIT } from '../../src/complaints/complaints.controller';
 import configuration from '../../src/config/configuration';
 import { insertUser, ownerClient, resetTestDatabase, runtimeClient } from '../database/support';
 import { createLoginUser, createTestApp, LoginUser, TestApp } from './app';
@@ -151,7 +152,7 @@ describe('authentication and access (roadmap step 4)', () => {
     expect(refused.status).toBe(403);
   });
 
-  it('B6: the access matrix (F4) for anonymous, submitter, reviewer, admin and superadmin', async () => {
+  it('B6: the access matrix (F4, office workflow) for anonymous, an old submitter account, office admin, the retired admin role and superadmin', async () => {
     const id = await submitPothole();
     const callers: Array<[string, string | null]> = [
       ['anonymous', null], ['submitter', await tokenOf(submitter)], ['reviewer', await tokenOf(reviewer)], ['admin', await tokenOf(admin)],
@@ -164,21 +165,23 @@ describe('authentication and access (roadmap step 4)', () => {
       ['GET', '/api/departments', undefined, [200, 200, 200, 200, 200]],
       ['GET', '/api/geocode/reverse?lat=14.5&lng=121', undefined, [503, 503, 503, 503, 503]],   // public; lookups are off in tests
       ['POST', '/api/auth/login', { username: submitter.username, password: submitter.password }, [200, 200, 200, 200, 200]],
-      ['POST', '/api/complaints', { text: POTHOLE }, [201, 201, 201, 201, 201]],
+      ['POST', '/api/complaints', { text: POTHOLE }, [201, 403, 403, 403, 403]],   // complaints come from the public; signed-in accounts monitor
       ['GET', '/api/auth/me', undefined, [401, 200, 200, 200, 200]],
       ['POST', '/api/auth/password', { current_password: 'wrong-current-password', new_password: 'another valid password' }, [401, 400, 400, 400, 400]],
-      ['GET', '/api/complaints', undefined, [401, 403, 200, 200, 200]],
-      ['GET', `/api/complaints/${id}`, undefined, [401, 403, 200, 200, 200]],
-      ['GET', `/api/complaints/${id}?reveal=1`, undefined, [401, 403, 403, 200, 200]],
-      ['POST', `/api/complaints/${id}/prediction`, undefined, [401, 403, 409, 409, 409]],
-      // admins and superadmins supervise; only reviewers decide
+      // office admins (reviewers) work complaints, the super administrator views them; the retired admin role reaches nothing
+      ['GET', '/api/complaints', undefined, [401, 403, 200, 403, 200]],
+      ['GET', `/api/complaints/${id}`, undefined, [401, 403, 200, 403, 200]],
+      ['GET', `/api/complaints/${id}?reveal=1`, undefined, [401, 403, 403, 403, 200]],
+      ['POST', `/api/complaints/${id}/prediction`, undefined, [401, 403, 409, 403, 409]],
+      // only office admins decide
       ['POST', `/api/complaints/${id}/reviews`, { decision: 'confirmed' }, [401, 403, 201, 403, 403]],
-      ['GET', '/api/datasets', undefined, [401, 403, 403, 200, 200]],
+      ['GET', '/api/dashboard/summary', undefined, [401, 403, 200, 403, 200]],
+      ['GET', '/api/datasets', undefined, [401, 403, 403, 403, 200]],
       ['GET', '/api/audit', undefined, [401, 403, 403, 403, 200]],
-      ['GET', '/api/users', undefined, [401, 403, 403, 200, 200]],
-      ['POST', '/api/users', {}, [401, 403, 403, 400, 400]],
-      ['PATCH', `/api/users/${submitter.user_id}`, { display_name: 'Renamed Submitter' }, [401, 403, 403, 200, 200]],
-      ['POST', `/api/users/${submitter.user_id}/password`, { new_password: 'a brand new password' }, [401, 403, 403, 204, 204]],
+      ['GET', '/api/users', undefined, [401, 403, 403, 403, 200]],
+      ['POST', '/api/users', {}, [401, 403, 403, 403, 400]],
+      ['PATCH', `/api/users/${submitter.user_id}`, { display_name: 'Renamed Submitter' }, [401, 403, 403, 403, 200]],
+      ['POST', `/api/users/${submitter.user_id}/password`, { new_password: 'a brand new password' }, [401, 403, 403, 403, 204]],
     ];
     const observed: string[] = [];
     const expected: string[] = [];
@@ -196,36 +199,37 @@ describe('authentication and access (roadmap step 4)', () => {
     submitter.password = 'a brand new password';
   });
 
-  it('B7: anonymous submission is recorded with actor null; a valid token records its user; an invalid token stores nothing', async () => {
+  it('B7: complaints are submitted anonymously (actor null); any signed-in account is refused (403); an invalid token stores nothing', async () => {
     const anonymous = await t.http.post('/api/complaints').send({ text: POTHOLE });
     expect(anonymous.status).toBe(201);
     const a1 = await runtime.query("SELECT actor_user_id FROM audit_log WHERE action = 'complaint.submitted' AND entity_id = $1", [anonymous.body.complaint.complaint_id]);
     expect(a1.rows[0].actor_user_id).toBeNull();
 
-    const submitterToken = await tokenOf(submitter);   // resolved before the request is created: supertest reuses one ephemeral server per request
-    const withToken = await t.http.post('/api/complaints').set('Authorization', submitterToken).send({ text: POTHOLE });
-    expect(withToken.status).toBe(201);
-    const a2 = await runtime.query("SELECT actor_user_id FROM audit_log WHERE action = 'complaint.submitted' AND entity_id = $1", [withToken.body.complaint.complaint_id]);
-    expect(a2.rows[0].actor_user_id).toBe(submitter.user_id);
-
     const before = Number((await runtime.query('SELECT count(*)::int AS n FROM complaints')).rows[0].n);
+    // tokens resolved before the requests are created: supertest reuses one ephemeral server per request
+    const tokens = [await tokenOf(submitter), await tokenOf(reviewer), await tokenOf(admin), await tokenOf(superadmin)];
+    for (const token of tokens) {
+      const signedIn = await t.http.post('/api/complaints').set('Authorization', token).send({ text: POTHOLE });
+      expect(signedIn.status).toBe(403);
+      expect(signedIn.body.message).toBe(SIGNED_IN_DO_NOT_SUBMIT);
+    }
     const invalid = await t.http.post('/api/complaints').set('Authorization', 'Bearer not-a-token').send({ text: POTHOLE });
     expect(invalid.status).toBe(401);
     expect(Number((await runtime.query('SELECT count(*)::int AS n FROM complaints')).rows[0].n)).toBe(before);
-    expect(stub.requests.filter((r) => r.path === '/predict')).toHaveLength(2);
+    expect(stub.requests.filter((r) => r.path === '/predict')).toHaveLength(1);
   });
 
-  it('B8: reveal=1 on a blind, unreviewed complaint is 403 for a reviewer and 200 with the prediction for an admin', async () => {
+  it('B8: reveal=1 on a blind, undecided complaint is 403 for an office admin and 200 with the prediction for the super administrator', async () => {
     const id = await submitPothole();
-    await runtime.query('INSERT INTO blind_assignments (complaint_id, assigned_by) VALUES ($1, $2)', [id, admin.user_id]);
+    await runtime.query('INSERT INTO blind_assignments (complaint_id, assigned_by) VALUES ($1, $2)', [id, superadmin.user_id]);
     const asReviewer = await tokenOf(reviewer);
-    const asAdmin = await tokenOf(admin);
+    const asAdmin = await tokenOf(superadmin);
     const plain = await t.http.get(`/api/complaints/${id}`).set('Authorization', asReviewer);
     expect(plain.status).toBe(200);
     expect(plain.body.prediction_withheld).toBe(true);
     const reviewerReveal = await t.http.get(`/api/complaints/${id}?reveal=1`).set('Authorization', asReviewer);
     expect(reviewerReveal.status).toBe(403);
-    expect(reviewerReveal.body.message).toBe('reveal is admin-only');
+    expect(reviewerReveal.body.message).toBe(REVEAL_SUPERADMIN_ONLY);
     const adminReveal = await t.http.get(`/api/complaints/${id}?reveal=1`).set('Authorization', asAdmin);
     expect(adminReveal.status).toBe(200);
     expect(adminReveal.body.prediction_withheld).toBe(false);

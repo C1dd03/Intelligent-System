@@ -45,22 +45,26 @@ import {
   mdiMessagePlusOutline, mdiShieldSearch,
 } from '@mdi/js';
 
-import { isAdministrator, type Role, ROLE_LABELS } from '~/utils/policy';
+import { isSuperadmin, type Role, ROLE_LABELS } from '~/utils/policy';
 
 const auth = useAuthStore();
 const drawer = ref(false);
 
 const navItems = computed(() => {
   const role = auth.role;
-  const staff = role === 'reviewer' || isAdministrator(role);
-  const items = [{ to: '/complaints/new', label: 'Submit', icon: mdiMessagePlusOutline }];
+  const staff = role === 'reviewer' || isSuperadmin(role);
+  // submitting is for the public (signed out); signed-in accounts monitor complaints
+  const items = auth.isLoggedIn ? [] : [{ to: '/complaints/new', label: 'Submit', icon: mdiMessagePlusOutline }];
   if (staff) {
-    items.push({ to: '/review', label: 'Review', icon: mdiClipboardCheckOutline });
+    // office admins work their office's queue; the super administrator views every office
+    items.push({ to: '/review', label: isSuperadmin(role) ? 'Complaints' : 'Review', icon: mdiClipboardCheckOutline });
     items.push({ to: '/history', label: 'History', icon: mdiHistory });
     items.push({ to: '/dashboard', label: 'Dashboard', icon: mdiChartBoxOutline });
   }
-  if (isAdministrator(role)) items.push({ to: '/admin', label: 'Admin', icon: mdiCogOutline });
-  if (role === 'superadmin') items.push({ to: '/audit', label: 'Audit', icon: mdiShieldSearch });
+  if (isSuperadmin(role)) {
+    items.push({ to: '/admin', label: 'Admin', icon: mdiCogOutline });
+    items.push({ to: '/audit', label: 'Audit', icon: mdiShieldSearch });
+  }
   return items;
 });
 

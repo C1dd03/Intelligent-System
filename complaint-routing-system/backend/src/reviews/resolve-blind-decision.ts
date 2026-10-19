@@ -3,12 +3,13 @@
  * Pure; runs before the unchanged decideReview.
  *
  * A review is BLIND when the complaint is assigned to blind labelling, has no
- * review yet, and this reviewer has not revealed the withheld suggestion
- * (an admin reveal is recorded as `prediction.revealed`). Then:
+ * decision yet (a forward between offices is not one), and this reviewer has
+ * not revealed the withheld suggestion (a reveal is recorded as
+ * `prediction.revealed`). Then:
  *
  *   blind_label + final_category -> stored as confirmed when it equals the
  *                                   withheld prediction, corrected otherwise
- *   referred                     -> unchanged
+ *   referred / forwarded / rejected -> unchanged
  *   confirmed / corrected        -> refused: they presuppose seeing the suggestion
  *
  * and suggestion_shown is false. In every other case blind_label is refused
@@ -23,14 +24,14 @@ import { ReviewInput, ReviewRouting } from './decide-review';
 
 export const BLIND_LABEL = 'blind_label';
 export const BLIND_LABEL_NEEDS_CATEGORY = 'blind_label requires final_category';
-export const BLIND_USE_BLIND_LABEL = 'this complaint is assigned for blind labelling; use blind_label or referred';
-export const BLIND_LABEL_NOT_BLIND = 'blind_label is only for blind complaints without a review';
+export const BLIND_USE_BLIND_LABEL = 'this complaint is assigned for blind labelling; use blind_label, forwarded, rejected or referred';
+export const BLIND_LABEL_NOT_BLIND = 'blind_label is only for blind complaints without a decision';
 export const BLIND_LABEL_AFTER_REVEAL = 'you revealed the suggestion for this complaint; use confirmed, corrected or referred';
 
 export interface BlindContext {
   /** a blind_assignments row exists */
   blind: boolean;
-  /** the complaint already has at least one review */
+  /** the complaint already has a decision (a review other than a forward) */
   reviewed: boolean;
   /** this reviewer revealed the withheld suggestion earlier */
   revealedByReviewer: boolean;

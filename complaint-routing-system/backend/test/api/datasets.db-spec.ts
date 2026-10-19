@@ -72,7 +72,7 @@ describe('datasets API', () => {
     runtime = await runtimeClient();
     reviewer = await insertUser(runtime, 'reviewer');
     reviewer2 = await insertUser(runtime, 'reviewer');
-    admin = await insertUser(runtime, 'admin');
+    admin = await insertUser(runtime, 'superadmin');   // supervises: the administrator role is retired
     stub = await new MlStub().start();
     t = await createTestApp(stub.baseUrl);
   });

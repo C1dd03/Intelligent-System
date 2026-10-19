@@ -43,7 +43,7 @@ describe('dashboard summary (G3)', () => {
     await resetTestDatabase(owner);
     runtime = await runtimeClient();
     reviewer = await insertUser(runtime, 'reviewer');
-    admin = await insertUser(runtime, 'admin');
+    admin = await insertUser(runtime, 'superadmin');   // supervises: the administrator role is retired
     submitter = await insertUser(runtime, 'submitter');
     stub = await new MlStub().start();
     t = await createTestApp(stub.baseUrl);
@@ -58,7 +58,7 @@ describe('dashboard summary (G3)', () => {
 
   it('D1: an empty database gives zeros, a null override rate and 10 categories at 0/0', async () => {
     expect(await summary(reviewer)).toEqual({
-      complaints: 0, reviewed: 0, pending: 0,
+      complaints: 0, reviewed: 0, pending: 0, forwarded: 0, rejected: 0,
       decisions: { confirmed: 0, corrected: 0, referred: 0 },
       blind_labels: { matched: 0, differed: 0, referred: 0 },
       with_suggestion_shown: { confirmed: 0, corrected: 0, referred: 0 },

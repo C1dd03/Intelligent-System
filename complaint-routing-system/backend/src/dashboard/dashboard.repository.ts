@@ -12,8 +12,14 @@ type DecisionCounts = { confirmed: number; corrected: number; referred: number }
 
 export interface DashboardSummary {
   complaints: number;
+  /** complaints whose latest review is a decision (anything but a forward) */
   reviewed: number;
+  /** waiting for an office: no review yet, or forwarded */
   pending: number;
+  /** of the pending: forwarded to another office and waiting there */
+  forwarded: number;
+  /** latest decision: rejected as not a valid complaint (kept, never exported) */
+  rejected: number;
   /** every latest review, by stored decision (unchanged since step 5; includes blind labels) */
   decisions: DecisionCounts;
   /**
@@ -45,16 +51,22 @@ export class DashboardRepository {
   constructor(private readonly db: DatabaseService) {}
 
   async summary(): Promise<DashboardSummary> {
+    // a forward is not a decision (the complaint waits for the receiving office); a rejection is one, but not a routing
+    // disagreement with the model, so the override rate covers confirmed / corrected / referred only
     const totals = await this.db.query<{
-      complaints: number; reviewed: number; blind_assigned: number; excluded: number; dataset_versions: number; override_rate: number | null;
+      complaints: number; reviewed: number; forwarded: number; rejected: number; blind_assigned: number; excluded: number;
+      dataset_versions: number; override_rate: number | null;
     }>(`
       WITH latest AS (${LATEST_REVIEWS})
       SELECT (SELECT count(*) FROM complaints)::int                                  AS complaints,
-             (SELECT count(*) FROM latest)::int                                      AS reviewed,
+             (SELECT count(*) FROM latest WHERE decision <> 'forwarded')::int        AS reviewed,
+             (SELECT count(*) FROM latest WHERE decision = 'forwarded')::int         AS forwarded,
+             (SELECT count(*) FROM latest WHERE decision = 'rejected')::int          AS rejected,
              (SELECT count(*) FROM blind_assignments)::int                           AS blind_assigned,
              (SELECT count(*) FROM latest WHERE excluded)::int                       AS excluded,
              (SELECT count(*) FROM dataset_versions)::int                            AS dataset_versions,
-             (SELECT round(avg(override::int)::numeric, 4) FROM latest)::float8      AS override_rate`);
+             (SELECT round(avg(override::int)::numeric, 4) FROM latest
+               WHERE decision IN ('confirmed', 'corrected', 'referred'))::float8     AS override_rate`);
     const decisions = await this.db.query<{ decision: string; suggestion_shown: boolean; n: number }>(
       `WITH latest AS (${LATEST_REVIEWS}) SELECT decision, suggestion_shown, count(*)::int AS n FROM latest GROUP BY decision, suggestion_shown`,
     );
@@ -84,6 +96,8 @@ export class DashboardRepository {
       complaints: Number(t.complaints),
       reviewed: Number(t.reviewed),
       pending: Number(t.complaints) - Number(t.reviewed),
+      forwarded: Number(t.forwarded),
+      rejected: Number(t.rejected),
       decisions: counts,
       blind_labels: blind,
       with_suggestion_shown: shown,

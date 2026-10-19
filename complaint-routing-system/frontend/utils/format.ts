@@ -14,7 +14,10 @@ export const reviewerLabel = (reviewerId: string, currentUserId: string | null |
   reviewerId === currentUserId ? 'You' : reviewerId.slice(0, 8);
 
 export const decisionLabel = (decision: string): string =>
-  ({ confirmed: 'Confirmed', corrected: 'Corrected', referred: 'Referred', blind_label: 'Blind label' } as Record<string, string>)[decision] ?? decision;
+  ({
+    confirmed: 'Approved', corrected: 'Approved (category changed)', referred: 'Referred', blind_label: 'Blind label',
+    forwarded: 'Forwarded', rejected: 'Rejected',
+  } as Record<string, string>)[decision] ?? decision;
 
 /**
  * How a stored review is shown. A review made without seeing the suggestion
@@ -23,7 +26,7 @@ export const decisionLabel = (decision: string): string =>
  * accepted it, so it is never shown as "Confirmed".
  */
 export function reviewLabel(review: { decision: string; suggestion_shown: boolean }): string {
-  if (review.suggestion_shown) return decisionLabel(review.decision);
+  if (review.suggestion_shown || review.decision === 'forwarded' || review.decision === 'rejected') return decisionLabel(review.decision);
   if (review.decision === 'confirmed') return 'Blind label (matched the model)';
   if (review.decision === 'corrected') return 'Blind label (differed from the model)';
   return 'Referred (blind)';
@@ -32,7 +35,7 @@ export function reviewLabel(review: { decision: string; suggestion_shown: boolea
 export const LABEL_QUALITIES = [
   { value: 'single_review', title: 'Single review' },
   { value: 'double_review', title: 'Double review (a second reviewer agreed)' },
-  { value: 'adjudicated', title: 'Adjudicated (an admin resolved a disagreement)' },
+  { value: 'adjudicated', title: 'Adjudicated (the super administrator resolved a disagreement)' },
 ] as const;
 
 export const labelQualityLabel = (quality: string): string =>

@@ -1,8 +1,9 @@
 <!--
   Every review of a complaint, oldest first, as stored; the latest is marked
   as the current outcome. Blind labels are shown as such, never as
-  "Confirmed". Admins also get the data-quality controls (label quality, and a
-  one-way exclusion with a required reason); everyone sees their state.
+  "Confirmed". A forward shows the office it went to, a rejection its reason.
+  The super administrator also gets the data-quality controls (label quality,
+  and a one-way exclusion with a required reason); everyone sees their state.
 -->
 <template>
   <v-card variant="outlined" data-testid="review-history">
@@ -14,8 +15,10 @@
           <v-chip size="small" :color="chipColor(r)" variant="flat" class="mr-2" data-testid="review-label">{{ reviewLabel(r) }}</v-chip>
         </template>
         <v-list-item-title>
-          {{ r.final_category ?? 'No category' }} → {{ r.final_department }}
-          <v-chip v-if="r.override" size="x-small" color="warning" variant="outlined" class="ml-1">Override</v-chip>
+          <template v-if="r.decision === 'forwarded'">Sent to {{ r.final_department }}</template>
+          <template v-else-if="r.decision === 'rejected'">Not a valid complaint ({{ r.final_department }})</template>
+          <template v-else>{{ r.final_category ?? 'No category' }} → {{ r.final_department }}</template>
+          <v-chip v-if="r.override && (r.decision === 'confirmed' || r.decision === 'corrected')" size="x-small" color="warning" variant="outlined" class="ml-1">Override</v-chip>
           <v-chip v-if="i === reviews.length - 1" size="x-small" color="primary" variant="outlined" class="ml-1" data-testid="current-outcome">Current outcome</v-chip>
         </v-list-item-title>
         <v-list-item-subtitle>
@@ -85,7 +88,7 @@ const emit = defineEmits<{ setQuality: [reviewId: string, quality: LabelQuality]
 
 const chipColor = (r: ReviewRecord): string => {
   if (!r.suggestion_shown) return 'info';
-  return ({ confirmed: 'success', corrected: 'primary', referred: 'secondary' } as Record<string, string>)[r.decision] ?? 'default';
+  return ({ confirmed: 'success', corrected: 'primary', referred: 'secondary', forwarded: 'info', rejected: 'error' } as Record<string, string>)[r.decision] ?? 'default';
 };
 
 const excludeOpen = ref(false);

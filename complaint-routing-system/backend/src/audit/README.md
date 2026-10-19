@@ -9,7 +9,7 @@ with the write it describes.
 | `complaint.submitted` | complaint | `{ channel, location_source }` (`gps`, `map_pin` or null; never the coordinates) |
 | `prediction.recorded` | prediction | `{ complaint_id, model_version, predicted_category, needs_manual_review }` |
 | `prediction.failed` | complaint | `{ reason, message }` |
-| `review.recorded` | review | `{ complaint_id, prediction_id, decision, final_category, override }` |
+| `review.recorded` | review | `{ complaint_id, prediction_id, decision, requested_decision, suggestion_shown, final_category, final_department, override }` (decision also forwarded / rejected; never the note or reason) |
 
 `details` never contains `raw_text`, `normalized_text` or `model_input_text`
 (the service refuses those keys). No update or delete endpoint.

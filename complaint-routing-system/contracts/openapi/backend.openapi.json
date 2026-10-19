@@ -141,7 +141,7 @@
     "/api/users": {
       "get": {
         "operationId": "UsersController_list",
-        "summary": "List accounts (admin)",
+        "summary": "List accounts (super administrator)",
         "parameters": [],
         "responses": {
           "200": {
@@ -161,7 +161,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only)"
+            "description": "super administrator only; nobody changes a super administrator account here (command-line only)"
           }
         },
         "tags": [
@@ -175,7 +175,7 @@
       },
       "post": {
         "operationId": "UsersController_create",
-        "summary": "Create an account with an initial password (admin); there is no self-registration",
+        "summary": "Create an office admin with an initial password (super administrator); there is no self-registration, and complainants need no account",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -199,13 +199,13 @@
             }
           },
           "400": {
-            "description": "username, display name, role, password or department rule broken (a department needs role reviewer and a seeded name)"
+            "description": "username, display name, role, password or department rule broken (a department needs role reviewer and a seeded name); role submitter (public users need no account)"
           },
           "401": {
             "description": ""
           },
           "403": {
-            "description": "admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only)"
+            "description": "super administrator only; nobody changes a super administrator account here (command-line only)"
           },
           "409": {
             "description": "username already exists"
@@ -224,7 +224,7 @@
     "/api/users/{id}": {
       "patch": {
         "operationId": "UsersController_update",
-        "summary": "Change display name, role, active flag or department (admin); users are never deleted",
+        "summary": "Change display name, role, active flag or office (super administrator); users are never deleted",
         "parameters": [
           {
             "name": "id",
@@ -263,7 +263,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only)"
+            "description": "super administrator only; nobody changes a super administrator account here (command-line only)"
           },
           "404": {
             "description": ""
@@ -282,7 +282,7 @@
     "/api/users/{id}/password": {
       "post": {
         "operationId": "UsersController_resetPassword",
-        "summary": "Reset a user's password (admin)",
+        "summary": "Reset a user's password (super administrator)",
         "parameters": [
           {
             "name": "id",
@@ -314,7 +314,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin or superadmin only; an admin managing an admin account, or anyone touching a superadmin account (command-line only)"
+            "description": "super administrator only; nobody changes a super administrator account here (command-line only)"
           },
           "404": {
             "description": ""
@@ -438,7 +438,7 @@
       "post": {
         "operationId": "ComplaintsController_submit",
         "summary": "Submit a complaint: stored exactly as typed, scored by the unchanged model, prediction stored as an immutable record",
-        "description": "Public: anonymous submission is allowed. A bearer token is optional; when sent it must be valid and its user is recorded as the actor.",
+        "description": "Public and anonymous: complainants need no account. Signed-in accounts (office admins, the super administrator) monitor complaints and do not submit them: a request with a valid token is refused (403); an invalid token is 401.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -466,6 +466,9 @@
           },
           "401": {
             "description": "a token was sent but is invalid or expired"
+          },
+          "403": {
+            "description": "signed-in accounts monitor complaints and do not submit them: complaints come from the public without signing in"
           }
         },
         "tags": [
@@ -479,19 +482,20 @@
       },
       "get": {
         "operationId": "ComplaintsController_list",
-        "summary": "List complaint records, newest first (reviewer or admin); the prediction is withheld for blind, unreviewed complaints",
-        "description": "A reviewer scoped to a department gets only that department's complaints: routed there by the latest prediction, finally sent there by the latest review, or (fallback department only) without any prediction yet. Admins and unscoped reviewers see all.",
+        "summary": "List complaint records, newest first (office admin or super administrator); the prediction is withheld for blind, undecided complaints",
+        "description": "An office admin's pending queue holds the complaints that are with the office now (routed by the prediction, or forwarded to it); every other status lists all complaints routed or forwarded to the office. The super administrator sees all.",
         "parameters": [
           {
             "name": "status",
             "required": false,
             "in": "query",
-            "description": "referred = the latest review referred the complaint for manual handling",
+            "description": "pending = waiting for an office (for an office admin: the complaints with their office now, forwarded ones included); reviewed = decided; referred / rejected = the latest decision referred / rejected it",
             "schema": {
               "enum": [
                 "pending",
                 "reviewed",
                 "referred",
+                "rejected",
                 "all"
               ],
               "type": "string"
@@ -528,7 +532,7 @@
             "description": ""
           },
           "403": {
-            "description": "reviewer or admin only"
+            "description": "office admin or super administrator only"
           }
         },
         "tags": [
@@ -544,7 +548,7 @@
     "/api/complaints/{id}": {
       "get": {
         "operationId": "ComplaintsController_get",
-        "summary": "One complaint record (reviewer or admin, within the reviewer's department); ?reveal=1 shows a withheld prediction (admin only) and records that this admin has seen it",
+        "summary": "One complaint record (office admin within their office, or super administrator); ?reveal=1 shows a withheld prediction (super administrator only) and records that it was seen",
         "parameters": [
           {
             "name": "id",
@@ -558,7 +562,7 @@
             "name": "reveal",
             "required": false,
             "in": "query",
-            "description": "1 to reveal a withheld prediction; admin only. Audited as prediction.revealed",
+            "description": "1 to reveal a withheld prediction; super administrator only. Audited as prediction.revealed",
             "schema": {
               "type": "string"
             }
@@ -579,7 +583,7 @@
             "description": ""
           },
           "403": {
-            "description": "reviewer or admin only; reveal is admin-only; a department reviewer outside their department"
+            "description": "office admin or super administrator only; reveal is for the super administrator; outside the office admin's office"
           },
           "404": {
             "description": ""
@@ -598,7 +602,7 @@
     "/api/complaints/{id}/prediction": {
       "post": {
         "operationId": "ComplaintsController_retry",
-        "summary": "Retry the prediction for a complaint that has none (e.g. the ML service was down at submission); such complaints belong to the fallback department",
+        "summary": "Retry the prediction for a complaint that has none (e.g. the ML service was down at submission); such complaints belong to the fallback office",
         "parameters": [
           {
             "name": "id",
@@ -624,7 +628,7 @@
             "description": ""
           },
           "403": {
-            "description": "reviewer or admin only; a department reviewer outside their department"
+            "description": "office admin or super administrator only; outside the office admin's office"
           },
           "404": {
             "description": ""
@@ -653,7 +657,7 @@
       "post": {
         "operationId": "ReviewsController_create",
         "summary": "Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user.",
-        "description": "Reviewers only: admins supervise (history, dashboard, data quality) and do not decide. A reviewer scoped to a department may decide only complaints inside that department (403 otherwise); correcting to a category of another department is allowed and recorded.",
+        "description": "Office admins only: the super administrator views and does not decide. Only the office a complaint is with now may decide it (403 otherwise; after a forward, the receiving office).",
         "parameters": [
           {
             "name": "id",
@@ -686,13 +690,13 @@
             }
           },
           "400": {
-            "description": "the oracle messages of store.add_review (e.g. corrected category equals the prediction; use confirmed) and the blind-labelling rules"
+            "description": "the oracle messages of store.add_review (e.g. corrected category equals the prediction; use confirmed), the blind-labelling rules, and the office rules (forward_to, reason, own office)"
           },
           "401": {
             "description": ""
           },
           "403": {
-            "description": "reviewer only; a department reviewer outside their department"
+            "description": "office admin only; outside the office, or the complaint is now with another office"
           },
           "404": {
             "description": ""
@@ -753,7 +757,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "super administrator only"
           },
           "404": {
             "description": ""
@@ -811,7 +815,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "super administrator only"
           },
           "404": {
             "description": ""
@@ -904,7 +908,7 @@
             "description": ""
           },
           "403": {
-            "description": "reviewer or admin only"
+            "description": "office admin or super administrator only"
           }
         },
         "tags": [
@@ -951,7 +955,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "super administrator only"
           },
           "503": {
             "description": "the export directory is not available; check EXPORTS_DIR on the server (no version is recorded)"
@@ -988,7 +992,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "super administrator only"
           }
         },
         "tags": [
@@ -1023,7 +1027,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "super administrator only"
           },
           "404": {
             "description": "unknown version"
@@ -1071,7 +1075,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "super administrator only"
           },
           "404": {
             "description": "unknown version"
@@ -1116,7 +1120,7 @@
             }
           },
           "201": {
-            "description": "assigned now; the record as the admin sees it (prediction withheld)",
+            "description": "assigned now; the record as the super administrator sees it (prediction withheld)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1129,7 +1133,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "super administrator only"
           },
           "404": {
             "description": ""
@@ -1181,7 +1185,7 @@
             "description": ""
           },
           "403": {
-            "description": "admin only"
+            "description": "super administrator only"
           }
         },
         "tags": [
@@ -1441,7 +1445,7 @@
           "department_name": {
             "type": "string",
             "nullable": true,
-            "description": "reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback \"Needs Manual Review\" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department)"
+            "description": "office admins (role reviewer) only: the office (a seeded department) whose complaints this account works; the fallback \"Needs Manual Review\" receives what the model could not route. Required for a new office admin. Null only on accounts from before offices were required (they see every office)"
           },
           "is_active": {
             "type": "boolean"
@@ -1472,21 +1476,19 @@
           "username": {
             "type": "string",
             "pattern": "^[a-z0-9._-]{3,64}$",
-            "example": "reviewer1"
+            "example": "juan.publicworks"
           },
           "display_name": {
             "type": "string",
-            "example": "Reviewer One",
+            "example": "Juan Dela Cruz",
             "description": "1 to 100 characters"
           },
           "role": {
             "type": "string",
             "enum": [
-              "submitter",
-              "reviewer",
-              "admin"
+              "reviewer"
             ],
-            "description": "admins may create submitter and reviewer accounts; superadmins also admin accounts; superadmin accounts only with the command-line tool (403)"
+            "description": "reviewer = office admin, with department_name. The super administrator creates office admins; super administrators are created with the command-line tool (403); the administrator role is retired and public users need no account (400)"
           },
           "password": {
             "type": "string",
@@ -1497,7 +1499,7 @@
             "type": "string",
             "nullable": true,
             "example": "Sanitation Department",
-            "description": "reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback \"Needs Manual Review\" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department)"
+            "description": "office admins (role reviewer) only: the office (a seeded department) whose complaints this account works; the fallback \"Needs Manual Review\" receives what the model could not route. Required for a new office admin. Null only on accounts from before offices were required (they see every office)"
           }
         },
         "required": [
@@ -1516,11 +1518,9 @@
           "role": {
             "type": "string",
             "enum": [
-              "submitter",
-              "reviewer",
-              "admin"
+              "reviewer"
             ],
-            "description": "changing a scoped reviewer to another role clears the department; admins assign submitter or reviewer only, superadmins also admin"
+            "description": "reviewer = office admin (needs department_name): turns an older account (administrator or public user) into an office admin; no account is changed to the retired administrator role or to submitter (400)"
           },
           "is_active": {
             "type": "boolean",
@@ -1529,7 +1529,7 @@
           "department_name": {
             "type": "string",
             "nullable": true,
-            "description": "reviewers only: the seeded department this reviewer sees and decides complaints for (the fallback \"Needs Manual Review\" receives what the model could not route). Null or absent = not scoped (an unscoped reviewer sees every department); null clears it"
+            "description": "office admins (role reviewer) only: the office (a seeded department) whose complaints this account works; the fallback \"Needs Manual Review\" receives what the model could not route. Required for a new office admin. Null only on accounts from before offices were required (they see every office); null clears it"
           }
         }
       },
@@ -1908,15 +1908,19 @@
             "enum": [
               "confirmed",
               "corrected",
-              "referred"
-            ]
+              "referred",
+              "forwarded",
+              "rejected"
+            ],
+            "description": "confirmed / corrected = approved by the office (with that category); forwarded = sent to final_department, another office; rejected = not a valid complaint (reason in correction_note); referred = sent for manual handling"
           },
           "final_category": {
             "type": "string",
             "nullable": true
           },
           "final_department": {
-            "type": "string"
+            "type": "string",
+            "description": "the office: approved for, forwarded to, rejected by, or the fallback when referred"
           },
           "category_changed": {
             "type": "boolean"
@@ -2015,7 +2019,7 @@
           },
           "prediction_withheld": {
             "type": "boolean",
-            "description": "true while blind, unreviewed and not revealed"
+            "description": "true while blind, not yet decided (a forward does not count) and not revealed"
           },
           "prediction": {
             "nullable": true,
@@ -2053,7 +2057,8 @@
             "enum": [
               "pending",
               "reviewed"
-            ]
+            ],
+            "description": "pending = waiting for an office (no review yet, or forwarded); reviewed = decided"
           },
           "prediction_error": {
             "nullable": true,
@@ -2094,7 +2099,7 @@
           },
           "prediction_withheld": {
             "type": "boolean",
-            "description": "true while blind, unreviewed and not revealed"
+            "description": "true while blind, not yet decided (a forward does not count) and not revealed"
           },
           "prediction": {
             "nullable": true,
@@ -2132,7 +2137,8 @@
             "enum": [
               "pending",
               "reviewed"
-            ]
+            ],
+            "description": "pending = waiting for an office (no review yet, or forwarded); reviewed = decided"
           }
         },
         "required": [
@@ -2154,19 +2160,27 @@
             "enum": [
               "confirmed",
               "corrected",
+              "forwarded",
+              "rejected",
               "referred",
               "blind_label"
             ],
-            "description": "confirmed = the predicted category; corrected = a different known category; referred = no category, fallback department; blind_label = the reviewer's own category on a blind complaint without a review (the suggestion was hidden); stored as confirmed when it equals the hidden prediction and corrected otherwise, with suggestion_shown = false. On such a complaint confirmed and corrected are refused."
+            "description": "Approve for your office: confirmed = the predicted category; corrected = another category (an office admin may only choose a category of their own office; one of another office means: forward it). forwarded = send the complaint to the office in forward_to (no category: that office chooses it when it approves). rejected = not a valid complaint (false, a joke, spam); a reason in correction_note is required; the complaint is kept, never deleted. referred = no category, fallback office. blind_label = the office admin's own category on a blind complaint without a decision (the suggestion was hidden); stored as confirmed when it equals the hidden prediction and corrected otherwise, with suggestion_shown = false. On such a complaint confirmed and corrected are refused."
           },
           "final_category": {
             "type": "string",
             "nullable": true,
-            "description": "required for corrected and blind_label; must be absent for referred"
+            "description": "required for corrected and blind_label; absent for referred, forwarded and rejected"
+          },
+          "forward_to": {
+            "type": "string",
+            "nullable": true,
+            "description": "forwarded only: the office (a department name) to send the complaint to; not the office that has it now"
           },
           "correction_note": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "a note, at most 1000 characters; for rejected the required reason; for forwarded a note to the receiving office"
           }
         },
         "required": [
@@ -2183,7 +2197,7 @@
               "double_review",
               "adjudicated"
             ],
-            "description": "double_review: a second, independent reviewer agreed; adjudicated: an admin resolved a disagreement"
+            "description": "double_review: a second, independent reviewer agreed; adjudicated: the super administrator resolved a disagreement"
           }
         },
         "required": [
@@ -2356,11 +2370,19 @@
           },
           "reviewed": {
             "type": "number",
-            "description": "complaints with at least one review"
+            "description": "complaints whose latest review is a decision (anything but a forward)"
           },
           "pending": {
             "type": "number",
-            "description": "complaints - reviewed"
+            "description": "complaints - reviewed: waiting for an office (no review yet, or forwarded)"
+          },
+          "forwarded": {
+            "type": "number",
+            "description": "of the pending: forwarded to another office and waiting there"
+          },
+          "rejected": {
+            "type": "number",
+            "description": "latest decision rejected: not a valid complaint (kept, never exported)"
           },
           "decisions": {
             "description": "counts over the latest review per complaint, by stored decision; includes blind labels (= with_suggestion_shown + blind_labels)",
@@ -2389,7 +2411,7 @@
           "override_rate": {
             "type": "number",
             "nullable": true,
-            "description": "latest reviews with override = true / latest reviews, 4 decimals; null when there are none. The share of reviewed complaints where the reviewer changed the category or department; NOT a model accuracy figure"
+            "description": "latest confirmed/corrected/referred reviews with override = true / those reviews, 4 decimals; null when there are none. The share of reviewed complaints where the reviewer changed the category or department; NOT a model accuracy figure"
           },
           "blind_assigned": {
             "type": "number",
@@ -2422,6 +2444,8 @@
           "complaints",
           "reviewed",
           "pending",
+          "forwarded",
+          "rejected",
           "decisions",
           "blind_labels",
           "with_suggestion_shown",

@@ -1,7 +1,8 @@
 <!--
   Queue and decision figures. The override rate is labelled for what it is; no
-  model-performance figure exists here. Confirmed / Corrected / Referred count
-  every latest review by its stored decision (unchanged since step 5); the
+  model-performance figure exists here. Approved (confirmed / corrected),
+  Rejected and Referred count every latest decision by its stored value; a
+  complaint forwarded to another office is still awaiting a decision; the
   breakdown below separates decisions made with the model's suggestion visible
   from blind labels, which are independent human labels and never a
   confirmation of a visible suggestion.
@@ -37,7 +38,7 @@
     <v-col cols="12">
       <v-card variant="outlined" class="pa-3">
         <div class="text-caption text-medium-emphasis">
-          Override rate: share of reviewed complaints where the reviewer changed the category or department
+          Override rate: share of approved or referred complaints where the office changed the category or department (rejections not counted)
         </div>
         <div class="text-h5" data-testid="override-rate">{{ overrideRate }}</div>
       </v-card>
@@ -54,10 +55,14 @@ const props = defineProps<{ summary: DashboardSummary }>();
 const blindNote = (n: number, what: string): string | null => (n > 0 ? `incl. ${n} blind ${n === 1 ? 'label' : 'labels'} that ${what}` : null);
 const cards = computed(() => [
   { label: 'Complaints', value: props.summary.complaints, color: 'primary', testId: 'complaints', note: null },
-  { label: 'Pending review', value: props.summary.pending, color: 'warning', testId: 'pending', note: null },
-  { label: 'Reviewed', value: props.summary.reviewed, color: 'success', testId: 'reviewed', note: null },
-  { label: 'Confirmed', value: props.summary.decisions.confirmed, color: 'success', testId: 'confirmed', note: blindNote(props.summary.blind_labels.matched, 'matched the model') },
-  { label: 'Corrected', value: props.summary.decisions.corrected, color: 'primary', testId: 'corrected', note: blindNote(props.summary.blind_labels.differed, 'differed from the model') },
+  {
+    label: 'Awaiting a decision', value: props.summary.pending, color: 'warning', testId: 'pending',
+    note: props.summary.forwarded > 0 ? `incl. ${props.summary.forwarded} forwarded to another office` : null,
+  },
+  { label: 'Decided', value: props.summary.reviewed, color: 'success', testId: 'reviewed', note: null },
+  { label: 'Approved: suggested category', value: props.summary.decisions.confirmed, color: 'success', testId: 'confirmed', note: blindNote(props.summary.blind_labels.matched, 'matched the model') },
+  { label: 'Approved: other category', value: props.summary.decisions.corrected, color: 'primary', testId: 'corrected', note: blindNote(props.summary.blind_labels.differed, 'differed from the model') },
+  { label: 'Rejected (not valid)', value: props.summary.rejected, color: 'error', testId: 'rejected', note: null },
   { label: 'Referred', value: props.summary.decisions.referred, color: 'secondary', testId: 'referred', note: props.summary.blind_labels.referred > 0 ? `incl. ${props.summary.blind_labels.referred} blind` : null },
   { label: 'Blind-assigned', value: props.summary.blind_assigned, color: 'secondary', testId: 'blind', note: null },
   { label: 'Excluded reviews', value: props.summary.excluded, color: 'secondary', testId: 'excluded', note: null },

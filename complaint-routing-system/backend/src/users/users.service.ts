@@ -1,18 +1,19 @@
 /**
- * Admin user management (decision F3): create, update (display name, role,
- * active flag, department), reset password. No deletion. Nobody can change
- * their own role or deactivate themselves, so one active administrator always
- * remains.
+ * User management by the super administrator (decision F3, office workflow):
+ * create, update (display name, role, active flag, office), reset password.
+ * No deletion. Nobody can change their own role or deactivate themselves.
  *
- * Who manages whom (migration 006, account-rules.ts): admins manage submitter
- * and reviewer accounts; superadmins also manage admin accounts; superadmin
- * accounts are handled by the command-line tool only. Changing one's own
- * display name or resetting one's own password is always allowed.
+ * Who manages whom (account-rules.ts): the super administrator creates office
+ * admins (role reviewer) and manages existing accounts; superadmin accounts are
+ * handled by the command-line tool only; the retired administrator role and
+ * public-user accounts are never given (400). Changing one's own display name
+ * or resetting one's own password is always allowed.
  *
- * Department scoping: only a reviewer may carry a department, and it must be
- * one of the seeded departments (the fallback "Needs Manual Review" included:
- * its reviewers triage what the model could not route). Changing a scoped
- * reviewer to another role clears the department in the same write.
+ * Offices: only an office admin carries a department (its office), one of the
+ * seeded departments (the fallback "Needs Manual Review" included: it triages
+ * what the model could not route). A new office admin needs an office (400),
+ * and so does an account turned into one. Changing an office admin to another
+ * role clears the office in the same write.
  */
 import { Injectable } from '@nestjs/common';
 
@@ -27,6 +28,7 @@ import { Actor, ActorRole, ROLES, UserPatch, UsersRepository, UserView } from '.
 
 export const SELF_CHANGE_MESSAGE = 'admins cannot change their own role or deactivate themselves';
 export const DEPARTMENT_REVIEWER_ONLY = 'department_name applies to reviewers only';
+export const OFFICE_REQUIRED_MESSAGE = 'an office admin belongs to an office: department_name is required';
 
 @Injectable()
 export class UsersService {
@@ -50,6 +52,7 @@ export class UsersService {
     assertCanManage(admin.role, null, role);
     const password = checkPassword(input.password, username);
     const departmentName = await this.checkDepartment(input.department_name ?? null, role);
+    if (role === 'reviewer' && departmentName === null) throw new ValidationError(OFFICE_REQUIRED_MESSAGE);
     if (await this.users.findByUsername(username)) throw new ConflictError('username already exists');
     const passwordHash = await hashPassword(password);
     try {
@@ -98,6 +101,11 @@ export class UsersService {
       changes.department_name = await this.checkDepartment(patch.department_name, nextRole);
     } else if (nextRole !== 'reviewer' && current.department_name) {
       changes.department_name = null;
+    }
+    // becoming an office admin, or changing an office admin's office, needs an office
+    const nextDepartment = changes.department_name !== undefined ? changes.department_name : current.department_name ?? null;
+    if (nextRole === 'reviewer' && (changes.role !== undefined || patch.department_name !== undefined) && nextDepartment === null) {
+      throw new ValidationError(OFFICE_REQUIRED_MESSAGE);
     }
 
     return this.db.withTransaction(async (client) => {

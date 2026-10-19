@@ -1,68 +1,91 @@
 <!--
-  Confirm / Correct / Refer, or -- while the suggestion is hidden for blind
-  labelling -- the reviewer's own category (blind_label) / Refer. The
-  department shown under "Will go to" is read from the categories map
-  (GET /api/categories) and the fallback department; the backend decides and
-  stores it. The payload is exactly { decision, final_category?, correction_note? }:
+  An office admin's decision on a complaint that is with their office:
+    Approve  - "this complaint is ours": the suggested category if it belongs to
+               the office, or another of the office's own categories (sent as
+               confirmed / corrected). While the suggestion is hidden for blind
+               labelling, the office admin picks the category themselves (blind_label).
+    Forward  - "this belongs to another office": pick the office; it chooses the
+               category when it approves. An optional note goes with it.
+    Reject   - "not a valid complaint" (false, a joke, spam): a reason is required.
+               The complaint is kept, never deleted.
+  The office whose categories are offered is the account's office; an account
+  without an office (from before offices were required) may pick any category.
+  The payload is { decision, final_category?, forward_to?, correction_note? };
   the reviewer comes from the token. One decision is sent at most once: the
   buttons stay disabled from the click until the parent's save has finished.
 -->
 <template>
   <v-card variant="outlined" data-testid="decision-form">
-    <v-card-title class="text-subtitle-1">{{ withheld ? 'Your label' : 'Your decision' }}</v-card-title>
+    <v-card-title class="text-subtitle-1">Your decision</v-card-title>
     <v-card-text>
-      <v-radio-group v-model="decision" :label="withheld ? 'Label' : 'Decision'" hide-details class="mb-3">
-        <template v-if="withheld">
-          <v-radio value="blind_label" label="Choose the category yourself" data-testid="radio-blind_label" />
-        </template>
-        <template v-else>
-          <v-radio value="confirmed" :disabled="!canConfirm" data-testid="radio-confirmed">
-            <template #label>
-              <span>Confirm the suggested category<span v-if="suggested"> ({{ suggested }})</span></span>
-            </template>
-          </v-radio>
-          <v-radio value="corrected" label="Correct to another category" data-testid="radio-corrected" />
-        </template>
-        <v-radio value="referred" label="Refer for manual handling (no category)" data-testid="radio-referred" />
+      <v-radio-group v-model="action" label="What should happen with this complaint?" hide-details class="mb-3">
+        <v-radio :value="approveValue" :disabled="!ownCategories.length" :data-testid="`radio-${approveValue}`">
+          <template #label>
+            <span>{{ withheld ? 'Approve: choose the category yourself' : `Approve: it is for ${office ?? 'this office'}` }}</span>
+          </template>
+        </v-radio>
+        <v-radio value="forwarded" label="Forward to another office" data-testid="radio-forwarded" />
+        <v-radio value="rejected" label="Reject: not a valid complaint (false, a joke, spam)" data-testid="radio-rejected" />
       </v-radio-group>
-
-      <v-select
-        v-if="decision === 'corrected' || decision === 'blind_label'"
-        v-model="finalCategory"
-        :items="selectableCategories"
-        :label="decision === 'blind_label' ? 'Category' : 'Corrected category'"
-        :hint="decision === 'blind_label' ? BLIND_HINT : undefined"
-        :persistent-hint="decision === 'blind_label'"
-        clearable
-        data-testid="category-select"
-      />
-
-      <p v-if="willGoTo" class="mb-3 mt-2" data-testid="will-go-to">
-        <strong>Will go to:</strong> {{ willGoTo }}
-        <span class="text-medium-emphasis">(from the routing table; the backend records this)</span>
+      <p v-if="!ownCategories.length" class="text-caption text-medium-emphasis mb-3" data-testid="no-own-categories">
+        No category belongs to {{ office }}: forward the complaint to the office it belongs to, or reject it.
       </p>
 
-      <v-textarea v-model="note" label="Correction note (optional)" rows="2" auto-grow counter="1000" maxlength="1000" data-testid="note" />
+      <v-select
+        v-if="action === approveValue"
+        v-model="category"
+        :items="ownCategories"
+        label="Category"
+        :hint="withheld ? BLIND_HINT : categoryHint"
+        persistent-hint
+        data-testid="category-select"
+      />
+      <v-select
+        v-if="action === 'forwarded'"
+        v-model="target"
+        :items="forwardTargets"
+        label="Office to send it to"
+        hint="That office decides the category when it approves the complaint."
+        persistent-hint
+        data-testid="office-select"
+      />
+
+      <p v-if="outcome" class="mb-3 mt-3" data-testid="will-go-to">
+        <strong>Result:</strong> {{ outcome }}
+      </p>
+
+      <v-textarea
+        v-model="note"
+        :label="noteLabel"
+        rows="2"
+        auto-grow
+        counter="1000"
+        maxlength="1000"
+        :error-messages="action === 'rejected' && noteTouched && !note.trim() ? ['A reason is required to reject a complaint.'] : []"
+        data-testid="note"
+        @blur="noteTouched = true"
+      />
 
       <div class="d-flex flex-wrap ga-2">
         <v-btn color="primary" variant="flat" :disabled="!canSubmit || locked" :loading="locked" data-testid="open-confirm" @click="dialog = true">
-          {{ decision === 'blind_label' ? 'Save label' : 'Save decision' }}
+          {{ buttonLabel }}
         </v-btn>
       </div>
     </v-card-text>
 
     <v-dialog v-model="dialog" max-width="520">
       <v-card>
-        <v-card-title>Confirm your {{ decision === 'blind_label' ? 'label' : 'decision' }}</v-card-title>
+        <v-card-title>Confirm your decision</v-card-title>
         <v-card-text>
           <v-alert v-if="existingReviews > 0" type="warning" variant="tonal" density="compact" class="mb-3" data-testid="dialog-repeat-warning">
             This complaint already has {{ existingReviews }} {{ existingReviews === 1 ? 'review' : 'reviews' }}. Saving adds another review
             record; earlier reviews stay unchanged, and this one becomes the current outcome.
           </v-alert>
-          <p class="mb-1"><strong>{{ decision === 'blind_label' ? 'Label' : 'Decision' }}:</strong> {{ decisionLabel(decision ?? '') }}</p>
-          <p class="mb-1"><strong>Final category:</strong> {{ summaryCategory }}</p>
-          <p class="mb-1"><strong>Will go to:</strong> {{ willGoTo ?? '—' }}</p>
-          <p v-if="note" class="mb-0"><strong>Note:</strong> {{ note }}</p>
+          <p class="mb-1"><strong>Decision:</strong> {{ actionLabel }}</p>
+          <p v-if="action === approveValue" class="mb-1"><strong>Category:</strong> {{ category ?? '—' }}</p>
+          <p v-if="action === 'forwarded'" class="mb-1"><strong>To:</strong> {{ target ?? '—' }}</p>
+          <p class="mb-1"><strong>Result:</strong> {{ outcome ?? '—' }}</p>
+          <p v-if="note.trim()" class="mb-0"><strong>{{ action === 'rejected' ? 'Reason' : 'Note' }}:</strong> {{ note }}</p>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -75,25 +98,34 @@
 </template>
 
 <script setup lang="ts">
-import type { CategoryEntry, Decision, PredictionRecord, ReviewRequest } from '~/types';
-import { decisionLabel } from '~/utils/format';
+import type { CategoryEntry, PredictionRecord, ReviewRequest } from '~/types';
 
 const BLIND_HINT = "Choose the category yourself; the model's suggestion is hidden so your label stays independent.";
+
+type Action = 'approve' | 'blind_label' | 'forwarded' | 'rejected';
 
 const props = withDefaults(defineProps<{
   prediction: PredictionRecord | null;
   withheld: boolean;
   categories: CategoryEntry[];
-  fallbackDepartment: string | null;
+  /** every office (department) name, for forwarding */
+  departments: string[];
+  /** the signed-in office admin's office; null for an account without one */
+  office: string | null;
+  /** the office the complaint is with now */
+  currentOffice: string;
   busy?: boolean;
   /** reviews already stored for this complaint (Issue C: a new one is added, not replaced) */
   existingReviews?: number;
 }>(), { busy: false, existingReviews: 0 });
 const emit = defineEmits<{ submit: [payload: ReviewRequest] }>();
 
-const decision = ref<Decision | null>(null);
-const finalCategory = ref<string | null>(null);
+const approveValue = computed<Action>(() => (props.withheld ? 'blind_label' : 'approve'));
+const action = ref<Action | null>(null);
+const category = ref<string | null>(null);
+const target = ref<string | null>(null);
 const note = ref('');
+const noteTouched = ref(false);
 const dialog = ref(false);
 /** set on Save, cleared when the parent's save finishes: one click, one request */
 const sending = ref(false);
@@ -101,34 +133,60 @@ const locked = computed(() => props.busy || sending.value);
 watch(() => props.busy, (busy, wasBusy) => { if (wasBusy && !busy) sending.value = false; });
 
 const suggested = computed(() => (props.withheld ? null : props.prediction?.predicted_category ?? null));
-const canConfirm = computed(() => !props.withheld && !!suggested.value);
-/** blind labelling offers all ten categories; correcting offers the nine others */
-const selectableCategories = computed(() => props.categories.map((c) => c.category).filter((c) => props.withheld || c !== suggested.value));
+/** the office's own categories; every category for an account without an office */
+const ownCategories = computed(() => props.categories.filter((c) => !props.office || c.department === props.office).map((c) => c.category));
+const forwardTargets = computed(() => props.departments.filter((d) => d !== props.currentOffice));
+const departmentOf = (name: string | null): string | null => props.categories.find((c) => c.category === name)?.department ?? null;
 
-const departmentOf = (category: string | null): string | null => props.categories.find((c) => c.category === category)?.department ?? null;
-const willGoTo = computed(() => {
-  if (decision.value === 'confirmed' && suggested.value) return departmentOf(suggested.value);
-  if ((decision.value === 'corrected' || decision.value === 'blind_label') && finalCategory.value) return departmentOf(finalCategory.value);
-  if (decision.value === 'referred') return props.fallbackDepartment ?? 'Needs Manual Review';
+// approving starts from the suggestion when it is one of the office's categories
+watch(action, (a) => {
+  if (a === 'approve' && category.value === null && suggested.value && ownCategories.value.includes(suggested.value)) category.value = suggested.value;
+});
+
+const categoryHint = computed(() => {
+  if (!suggested.value) return 'The model suggested no category.';
+  return ownCategories.value.includes(suggested.value)
+    ? `The model suggested ${suggested.value}.`
+    : `The model suggested ${suggested.value}, which belongs to ${departmentOf(suggested.value)}; forward it there if that is right.`;
+});
+const noteLabel = computed(() => ({
+  rejected: 'Reason (required): why this is not a valid complaint',
+  forwarded: 'Note for the receiving office (optional)',
+}[action.value as string] ?? 'Note (optional)'));
+const actionLabel = computed(() => ({
+  approve: 'Approve', blind_label: 'Approve (your own category)', forwarded: 'Forward to another office', rejected: 'Reject',
+}[action.value as string] ?? '—'));
+const buttonLabel = computed(() => ({
+  forwarded: 'Forward', rejected: 'Reject complaint', blind_label: 'Save label',
+}[action.value as string] ?? 'Approve'));
+const outcome = computed(() => {
+  if ((action.value === 'approve' || action.value === 'blind_label') && category.value) {
+    return `Approved for ${departmentOf(category.value) ?? props.office}, category ${category.value}.`;
+  }
+  if (action.value === 'forwarded' && target.value) return `Moves to the queue of ${target.value}.`;
+  if (action.value === 'rejected') return `Marked as rejected. It stays on record with ${props.currentOffice}; nothing is deleted.`;
   return null;
 });
-const summaryCategory = computed(() => {
-  if (decision.value === 'confirmed') return suggested.value ?? '—';
-  if (decision.value === 'corrected' || decision.value === 'blind_label') return finalCategory.value ?? '—';
-  return 'none (referred)';
-});
 const canSubmit = computed(() => {
-  if (decision.value === 'confirmed') return canConfirm.value;
-  if (decision.value === 'corrected') return !props.withheld && !!finalCategory.value;
-  if (decision.value === 'blind_label') return props.withheld && !!finalCategory.value;
-  return decision.value === 'referred';
+  if (action.value === 'approve' || action.value === 'blind_label') return !!category.value && ownCategories.value.includes(category.value);
+  if (action.value === 'forwarded') return !!target.value && target.value !== props.currentOffice;
+  if (action.value === 'rejected') return !!note.value.trim();
+  return false;
 });
 
 function send(): void {
-  if (!decision.value || !canSubmit.value || locked.value) return;
+  if (!action.value || !canSubmit.value || locked.value) return;
   sending.value = true;
-  const payload: ReviewRequest = { decision: decision.value };
-  if ((decision.value === 'corrected' || decision.value === 'blind_label') && finalCategory.value) payload.final_category = finalCategory.value;
+  let payload: ReviewRequest;
+  if (action.value === 'approve') {
+    payload = category.value === suggested.value ? { decision: 'confirmed' } : { decision: 'corrected', final_category: category.value };
+  } else if (action.value === 'blind_label') {
+    payload = { decision: 'blind_label', final_category: category.value };
+  } else if (action.value === 'forwarded') {
+    payload = { decision: 'forwarded', forward_to: target.value };
+  } else {
+    payload = { decision: 'rejected' };
+  }
   if (note.value.trim()) payload.correction_note = note.value;
   dialog.value = false;
   emit('submit', payload);

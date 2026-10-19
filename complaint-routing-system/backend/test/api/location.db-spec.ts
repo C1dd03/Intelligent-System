@@ -75,7 +75,7 @@ describe('complaint location, safe retries, referred queue and role limits', () 
     reviewer = await insertUser(runtime, 'reviewer');
     roads = await insertUser(runtime, 'reviewer');
     await runtime.query('UPDATE users SET department_name = $2 WHERE user_id = $1', [roads, ROADS]);
-    admin = await insertUser(runtime, 'admin');
+    admin = await insertUser(runtime, 'superadmin');   // supervises: the administrator role is retired
     superadmin = await insertUser(runtime, 'superadmin');
     stub = await new MlStub().start();
     t = await createTestApp(stub.baseUrl);

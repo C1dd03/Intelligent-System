@@ -52,10 +52,10 @@ describe('T14 review page', () => {
     const w = await mountPage(reviewed());
     const warning = w.find('[data-testid="repeat-warning"]');
     expect(warning.exists()).toBe(true);
-    expect(warning.text()).toContain('This complaint already has 1 review.');
+    expect(warning.text()).toContain('This complaint already has 1 decision.');
     expect(warning.text()).toContain('Saving another decision adds a new review record');
     expect(warning.text()).toContain('the newest review becomes the current outcome');
-    expect(w.find('[data-testid="current-outcome-summary"]').text()).toContain('Confirmed, Road Infrastructure → Public Works Department');
+    expect(w.find('[data-testid="current-outcome-summary"]').text()).toContain('Approved, Road Infrastructure → Public Works Department');
     expect(warning.attributes('role')).toBe('alert');
     expect(w.find('[data-testid="current-outcome"]').exists()).toBe(true);
   });
@@ -71,7 +71,7 @@ describe('T14 review page', () => {
     let release: () => void = () => undefined;
     fetch.on('POST', '/complaints/:id/reviews', () => new Promise((resolve) => { release = () => resolve(reviewed()); }));
     const w = await mountPage(record());
-    await w.find('input[value="confirmed"]').setValue(true);
+    await w.find('input[value="approve"]').setValue(true);
     await flush();
     await w.find('[data-testid="open-confirm"]').trigger('click');
     await flush(20);
@@ -91,7 +91,7 @@ describe('T14 review page', () => {
     fetch.on('POST', '/complaints/:id/reviews', () => ({ ...reviewed(saved), blind: true }));
     const w = await mountPage(blindRecord());
     expect(w.find('[data-testid="blind-notice"]').exists()).toBe(true);
-    expect(w.find('input[value="confirmed"]').exists()).toBe(false);
+    expect(w.find('input[value="approve"]').exists()).toBe(false);
     await w.find('input[value="blind_label"]').setValue(true);
     await flush();
     await w.findComponent({ name: 'VSelect' }).vm.$emit('update:modelValue', 'Road Infrastructure');
@@ -107,12 +107,12 @@ describe('T14 review page', () => {
     expect(w.find('[data-testid="review-label"]').text()).toBe('Blind label (matched the model)');
   });
 
-  it('"Assign to blind labelling" is admin-only, before the first review, with a prediction, and asks first', async () => {
+  it('"Assign to blind labelling" is the super administrator\'s, before the first review, with a prediction, and asks first', async () => {
     signIn('reviewer');
     let w = await mountPage(record());
     expect(w.find('[data-testid="open-assign-blind"]').exists()).toBe(false);
 
-    signIn('admin');
+    signIn('superadmin');
     w = await mountPage(reviewed());
     expect(w.find('[data-testid="open-assign-blind"]').exists()).toBe(false);
     w = await mountPage(record({}, null));
@@ -131,8 +131,8 @@ describe('T14 review page', () => {
     expect(w.find('[data-testid="blind-chip"]').exists()).toBe(true);
   });
 
-  it('an admin can reveal a hidden suggestion but is never offered a decision (admins supervise; reviewers decide)', async () => {
-    signIn('admin');
+  it('the super administrator can reveal a hidden suggestion but is never offered a decision (office admins decide)', async () => {
+    signIn('superadmin');
     fetch.on('GET', '/complaints/:id', (call: { query?: Record<string, unknown> }) => (call.query?.reveal ? record({ blind: true }) : blindRecord()));
     const w = await mountSuspended(ReviewPage, { route: `/review/${ID}` });
     await flush(30);
@@ -142,18 +142,18 @@ describe('T14 review page', () => {
     await flush(30);
     expect(fetch.requests('GET', `/complaints/${ID}`).some((c) => c.query?.reveal === 1)).toBe(true);
     expect(w.text()).toContain('Road Infrastructure');
-    expect(w.find('input[value="confirmed"]').exists()).toBe(false);
+    expect(w.find('input[value="approve"]').exists()).toBe(false);
     expect(w.find('[data-testid="send-decision"]').exists()).toBe(false);
   });
 
-  it('label quality and exclusion: admin controls only; exclusion needs a reason and warns it cannot be undone', async () => {
+  it('label quality and exclusion: super administrator controls only; exclusion needs a reason and warns it cannot be undone', async () => {
     signIn('reviewer');
     let w = await mountPage(reviewed(review({ label_quality: 'double_review' })));
     expect(w.find('[data-testid="label-quality-chip"]').text()).toBe('Double review');
     expect(w.find(`[data-testid="label-quality-${REVIEW_ID}"]`).exists()).toBe(false);
     expect(w.find(`[data-testid="open-exclude-${REVIEW_ID}"]`).exists()).toBe(false);
 
-    signIn('admin');
+    signIn('superadmin');
     fetch.on('POST', `/reviews/${REVIEW_ID}/exclusion`, review({ excluded: true, exclusion_reason: 'spam' }));
     w = await mountPage(reviewed());
     expect(w.find(`[data-testid="label-quality-${REVIEW_ID}"]`).exists()).toBe(true);
@@ -177,7 +177,7 @@ describe('T14 review page', () => {
   });
 
   it('setting the label quality sends PATCH with the chosen value', async () => {
-    signIn('admin');
+    signIn('superadmin');
     fetch.on('PATCH', `/reviews/${REVIEW_ID}/label-quality`, review({ label_quality: 'adjudicated' }));
     const w = await mountPage(reviewed());
     await w.findComponent({ name: 'VSelect' }).vm.$emit('update:modelValue', 'adjudicated');
@@ -195,7 +195,7 @@ describe('T15 admin Datasets tab', () => {
     sha256: 'f'.repeat(64),
   };
   beforeEach(() => {
-    signIn('admin');
+    signIn('superadmin');
     fetch = new FetchStub().install().on('GET', '/datasets', [version]);
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:test'), revokeObjectURL: vi.fn() }));
   });
@@ -252,7 +252,7 @@ describe('T15 admin Datasets tab', () => {
     await w.find('[data-testid="download-v001"]').trigger('click');
     await flush(20);
     const call = fetch.requests('GET', '/datasets/v001/file')[0];
-    expect(call.headers.Authorization).toBe('Bearer token-admin');
+    expect(call.headers.Authorization).toBe('Bearer token-superadmin');
     expect(URL.createObjectURL).toHaveBeenCalled();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
 
@@ -267,12 +267,12 @@ describe('T15 admin Datasets tab', () => {
   });
 
   it('a JSON (non-Blob) error on other admin calls is still shown as before', async () => {
-    fetch.on('POST', '/blind-assignments/sample', () => { throw httpError(403, 'role reviewer is not allowed here; allowed: admin', 'Forbidden'); });
+    fetch.on('POST', '/blind-assignments/sample', () => { throw httpError(403, 'role reviewer is not allowed here; allowed: superadmin', 'Forbidden'); });
     const w = await mountSuspended(DatasetsPanel);
     await flush(20);
     await w.find('[data-testid="sample-submit"]').trigger('click');
     await flush(20);
-    expect(w.text()).toContain('role reviewer is not allowed here; allowed: admin');
+    expect(w.text()).toContain('role reviewer is not allowed here; allowed: superadmin');
   });
 });
 
@@ -292,6 +292,6 @@ describe('T16 history chips', () => {
     const qualities = w.findAll('[data-testid="history-label-quality"]').map((c) => c.text());
     expect(qualities).toEqual(['Adjudicated', 'Single review']);
     expect(w.findAll('[data-testid="history-excluded"]')).toHaveLength(1);
-    expect(w.findAll('[data-testid="history-decision"]').map((c) => c.text())).toEqual(['Confirmed', 'Blind label (differed from the model)']);
+    expect(w.findAll('[data-testid="history-decision"]').map((c) => c.text())).toEqual(['Approved', 'Blind label (differed from the model)']);
   });
 });

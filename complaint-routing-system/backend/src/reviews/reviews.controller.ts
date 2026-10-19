@@ -15,20 +15,28 @@ import { ALREADY_EXCLUDED, EXCLUSION_REASON_REQUIRED, ReviewsService } from './r
 
 export class ReviewRequestDto {
   @ApiProperty({
-    enum: ['confirmed', 'corrected', 'referred', 'blind_label'],
-    description: 'confirmed = the predicted category; corrected = a different known category; referred = no category, fallback department; '
-      + 'blind_label = the reviewer\'s own category on a blind complaint without a review (the suggestion was hidden); stored as confirmed when it '
+    enum: ['confirmed', 'corrected', 'forwarded', 'rejected', 'referred', 'blind_label'],
+    description: 'Approve for your office: confirmed = the predicted category; corrected = another category (an office admin may only '
+      + 'choose a category of their own office; one of another office means: forward it). forwarded = send the complaint to the office in '
+      + 'forward_to (no category: that office chooses it when it approves). rejected = not a valid complaint (false, a joke, spam); a reason '
+      + 'in correction_note is required; the complaint is kept, never deleted. referred = no category, fallback office. blind_label = the '
+      + 'office admin\'s own category on a blind complaint without a decision (the suggestion was hidden); stored as confirmed when it '
       + 'equals the hidden prediction and corrected otherwise, with suggestion_shown = false. On such a complaint confirmed and corrected are refused.',
   })
   @IsString()
   decision!: string;
 
-  @ApiPropertyOptional({ type: String, nullable: true, description: 'required for corrected and blind_label; must be absent for referred' })
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'required for corrected and blind_label; absent for referred, forwarded and rejected' })
   @IsOptional()
   @IsString()
   final_category?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'forwarded only: the office (a department name) to send the complaint to; not the office that has it now' })
+  @IsOptional()
+  @IsString()
+  forward_to?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'a note, at most 1000 characters; for rejected the required reason; for forwarded a note to the receiving office' })
   @IsOptional()
   @IsString()
   correction_note?: string | null;
@@ -45,13 +53,13 @@ export class ReviewsController {
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token\'s user.',
-    description: 'Reviewers only: admins supervise (history, dashboard, data quality) and do not decide. A reviewer scoped to a department '
-      + 'may decide only complaints inside that department (403 otherwise); correcting to a category of another department is allowed and recorded.',
+    description: 'Office admins only: the super administrator views and does not decide. Only the office a complaint is with now may decide '
+      + 'it (403 otherwise; after a forward, the receiving office).',
   })
   @ApiCreatedResponse({ type: ComplaintRecordDto, description: 'the record with the prediction revealed' })
-  @ApiBadRequestResponse({ description: 'the oracle messages of store.add_review (e.g. corrected category equals the prediction; use confirmed) and the blind-labelling rules' })
+  @ApiBadRequestResponse({ description: 'the oracle messages of store.add_review (e.g. corrected category equals the prediction; use confirmed), the blind-labelling rules, and the office rules (forward_to, reason, own office)' })
   @ApiUnauthorizedResponse()
-  @ApiForbiddenResponse({ description: 'reviewer only; a department reviewer outside their department' })
+  @ApiForbiddenResponse({ description: 'office admin only; outside the office, or the complaint is now with another office' })
   @ApiNotFoundResponse()
   @ApiConflictResponse({ description: 'complaint has no prediction to review' })
   create(
@@ -62,7 +70,7 @@ export class ReviewsController {
 }
 
 export class SetLabelQualityDto {
-  @ApiProperty({ enum: LABEL_QUALITY, description: 'double_review: a second, independent reviewer agreed; adjudicated: an admin resolved a disagreement' })
+  @ApiProperty({ enum: LABEL_QUALITY, description: 'double_review: a second, independent reviewer agreed; adjudicated: the super administrator resolved a disagreement' })
   @IsIn(LABEL_QUALITY)
   label_quality!: string;
 }
@@ -73,12 +81,12 @@ export class ExcludeReviewDto {
   reason!: string;
 }
 
-/** Data-quality edits (decision H3): admin only, the only review columns that ever change. */
+/** Data-quality edits (decision H3): super administrator only, the only review columns that ever change. */
 @ApiTags('reviews')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse()
-@ApiForbiddenResponse({ description: 'admin only' })
-@RequireActor('admin')
+@ApiForbiddenResponse({ description: 'super administrator only' })
+@RequireActor('superadmin')
 @Controller('reviews')
 export class ReviewDataQualityController {
   constructor(private readonly reviews: ReviewsService) {}

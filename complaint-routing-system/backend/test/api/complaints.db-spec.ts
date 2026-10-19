@@ -1,5 +1,6 @@
 import type { Client } from 'pg';
 
+import { SIGNED_IN_DO_NOT_SUBMIT } from '../../src/complaints/complaints.controller';
 import { PREDICTION_FIELDS } from '../../src/ml/prediction-contract';
 import { insertUser, ownerClient, resetTestDatabase, runtimeClient } from '../database/support';
 import { createTestApp, TestApp } from './app';
@@ -61,7 +62,7 @@ describe('complaints API', () => {
   });
 
   it('A2 (test_prediction_record_matches_the_router_and_model_identity)', async () => {
-    const res = await t.http.post('/api/complaints').set('Authorization', asReviewer).send({ text: POTHOLE });
+    const res = await t.http.post('/api/complaints').send({ text: POTHOLE });            // complainants submit without an account
     expect(res.status).toBe(201);
     const sent = stub.requests.filter((r) => r.path === '/predict');
     expect(sent).toHaveLength(1);
@@ -73,10 +74,16 @@ describe('complaints API', () => {
     }
     expect(res.body.prediction.model_input_text).toBe(POTHOLE);
     expect(res.body.predictions).toHaveLength(1);
-    // A17: exactly one submitted and one recorded audit row, with the actor
+    // A17: exactly one submitted and one recorded audit row; the submitter is anonymous
     const submitted = await auditRows(res.body.complaint.complaint_id);
     expect(submitted.rows.map((r) => r.action)).toEqual(['complaint.submitted']);
-    expect(submitted.rows[0].actor_user_id).toBe(reviewer);
+    expect(submitted.rows[0].actor_user_id).toBeNull();
+    // a signed-in account monitors complaints and does not submit them
+    const before = await counts();
+    const bySignedIn = await t.http.post('/api/complaints').set('Authorization', asReviewer).send({ text: POTHOLE });
+    expect(bySignedIn.status).toBe(403);
+    expect(bySignedIn.body.message).toBe(SIGNED_IN_DO_NOT_SUBMIT);
+    expect(await counts()).toEqual(before);
     const recorded = await auditRows(res.body.prediction.prediction_id);
     expect(recorded.rows.map((r) => r.action)).toEqual(['prediction.recorded']);
     expect(recorded.rows[0].details).toMatchObject({ complaint_id: res.body.complaint.complaint_id, predicted_category: 'Road Infrastructure', needs_manual_review: false });

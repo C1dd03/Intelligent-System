@@ -38,8 +38,12 @@ export type PlaceResult = Schemas['PlaceResultDto'];
 export type ReverseResult = Schemas['ReverseResultDto'];
 export type AuditEntry = Schemas['AuditEntryDto'];
 
-/** What a reviewer can send; blind_label is stored as confirmed or corrected with suggestion_shown = false. */
-export type Decision = 'confirmed' | 'corrected' | 'referred' | 'blind_label';
+/**
+ * What an office admin can send: confirmed / corrected approve the complaint for the office; forwarded sends it to
+ * another office; rejected marks it not valid (with a reason); blind_label is stored as confirmed or corrected with
+ * suggestion_shown = false; referred is still accepted by the API but no longer offered.
+ */
+export type Decision = 'confirmed' | 'corrected' | 'forwarded' | 'rejected' | 'referred' | 'blind_label';
 export type LabelQuality = 'single_review' | 'double_review' | 'adjudicated';
-/** referred = the latest decision sent it to the fallback department for manual handling. */
-export type ComplaintStatus = 'pending' | 'reviewed' | 'referred' | 'all';
+/** pending = waiting for an office (forwarded ones included); referred / rejected = the latest decision. */
+export type ComplaintStatus = 'pending' | 'reviewed' | 'referred' | 'rejected' | 'all';

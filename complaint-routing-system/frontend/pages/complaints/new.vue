@@ -10,6 +10,9 @@
       network retry stores one complaint
   The receipt shows the reference and time. Nothing is routed until a staff
   member decides, so no category or department is shown here.
+  Complaints come from the public, signed out: a signed-in account (office
+  admin, super administrator) sees a note instead of the form, and the backend
+  refuses a signed-in submission too.
 -->
 <template>
   <div>
@@ -18,7 +21,15 @@
       Tell us what is wrong and where. Every complaint is checked by a staff member before a department handles it.
     </p>
 
-    <v-card v-if="receipt" variant="tonal" color="success" class="pa-4" data-testid="receipt" role="status">
+    <v-alert v-if="auth.isLoggedIn" type="info" variant="tonal" class="mb-4" data-testid="signed-in-note">
+      <p class="mb-2">
+        You are signed in as <strong>{{ auth.user?.display_name }}</strong>. Signed-in accounts monitor complaints and do not submit them:
+        complaints come from the public through this page, without signing in.
+      </p>
+      <v-btn v-if="staffHome" color="primary" variant="flat" size="small" :to="staffHome" data-testid="to-monitor">Go to the complaints</v-btn>
+    </v-alert>
+
+    <v-card v-else-if="receipt" variant="tonal" color="success" class="pa-4" data-testid="receipt" role="status">
       <h2 class="text-h6 mb-2">Received — a staff member will review it.</h2>
       <p v-if="receipt.replayed" class="mb-2" data-testid="receipt-replayed">This complaint had already been received; nothing was sent twice.</p>
       <p class="mb-1">Reference: <span class="receipt-ref" data-testid="receipt-ref">{{ receipt.complaint.complaint_id }}</span></p>
@@ -202,8 +213,11 @@ const STEPS = ['Describe', 'Location', 'Confirm', 'Submit'] as const;
 const SUBMISSION_KEY_REUSED = 'submission_key was already used for a different complaint';
 
 const api = useApi();
+const auth = useAuthStore();
 const config = useRuntimeConfig().public;
 const { locating, locate } = useGeolocation();
+/** where a signed-in staff member monitors complaints */
+const staffHome = computed(() => ({ reviewer: '/review', superadmin: '/review' } as Record<string, string>)[auth.role ?? ''] ?? null);
 
 const step = ref(0);
 const text = ref('');

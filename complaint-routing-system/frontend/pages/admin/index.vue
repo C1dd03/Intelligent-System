@@ -1,6 +1,8 @@
 <!--
-  Admin: user management (admin API), the read-only routing reference, and datasets (step 6). Admins manage public users and
-  reviewers; superadmins also manage admins. The backend enforces this; the page only offers what the signed-in role may do.
+  Administration (super administrator): office admin accounts, the read-only routing reference, and datasets (step 6).
+  The super administrator creates office admins, each linked to an office, and changes or deactivates existing accounts;
+  super administrator accounts are handled with the command-line tool; complainants need no account. The backend enforces
+  this; the page only offers what the signed-in role may do.
 -->
 <template>
   <div>
@@ -15,19 +17,19 @@
       <v-window-item value="users">
         <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
           <span class="text-caption text-medium-emphasis" data-testid="users-note">
-            Users are never deleted; deactivate them instead. You cannot change your own role or deactivate yourself. A reviewer with a department
-            sees and decides that department's complaints only. {{ scopeNote }}
+            Users are never deleted; deactivate them instead. You cannot change your own role or deactivate yourself. An office admin works
+            the complaints of their office: approves, forwards to another office, or rejects them. {{ scopeNote }}
           </span>
           <div class="d-flex ga-2">
             <v-btn variant="text" :prepend-icon="mdiRefresh" :loading="loading" @click="loadUsers">Refresh</v-btn>
-            <v-btn color="primary" variant="flat" :prepend-icon="mdiAccountPlusOutline" data-testid="open-create" @click="openCreate">Create user</v-btn>
+            <v-btn color="primary" variant="flat" :prepend-icon="mdiAccountPlusOutline" data-testid="open-create" @click="openCreate">Create office admin</v-btn>
           </div>
         </div>
         <ApiErrorAlert :error="listError" />
         <v-card variant="outlined" class="table-scroll">
           <v-table density="compact">
             <thead>
-              <tr><th scope="col">Username</th><th scope="col">Display name</th><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Active</th><th scope="col">Has password</th><th scope="col">Created</th><th scope="col">Actions</th></tr>
+              <tr><th scope="col">Username</th><th scope="col">Display name</th><th scope="col">Role</th><th scope="col">Office</th><th scope="col">Active</th><th scope="col">Has password</th><th scope="col">Created</th><th scope="col">Actions</th></tr>
             </thead>
             <tbody>
               <tr v-for="u in users" :key="u.user_id" :data-testid="`user-row-${u.username}`">
@@ -87,21 +89,20 @@
     <!-- create -->
     <v-dialog v-model="createOpen" max-width="520">
       <v-card>
-        <v-card-title>Create user</v-card-title>
+        <v-card-title>Create office admin</v-card-title>
         <v-card-text>
           <form id="create-user-form" @submit.prevent="create">
             <ApiErrorAlert :error="dialogError" />
             <v-text-field v-model="form.username" label="Username" autocomplete="off" :error-messages="problems.username ?? []" data-testid="create-username" />
             <v-text-field v-model="form.display_name" label="Display name" :error-messages="problems.display_name ?? []" data-testid="create-display-name" />
-            <v-select v-model="form.role" :items="roleItems(manageableRoles(auth.role))" label="Role" data-testid="create-role" />
+            <v-select v-model="form.role" :items="roleItems(grantableRoles(auth.role))" label="Role" data-testid="create-role" />
             <v-select
               v-if="form.role === 'reviewer'"
               v-model="form.department_name"
               :items="departmentItems"
-              label="Department"
-              hint="The reviewer sees and decides this department's complaints only; leave empty for every department."
+              label="Office (required)"
+              hint="The office admin works this office's complaints: approves, forwards or rejects them."
               persistent-hint
-              clearable
               data-testid="create-department"
             />
             <v-text-field v-model="form.password" label="Initial password" type="password" autocomplete="new-password" :error-messages="problems.password ?? []" data-testid="create-password" />
@@ -127,10 +128,9 @@
             v-if="edit.role === 'reviewer'"
             v-model="edit.department_name"
             :items="departmentItems"
-            label="Department"
-            hint="Sees and decides this department's complaints only; empty = every department."
+            label="Office (required)"
+            hint="The office whose complaints this office admin works."
             persistent-hint
-            clearable
             data-testid="edit-department"
           />
           <p v-else-if="editing.department_name" class="text-caption text-medium-emphasis" data-testid="department-cleared-note">Changing the role away from reviewer removes the department.</p>
@@ -173,11 +173,11 @@ import type { Role } from '~/utils/policy';
 import type { UpdateUser, UserView } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 import {
-  displayNameProblem, type ManagedRole, manageableRoles, manageProblem, passwordProblem, ROLE_LABELS, usernameProblem,
+  displayNameProblem, grantableRoles, type ManagedRole, manageProblem, passwordProblem, ROLE_LABELS, usernameProblem,
 } from '~/utils/policy';
 
-// admins and superadmins (a superadmin passes every admin page)
-definePageMeta({ access: ['admin'], title: 'Administration' });
+// the super administrator only
+definePageMeta({ access: ['superadmin'], title: 'Administration' });
 
 const api = useApi();
 const auth = useAuthStore();
@@ -194,7 +194,7 @@ const snackText = ref('');
 
 /** The seeded departments, the fallback marked as the triage queue (what the model could not route). */
 const departmentItems = computed(() => departments.value.map((d) => ({ title: d.is_fallback ? `${d.name} (triage)` : d.name, value: d.name })));
-const departmentLabel = (u: UserView): string => (u.role === 'reviewer' ? u.department_name ?? 'All departments' : '—');
+const departmentLabel = (u: UserView): string => (u.role === 'reviewer' ? u.department_name ?? 'No office (older account)' : '—');
 
 const createOpen = ref(false);
 const form = reactive({ username: '', display_name: '', role: 'reviewer' as ManagedRole, password: '', department_name: null as string | null });
@@ -204,7 +204,8 @@ const problems = computed(() => ({
   password: form.password ? passwordProblem(form.password, form.username) : null,
 }));
 const createValid = computed(() =>
-  !!form.username && !!form.display_name && !!form.password && !problems.value.username && !problems.value.display_name && !problems.value.password);
+  !!form.username && !!form.display_name && !!form.password && !!form.department_name
+  && !problems.value.username && !problems.value.display_name && !problems.value.password);
 
 const editOpen = ref(false);
 const resetOpen = ref(false);
@@ -214,17 +215,16 @@ const isSelf = computed(() => editing.value?.user_id === auth.user?.user_id);
 
 const roleLabel = (role: string): string => ROLE_LABELS[role as Role] ?? role;
 const roleItems = (roles: Role[]) => roles.map((r) => ({ title: ROLE_LABELS[r], value: r }));
-/** Own account: display name and password only (the role select is disabled). */
+/** The roles this actor may give; the account's current role is listed too (own account, or an older administrator or public-user account). */
 const editRoleItems = computed(() => {
-  const roles: Role[] = manageableRoles(auth.role);
+  const roles: Role[] = grantableRoles(auth.role);
   const current = editing.value?.role as Role | undefined;
   return roleItems(current && !roles.includes(current) ? [...roles, current] : roles);
 });
 /** Why this row's account cannot be changed here; null when it can (one's own account always can). */
 const rowProblem = (u: UserView): string | null => (u.user_id === auth.user?.user_id ? null : manageProblem(auth.role, u.role as Role));
-const scopeNote = computed(() => (auth.role === 'superadmin'
-  ? 'Super administrators manage administrator accounts too; super administrator accounts are created with the command-line tool.'
-  : 'Administrators manage public user and reviewer accounts; administrator accounts are managed by a super administrator.'));
+const scopeNote = 'Super administrator accounts are created and reset with the command-line tool. Older administrator and public-user '
+  + 'accounts can be deactivated or turned into office admins. Public users need no account: anyone can submit a complaint without signing in.';
 const newPassword = ref('');
 const resetProblem = computed(() => (newPassword.value && editing.value ? passwordProblem(newPassword.value, editing.value.username) : null));
 
@@ -253,11 +253,10 @@ async function create(): Promise<void> {
   busy.value = true;
   dialogError.value = null;
   try {
-    const { department_name, ...rest } = form;
-    // a department applies to reviewers only; the field is omitted otherwise (the backend refuses it on other roles)
-    await api.createUser(rest.role === 'reviewer' && department_name ? { ...rest, department_name } : rest);
+    // an office admin always has an office
+    await api.createUser({ ...form });
     createOpen.value = false;
-    notify(`User ${form.username} created.`);
+    notify(`Office admin ${form.username} created.`);
     await loadUsers();
   } catch (e) {
     dialogError.value = fail(e, 'Creating the user failed.');
@@ -276,12 +275,16 @@ async function saveEdit(): Promise<void> {
   if (!editing.value) return;
   const patch: UpdateUser = {};
   if (edit.display_name !== editing.value.display_name) patch.display_name = edit.display_name;
-  // the select offers granted roles only; a superadmin account never reaches this dialog
-  if (!isSelf.value && edit.role !== editing.value.role && edit.role !== 'superadmin') patch.role = edit.role;
+  // only a grantable role is sent (the select lists the current role too, which is never a change)
+  if (!isSelf.value && edit.role !== editing.value.role && edit.role === 'reviewer') patch.role = edit.role;
   if (!isSelf.value && edit.is_active !== editing.value.is_active) patch.is_active = edit.is_active;
-  // only a reviewer carries a department; a role change away from reviewer clears it on the backend
+  // only an office admin carries an office; becoming one needs one (the backend refuses it otherwise)
   const nextRole = patch.role ?? editing.value.role;
   const department = nextRole === 'reviewer' ? edit.department_name ?? null : null;
+  if (nextRole === 'reviewer' && department === null && (patch.role || editing.value.department_name)) {
+    dialogError.value = { status: 400, messages: ['An office admin needs an office: choose one.'] };
+    return;
+  }
   if (nextRole === 'reviewer' && department !== (editing.value.department_name ?? null)) patch.department_name = department;
   if (!Object.keys(patch).length) { editOpen.value = false; return; }
   busy.value = true;

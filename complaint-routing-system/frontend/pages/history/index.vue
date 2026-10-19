@@ -68,17 +68,18 @@ import { isApiError, type ApiError } from '~/utils/errors';
 import { labelQualityLabel, reviewerLabel, reviewLabel } from '~/utils/format';
 import { excerpt } from '~/utils/text';
 
-definePageMeta({ access: ['reviewer', 'admin'], title: 'History' });
+definePageMeta({ access: ['reviewer', 'superadmin'], title: 'History' });
 
 const api = useApi();
 const auth = useAuthStore();
 const records = ref<ComplaintRecord[]>([]);
 const loading = ref(false);
 const error = ref<ApiError | null>(null);
-const decisionFilter = ref<'all' | 'confirmed' | 'corrected' | 'referred'>('all');
+const decisionFilter = ref<'all' | 'confirmed' | 'corrected' | 'rejected' | 'referred'>('all');
 const overrideOnly = ref(false);
 const decisionItems = [
-  { title: 'All decisions', value: 'all' }, { title: 'Confirmed', value: 'confirmed' }, { title: 'Corrected', value: 'corrected' }, { title: 'Referred', value: 'referred' },
+  { title: 'All decisions', value: 'all' }, { title: 'Approved', value: 'confirmed' }, { title: 'Approved (category changed)', value: 'corrected' },
+  { title: 'Rejected', value: 'rejected' }, { title: 'Referred', value: 'referred' },
 ];
 
 const filtered = computed(() => records.value.filter((r) => {

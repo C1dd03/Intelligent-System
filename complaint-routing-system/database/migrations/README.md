@@ -31,8 +31,11 @@ reviewers only), `005_complaint_location.sql` (the optional complaint location:
 `location_accuracy_m` for GPS only, `location_label`, with range and
 completeness CHECKs; and `submission_key`, unique, for safe retries; the
 location is never sent to the model and not exported), `006_superadmin_role.sql`
-(the `superadmin` role in `users_role_check`).
+(the `superadmin` role in `users_role_check`), `007_office_workflow.sql` (the
+office decisions `forwarded` and `rejected` in `reviews.decision`; a category
+exactly for confirmed/corrected; a required reason for rejected).
 
-Applying 005 and 006 to an existing database changes no row: the new columns
-are NULL for every existing complaint, and existing roles stay valid. Run
-`npm run db:status` to see what is pending, then `npm run db:migrate`.
+Applying 005, 006 and 007 to an existing database changes no row: the new
+columns are NULL for every existing complaint, existing roles stay valid, and
+every existing review satisfies the new CHECKs. Run `npm run db:status` to see
+what is pending, then `npm run db:migrate`.

@@ -68,10 +68,17 @@ export interface PredictionError {
  */
 export type SubmitResult = ComplaintRecord & { prediction_error: PredictionError | null; replayed: boolean };
 
+/**
+ * A forward only moves a complaint to another office's queue; it decides
+ * nothing. Reviews other than forwards are decisions: they end blind labelling
+ * and make the complaint 'reviewed'.
+ */
+export const hasDecision = (reviews: ReadonlyArray<{ decision: string }>): boolean => reviews.some((r) => r.decision !== 'forwarded');
+
 export function buildRecord(
   complaint: ComplaintRow, predictions: PredictionRow[], reviews: ReviewRow[], blind: boolean, reveal: boolean,
 ): ComplaintRecord {
-  const withhold = blind && reviews.length === 0 && !reveal;
+  const withhold = blind && !hasDecision(reviews) && !reveal;
   const ascending = predictions.map((p) => serializeRow(p as unknown as Record<string, unknown>) as unknown as PredictionRow);
   const reviewViews = reviews.map((r) => serializeRow(r as unknown as Record<string, unknown>) as unknown as ReviewRow);
   const {
@@ -87,6 +94,7 @@ export function buildRecord(
     predictions: withhold ? [] : ascending,
     reviews: reviewViews,
     latest_review: reviewViews.length ? reviewViews[reviewViews.length - 1] : null,
-    status: reviews.length ? 'reviewed' : 'pending',
+    // pending: waiting for an office (no review yet, or forwarded to another office)
+    status: reviews.length && reviews[reviews.length - 1].decision !== 'forwarded' ? 'reviewed' : 'pending',
   };
 }

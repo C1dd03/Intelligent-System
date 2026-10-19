@@ -49,10 +49,14 @@ export class SubmitComplaintDto {
 }
 
 export class ListComplaintsQuery {
-  @ApiPropertyOptional({ enum: ['pending', 'reviewed', 'referred', 'all'], default: 'pending', description: 'referred = the latest review referred the complaint for manual handling' })
+  @ApiPropertyOptional({
+    enum: ['pending', 'reviewed', 'referred', 'rejected', 'all'], default: 'pending',
+    description: 'pending = waiting for an office (for an office admin: the complaints with their office now, forwarded ones included); '
+      + 'reviewed = decided; referred / rejected = the latest decision referred / rejected it',
+  })
   @IsOptional()
-  @IsIn(['pending', 'reviewed', 'referred', 'all'])
-  status?: 'pending' | 'reviewed' | 'referred' | 'all';
+  @IsIn(['pending', 'reviewed', 'referred', 'rejected', 'all'])
+  status?: 'pending' | 'reviewed' | 'referred' | 'rejected' | 'all';
 
   @ApiPropertyOptional({ type: Number, default: 50, minimum: 1, maximum: 500 })
   @IsOptional()
@@ -97,9 +101,13 @@ export class ReviewRecordDto {
   @ApiProperty({ format: 'uuid' }) review_id!: string;
   @ApiProperty({ format: 'uuid' }) complaint_id!: string;
   @ApiProperty({ format: 'uuid' }) prediction_id!: string;
-  @ApiProperty({ enum: ['confirmed', 'corrected', 'referred'] }) decision!: string;
+  @ApiProperty({
+    enum: ['confirmed', 'corrected', 'referred', 'forwarded', 'rejected'],
+    description: 'confirmed / corrected = approved by the office (with that category); forwarded = sent to final_department, another office; '
+      + 'rejected = not a valid complaint (reason in correction_note); referred = sent for manual handling',
+  }) decision!: string;
   @ApiProperty({ nullable: true, type: String }) final_category!: string | null;
-  @ApiProperty() final_department!: string;
+  @ApiProperty({ description: 'the office: approved for, forwarded to, rejected by, or the fallback when referred' }) final_department!: string;
   @ApiProperty() category_changed!: boolean;
   @ApiProperty() department_changed!: boolean;
   @ApiProperty() override!: boolean;
@@ -116,12 +124,12 @@ export class ReviewRecordDto {
 export class ComplaintRecordDto {
   @ApiProperty({ type: ComplaintDto }) complaint!: ComplaintDto;
   @ApiProperty({ description: 'a blind_assignments row exists' }) blind!: boolean;
-  @ApiProperty({ description: 'true while blind, unreviewed and not revealed' }) prediction_withheld!: boolean;
+  @ApiProperty({ description: 'true while blind, not yet decided (a forward does not count) and not revealed' }) prediction_withheld!: boolean;
   @ApiProperty({ type: PredictionRecordDto, nullable: true, description: 'the latest prediction' }) prediction!: PredictionRecordDto | null;
   @ApiProperty({ type: PredictionRecordDto, isArray: true, description: 'ascending' }) predictions!: PredictionRecordDto[];
   @ApiProperty({ type: ReviewRecordDto, isArray: true, description: 'ascending by reviewed_at_utc, then review_id' }) reviews!: ReviewRecordDto[];
   @ApiProperty({ type: ReviewRecordDto, nullable: true }) latest_review!: ReviewRecordDto | null;
-  @ApiProperty({ enum: ['pending', 'reviewed'] }) status!: string;
+  @ApiProperty({ enum: ['pending', 'reviewed'], description: 'pending = waiting for an office (no review yet, or forwarded); reviewed = decided' }) status!: string;
 }
 
 export class PredictionErrorDto {
