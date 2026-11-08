@@ -18,8 +18,8 @@
       <template v-if="!readonly">You can go back and use your current location, or continue without a location.</template>
     </v-alert>
     <div v-if="!readonly && ready" class="d-flex flex-wrap align-center ga-2 mt-2">
-      <v-btn size="small" variant="outlined" :prepend-icon="mdiCrosshairs" data-testid="pin-centre" @click="pinCentre">Place pin at map centre</v-btn>
-      <span class="text-caption text-medium-emphasis">Click or tap the map to place the pin, and drag it to adjust. With a keyboard, move the map with the arrow keys and place the pin at the centre.</span>
+      <v-btn variant="outlined" :prepend-icon="mdiCrosshairs" data-testid="pin-centre" @click="pinCentre">Place pin at map centre</v-btn>
+      <span class="location-map__help">Click or tap the map to place the pin, and drag it to adjust. With a keyboard, move the map with the arrow keys and place the pin at the centre.</span>
     </div>
   </div>
 </template>
@@ -179,6 +179,9 @@ defineExpose({ focus });
     linear-gradient(rgb(var(--v-theme-on-surface)), rgb(var(--v-theme-on-surface))) center / 2px 100% no-repeat,
     linear-gradient(rgb(var(--v-theme-on-surface)), rgb(var(--v-theme-on-surface))) center / 100% 2px no-repeat;
   opacity: 0.55;
+}
+.location-map__help {
+  font-size: 0.875rem;
 }
 :deep(.location-pin) {
   color: rgb(var(--v-theme-error));

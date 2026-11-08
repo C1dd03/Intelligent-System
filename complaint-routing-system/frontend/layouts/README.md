@@ -1,4 +1,4 @@
 # layouts
 
 - `default.vue` — app bar with the system name, navigation filtered by role (Submit only when signed out: signed-in accounts monitor complaints and do not submit them; Review, History and Dashboard for reviewers and department admins (the department admin's reviewer page at `/admin` is not linked: offices have one account each); Complaints, History, Dashboard, Admin and Audit for the super administrator), the user menu (display name, role, Change password, Sign out) or "Sign in"; a drawer on small screens.
-- `auth.vue` — a centred card for the login page.
+- `auth.vue` — the sign-in page's shell. From 960px two columns filling the window: an identity panel (system name, one line of description, the three-step route of a complaint; nothing focusable) and the form on the page background. Below 960px one column: the system name above the form. Colours come from the theme variables only.
