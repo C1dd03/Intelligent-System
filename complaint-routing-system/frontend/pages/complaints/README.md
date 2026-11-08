@@ -1,7 +1,7 @@
 # pages/complaints
 
 `new.vue` (public, signed out) — the submit form, in four steps. Complaints
-come from the public: a signed-in account (office admin, super administrator)
+come from the public: a signed-in account (reviewer, department admin, super administrator)
 sees a note instead of the form (`signed-in-note`), with a link to its queue,
 and the backend refuses a signed-in submission too (403).
 

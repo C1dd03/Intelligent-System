@@ -33,9 +33,12 @@ completeness CHECKs; and `submission_key`, unique, for safe retries; the
 location is never sent to the model and not exported), `006_superadmin_role.sql`
 (the `superadmin` role in `users_role_check`), `007_office_workflow.sql` (the
 office decisions `forwarded` and `rejected` in `reviews.decision`; a category
-exactly for confirmed/corrected; a required reason for rejected).
+exactly for confirmed/corrected; a required reason for rejected),
+`008_department_admin.sql` (the `department_admin` role: an office may carry
+on reviewers and department admins, `users_department_office_staff_only`, and a
+department admin always has one, `users_department_admin_has_office`).
 
-Applying 005, 006 and 007 to an existing database changes no row: the new
+Applying 005 to 008 to an existing database changes no row: the new
 columns are NULL for every existing complaint, existing roles stay valid, and
-every existing review satisfies the new CHECKs. Run `npm run db:status` to see
+every existing review and account satisfies the new CHECKs. Run `npm run db:status` to see
 what is pending, then `npm run db:migrate`.

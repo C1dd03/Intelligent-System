@@ -19,6 +19,7 @@ describe('authentication and access (roadmap step 4)', () => {
   let reviewer: LoginUser;
   let admin: LoginUser;
   let superadmin: LoginUser;
+  let deptAdmin: LoginUser;     // department admin of Public Works, where the pothole is routed
   let inactive: LoginUser;
   let noPassword: string;
 
@@ -44,6 +45,7 @@ describe('authentication and access (roadmap step 4)', () => {
     reviewer = await createLoginUser(runtime, 'reviewer');
     admin = await createLoginUser(runtime, 'admin');
     superadmin = await createLoginUser(runtime, 'superadmin');
+    deptAdmin = await createLoginUser(runtime, 'department_admin', undefined, 'Public Works Department');
     inactive = await createLoginUser(runtime, 'reviewer');
     await runtime.query('UPDATE users SET is_active = false WHERE user_id = $1', [inactive.user_id]);
     noPassword = await insertUser(runtime, 'reviewer');
@@ -152,36 +154,37 @@ describe('authentication and access (roadmap step 4)', () => {
     expect(refused.status).toBe(403);
   });
 
-  it('B6: the access matrix (F4, office workflow) for anonymous, an old submitter account, office admin, the retired admin role and superadmin', async () => {
+  it('B6: the access matrix (F4, office workflow) for anonymous, an old submitter account, reviewer, the retired admin role, superadmin and department admin', async () => {
     const id = await submitPothole();
     const callers: Array<[string, string | null]> = [
       ['anonymous', null], ['submitter', await tokenOf(submitter)], ['reviewer', await tokenOf(reviewer)], ['admin', await tokenOf(admin)],
-      ['superadmin', await tokenOf(superadmin)],
+      ['superadmin', await tokenOf(superadmin)], ['department_admin', await tokenOf(deptAdmin)],
     ];
     const rows: Array<[string, string, unknown, number[]]> = [
-      ['GET', '/api/health', undefined, [200, 200, 200, 200, 200]],
-      ['GET', '/api/ready', undefined, [200, 200, 200, 200, 200]],
-      ['GET', '/api/categories', undefined, [200, 200, 200, 200, 200]],
-      ['GET', '/api/departments', undefined, [200, 200, 200, 200, 200]],
-      ['GET', '/api/geocode/reverse?lat=14.5&lng=121', undefined, [503, 503, 503, 503, 503]],   // public; lookups are off in tests
-      ['POST', '/api/auth/login', { username: submitter.username, password: submitter.password }, [200, 200, 200, 200, 200]],
-      ['POST', '/api/complaints', { text: POTHOLE }, [201, 403, 403, 403, 403]],   // complaints come from the public; signed-in accounts monitor
-      ['GET', '/api/auth/me', undefined, [401, 200, 200, 200, 200]],
-      ['POST', '/api/auth/password', { current_password: 'wrong-current-password', new_password: 'another valid password' }, [401, 400, 400, 400, 400]],
-      // office admins (reviewers) work complaints, the super administrator views them; the retired admin role reaches nothing
-      ['GET', '/api/complaints', undefined, [401, 403, 200, 403, 200]],
-      ['GET', `/api/complaints/${id}`, undefined, [401, 403, 200, 403, 200]],
-      ['GET', `/api/complaints/${id}?reveal=1`, undefined, [401, 403, 403, 403, 200]],
-      ['POST', `/api/complaints/${id}/prediction`, undefined, [401, 403, 409, 403, 409]],
-      // only office admins decide
-      ['POST', `/api/complaints/${id}/reviews`, { decision: 'confirmed' }, [401, 403, 201, 403, 403]],
-      ['GET', '/api/dashboard/summary', undefined, [401, 403, 200, 403, 200]],
-      ['GET', '/api/datasets', undefined, [401, 403, 403, 403, 200]],
-      ['GET', '/api/audit', undefined, [401, 403, 403, 403, 200]],
-      ['GET', '/api/users', undefined, [401, 403, 403, 403, 200]],
-      ['POST', '/api/users', {}, [401, 403, 403, 403, 400]],
-      ['PATCH', `/api/users/${submitter.user_id}`, { display_name: 'Renamed Submitter' }, [401, 403, 403, 403, 200]],
-      ['POST', `/api/users/${submitter.user_id}/password`, { new_password: 'a brand new password' }, [401, 403, 403, 403, 204]],
+      ['GET', '/api/health', undefined, [200, 200, 200, 200, 200, 200]],
+      ['GET', '/api/ready', undefined, [200, 200, 200, 200, 200, 200]],
+      ['GET', '/api/categories', undefined, [200, 200, 200, 200, 200, 200]],
+      ['GET', '/api/departments', undefined, [200, 200, 200, 200, 200, 200]],
+      ['GET', '/api/geocode/reverse?lat=14.5&lng=121', undefined, [503, 503, 503, 503, 503, 503]],   // public; lookups are off in tests
+      ['POST', '/api/auth/login', { username: submitter.username, password: submitter.password }, [200, 200, 200, 200, 200, 200]],
+      ['POST', '/api/complaints', { text: POTHOLE }, [201, 403, 403, 403, 403, 403]],   // complaints come from the public; signed-in accounts monitor
+      ['GET', '/api/auth/me', undefined, [401, 200, 200, 200, 200, 200]],
+      ['POST', '/api/auth/password', { current_password: 'wrong-current-password', new_password: 'another valid password' }, [401, 400, 400, 400, 400, 400]],
+      // office staff (reviewers, department admins) work complaints, the super administrator views them; the retired admin role reaches nothing
+      ['GET', '/api/complaints', undefined, [401, 403, 200, 403, 200, 200]],
+      ['GET', `/api/complaints/${id}`, undefined, [401, 403, 200, 403, 200, 200]],
+      ['GET', `/api/complaints/${id}?reveal=1`, undefined, [401, 403, 403, 403, 200, 403]],
+      ['POST', `/api/complaints/${id}/prediction`, undefined, [401, 403, 409, 403, 409, 409]],
+      // only office staff decide (the department admin's is a second decision, appended)
+      ['POST', `/api/complaints/${id}/reviews`, { decision: 'confirmed' }, [401, 403, 201, 403, 403, 201]],
+      ['GET', '/api/dashboard/summary', undefined, [401, 403, 200, 403, 200, 200]],
+      ['GET', '/api/datasets', undefined, [401, 403, 403, 403, 200, 403]],
+      ['GET', '/api/audit', undefined, [401, 403, 403, 403, 200, 403]],
+      // the super administrator manages and alone creates accounts; a department admin the existing reviewers of their own office (not this submitter)
+      ['GET', '/api/users', undefined, [401, 403, 403, 403, 200, 200]],
+      ['POST', '/api/users', {}, [401, 403, 403, 403, 400, 403]],
+      ['PATCH', `/api/users/${submitter.user_id}`, { display_name: 'Renamed Submitter' }, [401, 403, 403, 403, 200, 403]],
+      ['POST', `/api/users/${submitter.user_id}/password`, { new_password: 'a brand new password' }, [401, 403, 403, 403, 204, 403]],
     ];
     const observed: string[] = [];
     const expected: string[] = [];
@@ -207,7 +210,7 @@ describe('authentication and access (roadmap step 4)', () => {
 
     const before = Number((await runtime.query('SELECT count(*)::int AS n FROM complaints')).rows[0].n);
     // tokens resolved before the requests are created: supertest reuses one ephemeral server per request
-    const tokens = [await tokenOf(submitter), await tokenOf(reviewer), await tokenOf(admin), await tokenOf(superadmin)];
+    const tokens = [await tokenOf(submitter), await tokenOf(reviewer), await tokenOf(admin), await tokenOf(superadmin), await tokenOf(deptAdmin)];
     for (const token of tokens) {
       const signedIn = await t.http.post('/api/complaints').set('Authorization', token).send({ text: POTHOLE });
       expect(signedIn.status).toBe(403);
@@ -219,7 +222,7 @@ describe('authentication and access (roadmap step 4)', () => {
     expect(stub.requests.filter((r) => r.path === '/predict')).toHaveLength(1);
   });
 
-  it('B8: reveal=1 on a blind, undecided complaint is 403 for an office admin and 200 with the prediction for the super administrator', async () => {
+  it('B8: reveal=1 on a blind, undecided complaint is 403 for a reviewer and 200 with the prediction for the super administrator', async () => {
     const id = await submitPothole();
     await runtime.query('INSERT INTO blind_assignments (complaint_id, assigned_by) VALUES ($1, $2)', [id, superadmin.user_id]);
     const asReviewer = await tokenOf(reviewer);

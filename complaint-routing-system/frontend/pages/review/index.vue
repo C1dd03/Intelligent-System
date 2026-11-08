@@ -1,7 +1,7 @@
 <!--
   The office queue, newest first. "Awaiting decision" lists the complaints that
   are with the office now: routed there by the model or forwarded there by
-  another office. "Rejected" lists those rejected as not valid. An office admin
+  another office. "Rejected" lists those rejected as not valid. A reviewer or department admin
   sees their office only (the backend filters); the super administrator sees
   every office, read-only.
 -->
@@ -17,7 +17,7 @@
       <v-btn variant="text" :prepend-icon="mdiRefresh" :loading="loading" @click="load">Refresh</v-btn>
     </div>
     <v-alert v-if="isSuperadmin(auth.role)" type="info" variant="tonal" density="compact" class="mb-4" data-testid="admin-readonly">
-      You see every office's complaints read-only; the office admins approve, forward or reject them.
+      You see every office's complaints read-only; the reviewers and department admins approve, forward or reject them.
     </v-alert>
     <v-tabs v-model="tab" class="mb-3" aria-label="Queue">
       <v-tab value="pending" data-testid="tab-pending">Awaiting decision</v-tab>
@@ -74,7 +74,7 @@ import { formatLatLng } from '~/utils/location';
 import { isSuperadmin } from '~/utils/policy';
 import { excerpt } from '~/utils/text';
 
-definePageMeta({ access: ['reviewer', 'superadmin'], title: 'Review queue' });
+definePageMeta({ access: ['reviewer', 'department_admin', 'superadmin'], title: 'Review queue' });
 
 const api = useApi();
 const auth = useAuthStore();

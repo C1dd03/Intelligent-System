@@ -5,8 +5,8 @@
  * whose role is not allowed sees the 403 view. On first load the session is
  * restored from sessionStorage. The backend enforces the same rules itself;
  * this only shapes the navigation. Roles are exact (utils/policy.ts
- * roleSatisfies): office admins are `reviewer`, the super administrator
- * `superadmin`.
+ * roleSatisfies): office staff are `reviewer` and `department_admin`, the super
+ * administrator `superadmin`.
  */
 import type { PageAccess } from '~/types/page-meta';
 import { roleSatisfies } from '~/utils/policy';

@@ -51,7 +51,7 @@ export class SubmitComplaintDto {
 export class ListComplaintsQuery {
   @ApiPropertyOptional({
     enum: ['pending', 'reviewed', 'referred', 'rejected', 'all'], default: 'pending',
-    description: 'pending = waiting for an office (for an office admin: the complaints with their office now, forwarded ones included); '
+    description: 'pending = waiting for an office (for a reviewer or department admin: the complaints with their office now, forwarded ones included); '
       + 'reviewed = decided; referred / rejected = the latest decision referred / rejected it',
   })
   @IsOptional()

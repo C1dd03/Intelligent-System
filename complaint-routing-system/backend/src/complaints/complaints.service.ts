@@ -25,13 +25,15 @@ import { findInconsistency } from '../predictions/consistency';
 import { PredictionsRepository } from '../predictions/predictions.repository';
 import { ReviewsRepository } from '../reviews/reviews.repository';
 import { RoutingService } from '../routing/routing.service';
-import { Actor } from '../users/users.repository';
+import { Actor, isOfficeRole } from '../users/users.repository';
 import { ComplaintsRepository, ComplaintStatusFilter, DepartmentScope } from './complaints.repository';
 import { Channel, SubmitComplaintDto } from './dto';
 import { ComplaintLocation, parseLocation, sameLocation } from './location';
 import { buildRecord, ComplaintRecord, hasDecision, locationOf, PredictionError, SubmitResult } from './record';
 
 export const OUTSIDE_DEPARTMENT = 'complaint is not routed to your department';
+/** Unreachable while users_department_admin_has_office holds (migration 008); a department admin never sees every office. */
+export const DEPARTMENT_ADMIN_NO_OFFICE = 'a department admin belongs to an office: this account has none';
 export const notYourQueue = (office: string): string => `this complaint is now with ${office}; only that office can decide it`;
 export const SUBMISSION_KEY_REUSED = 'submission_key was already used for a different complaint';
 
@@ -89,8 +91,9 @@ export class ComplaintsService {
 
   /** The office filter for this actor, or null when the actor sees every complaint. */
   async scopeOf(actor: Actor): Promise<DepartmentScope | null> {
-    // the super administrator sees everything; only an office admin (a reviewer with an office) is scoped
-    if (actor.role !== 'reviewer' || !actor.department_name) return null;
+    // the super administrator sees everything; office staff (a reviewer or department admin) see their office only
+    if (actor.role === 'department_admin' && !actor.department_name) throw new ForbiddenError(DEPARTMENT_ADMIN_NO_OFFICE);
+    if (!isOfficeRole(actor.role) || !actor.department_name) return null;   // and a reviewer from before offices were required
     const fallback = await this.routing.fallbackDepartment();
     return { department: actor.department_name, isFallback: actor.department_name === fallback };
   }

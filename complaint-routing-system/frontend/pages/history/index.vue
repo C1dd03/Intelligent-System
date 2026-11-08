@@ -68,7 +68,7 @@ import { isApiError, type ApiError } from '~/utils/errors';
 import { labelQualityLabel, reviewerLabel, reviewLabel } from '~/utils/format';
 import { excerpt } from '~/utils/text';
 
-definePageMeta({ access: ['reviewer', 'superadmin'], title: 'History' });
+definePageMeta({ access: ['reviewer', 'department_admin', 'superadmin'], title: 'History' });
 
 const api = useApi();
 const auth = useAuthStore();

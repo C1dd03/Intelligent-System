@@ -1,10 +1,11 @@
 /**
- * Offices in the frontend: the queue names the office admin's office, a 403
+ * Offices in the frontend: the queue names the office of the reviewer, a 403
  * on a complaint never routed to the office is explained, a complaint now
  * with another office offers no decision, forwarded and rejected complaints
- * are explained, the super administrator gets no decision form, and the user
- * form requires an office for an office admin. The API is mocked (FetchStub);
- * the backend does the filtering and enforces every rule.
+ * are explained, a department admin decides like a reviewer, the super
+ * administrator gets no decision form, and the user form requires an office
+ * for office staff. The API is mocked (FetchStub); the backend does the
+ * filtering and enforces every rule.
  */
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,7 +40,7 @@ describe('T16 offices', () => {
     document.body.innerHTML = '';
   });
 
-  it('the queue names the office admin\'s office; an account without an office sees no scope line; the super administrator sees the read-only note', async () => {
+  it('the queue names the office of the signed-in reviewer; an account without an office sees no scope line; the super administrator sees the read-only note', async () => {
     fetch.on('GET', '/complaints', [record()]);
     signIn('sanitation');
     let w = await mountSuspended(QueuePage);
@@ -86,8 +87,23 @@ describe('T16 offices', () => {
     expect(w.find('input[value="approve"]').exists()).toBe(true);
     expect(w.find('[data-testid="repeat-warning"]').exists()).toBe(false);             // a forward is not a decision
 
-    signIn('reviewer');                       // pretend: an office admin of Public Works
+    signIn('reviewer');                       // pretend: a reviewer of Public Works
     useAuthStore().user = { ...USERS.reviewer, department_name: ROADS };
+    w = await mountSuspended(ReviewPage, { route: `/review/${ID}` });
+    await flush(30);
+    expect(w.find('[data-testid="not-your-queue"]').text()).toContain(`now with ${BINS}`);
+    expect(w.find('input[value="approve"]').exists()).toBe(false);
+  });
+
+  it('a department admin decides the office\'s complaints like a reviewer, and not another office\'s', async () => {
+    signIn('roadsAdmin');
+    fetch.on('GET', '/complaints/:id', record({}, { predicted_category: 'Road Infrastructure', predicted_department: ROADS }));
+    let w = await mountSuspended(ReviewPage, { route: `/review/${ID}` });
+    await flush(30);
+    expect(w.find('input[value="approve"]').exists()).toBe(true);
+    expect(w.find('[data-testid="admin-readonly"]').exists()).toBe(false);
+
+    fetch.on('GET', '/complaints/:id', record({ reviews: [review({})], latest_review: review({}), status: 'pending' }));   // forwarded to Sanitation
     w = await mountSuspended(ReviewPage, { route: `/review/${ID}` });
     await flush(30);
     expect(w.find('[data-testid="not-your-queue"]').text()).toContain(`now with ${BINS}`);
@@ -115,7 +131,7 @@ describe('T16 offices', () => {
     expect(w.find('[data-testid="raw-text"]').exists()).toBe(true);
   });
 
-  it('the user list shows each office admin\'s office; creating an office admin requires an office', async () => {
+  it('the user list shows each reviewer\'s office; creating a reviewer requires an office', async () => {
     signIn('superadmin');
     const view = (u: typeof USERS.admin) => ({ ...u, is_active: true, has_password: true, created_at_utc: '2026-09-27T10:00:00.000Z' });
     fetch.on('GET', '/users', [view(USERS.admin), view(USERS.reviewer), view(USERS.sanitation)]);
@@ -137,7 +153,7 @@ describe('T16 offices', () => {
     await set('create-password', 'a long enough password');
     expect(createButton().disabled).toBe(true);                                        // no office yet
     const roleSelect = w.findAllComponents({ name: 'VSelect' }).find((s) => s.attributes('data-testid') === 'create-role')!;
-    expect((roleSelect.props('items') as Array<{ value: string }>).map((i) => i.value)).toEqual(['reviewer']);
+    expect((roleSelect.props('items') as Array<{ value: string }>).map((i) => i.value)).toEqual(['department_admin', 'reviewer']);
     const departmentSelect = w.findAllComponents({ name: 'VSelect' }).find((s) => s.attributes('data-testid') === 'create-department')!;
     await departmentSelect.vm.$emit('update:modelValue', 'Water Services Department');
     await flush();
@@ -149,7 +165,7 @@ describe('T16 offices', () => {
     });
   });
 
-  it('editing an office admin sends the new office; clearing it is refused before anything is sent', async () => {
+  it('editing a reviewer sends the new office; clearing it is refused before anything is sent', async () => {
     signIn('superadmin');
     const view = (u: typeof USERS.admin) => ({ ...u, is_active: true, has_password: true, created_at_utc: '2026-09-27T10:00:00.000Z' });
     fetch.on('GET', '/users', [view(USERS.superadmin), view(USERS.sanitation)]);
@@ -172,6 +188,6 @@ describe('T16 offices', () => {
     (document.body.querySelector('[data-testid="edit-save"]') as HTMLButtonElement).click();
     await flush(20);
     expect(fetch.requests('PATCH', `/users/${USERS.sanitation.user_id}`)).toHaveLength(1);
-    expect(document.body.textContent).toContain('An office admin needs an office: choose one.');
+    expect(document.body.textContent).toContain('A reviewer or department admin needs an office: choose one.');
   });
 });

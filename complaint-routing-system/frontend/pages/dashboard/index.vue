@@ -1,4 +1,7 @@
-<!-- Read-only figures from GET /api/dashboard/summary. No model-performance figure exists here (evaluation is a later step). -->
+<!--
+  Read-only figures from GET /api/dashboard/summary. No model-performance figure exists here (evaluation is a later step).
+  The backend decides the scope: a department account gets its own office's figures, the super administrator every office's.
+-->
 <template>
   <div>
     <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-4">
@@ -7,6 +10,9 @@
     </div>
     <ApiErrorAlert :error="error" />
     <template v-if="summary">
+      <p class="text-body-2 text-medium-emphasis mb-3" data-testid="dashboard-scope">
+        {{ summary.department ? `Figures for ${summary.department}: the complaints that are with your office now.` : 'Figures for every office.' }}
+      </p>
       <SummaryCards :summary="summary" class="mb-4" />
       <CategoryBars :rows="summary.by_category" class="mb-4" />
       <v-card variant="outlined" class="pa-4">
@@ -15,7 +21,9 @@
         <ul v-else class="pl-4 mb-2">
           <li v-for="v in summary.model_versions_seen" :key="v" class="mono">{{ v }}</li>
         </ul>
-        <p class="text-caption text-medium-emphasis mb-0">Dataset versions exported: {{ summary.dataset_versions }}. These figures describe the queue and the reviewers' decisions; the model's quality is evaluated separately in a later step.</p>
+        <p class="text-caption text-medium-emphasis mb-0">
+          <span v-if="summary.dataset_versions !== null" data-testid="dataset-versions">Dataset versions exported: {{ summary.dataset_versions }}. </span>These figures describe the queue and the reviewers' decisions; the model's quality is evaluated separately in a later step.
+        </p>
       </v-card>
     </template>
   </div>
@@ -27,7 +35,7 @@ import { mdiRefresh } from '@mdi/js';
 import type { DashboardSummary } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 
-definePageMeta({ access: ['reviewer', 'superadmin'], title: 'Dashboard' });
+definePageMeta({ access: ['reviewer', 'department_admin', 'superadmin'], title: 'Dashboard' });
 
 const api = useApi();
 const summary = ref<DashboardSummary | null>(null);

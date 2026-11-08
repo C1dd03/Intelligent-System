@@ -84,6 +84,8 @@ export const USERS: Record<string, Actor> = {
   superadmin: { user_id: '55555555-5555-4555-8555-555555555555', username: 'super1', display_name: 'Super One', role: 'superadmin', department_name: null },
   /** a reviewer scoped to one department (sees and decides its complaints only) */
   sanitation: { user_id: '44444444-4444-4444-8444-444444444444', username: 'sanitation', display_name: 'Sanitation Department', role: 'reviewer', department_name: 'Sanitation Department' },
+  /** a department admin: works the office's complaints and manages its reviewers */
+  roadsAdmin: { user_id: '77777777-7777-4777-8777-777777777777', username: 'publicworks.admin', display_name: 'Public Works Department admin', role: 'department_admin', department_name: 'Public Works Department' },
 };
 
 export const loginResult = (user: Actor): LoginResult => ({ access_token: `token-${user.role}`, token_type: 'Bearer', expires_in: 28800, user });

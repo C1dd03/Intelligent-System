@@ -26,7 +26,7 @@ export class ComplaintsController {
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Submit a complaint: stored exactly as typed, scored by the unchanged model, prediction stored as an immutable record',
-    description: 'Public and anonymous: complainants need no account. Signed-in accounts (office admins, the super administrator) '
+    description: 'Public and anonymous: complainants need no account. Signed-in accounts (reviewers and department admins, the super administrator) '
       + 'monitor complaints and do not submit them: a request with a valid token is refused (403); an invalid token is 401.',
   })
   @ApiCreatedResponse({ type: SubmitResultDto, description: 'always 201 once the complaint is stored; prediction_error explains a missing prediction' })
@@ -39,30 +39,30 @@ export class ComplaintsController {
   }
 
   @Get()
-  @RequireActor('reviewer', 'superadmin')
+  @RequireActor('reviewer', 'department_admin', 'superadmin')
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'List complaint records, newest first (office admin or super administrator); the prediction is withheld for blind, undecided complaints',
-    description: 'An office admin\'s pending queue holds the complaints that are with the office now (routed by the prediction, or forwarded to it); '
+    summary: 'List complaint records, newest first (reviewer, department admin or super administrator); the prediction is withheld for blind, undecided complaints',
+    description: 'For office staff (a reviewer or department admin), the pending queue holds the complaints that are with their office now (routed by the prediction, or forwarded to it); '
       + 'every other status lists all complaints routed or forwarded to the office. The super administrator sees all.',
   })
   @ApiQuery({ name: 'status', required: false, enum: ['pending', 'reviewed', 'referred', 'rejected', 'all'] })
   @ApiQuery({ name: 'limit', required: false, type: Number, description: '1..500, default 50' })
   @ApiOkResponse({ type: ComplaintRecordDto, isArray: true })
   @ApiUnauthorizedResponse()
-  @ApiForbiddenResponse({ description: 'office admin or super administrator only' })
+  @ApiForbiddenResponse({ description: 'office staff (reviewer, department admin) or super administrator only' })
   list(@Query() query: ListComplaintsQuery, @CurrentActor() actor: Actor): Promise<ComplaintRecord[]> {
     return this.complaints.list(query.status ?? 'pending', query.limit ?? 50, actor);
   }
 
   @Get(':id')
-  @RequireActor('reviewer', 'superadmin')
+  @RequireActor('reviewer', 'department_admin', 'superadmin')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'One complaint record (office admin within their office, or super administrator); ?reveal=1 shows a withheld prediction (super administrator only) and records that it was seen' })
+  @ApiOperation({ summary: 'One complaint record (reviewer or department admin within their office, or super administrator); ?reveal=1 shows a withheld prediction (super administrator only) and records that it was seen' })
   @ApiQuery({ name: 'reveal', required: false, description: '1 to reveal a withheld prediction; super administrator only. Audited as prediction.revealed' })
   @ApiOkResponse({ type: ComplaintRecordDto })
   @ApiUnauthorizedResponse()
-  @ApiForbiddenResponse({ description: 'office admin or super administrator only; reveal is for the super administrator; outside the office admin\'s office' })
+  @ApiForbiddenResponse({ description: 'office staff (reviewer, department admin) or super administrator only; reveal is for the super administrator; outside the caller\'s office' })
   @ApiNotFoundResponse()
   get(
     @Param('id', new ParseUUIDPipe()) id: string, @CurrentActor() actor: Actor, @Query('reveal') reveal?: string,
@@ -74,12 +74,12 @@ export class ComplaintsController {
 
   @Post(':id/prediction')
   @HttpCode(201)
-  @RequireActor('reviewer', 'superadmin')
+  @RequireActor('reviewer', 'department_admin', 'superadmin')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Retry the prediction for a complaint that has none (e.g. the ML service was down at submission); such complaints belong to the fallback office' })
   @ApiCreatedResponse({ type: ComplaintRecordDto })
   @ApiUnauthorizedResponse()
-  @ApiForbiddenResponse({ description: 'office admin or super administrator only; outside the office admin\'s office' })
+  @ApiForbiddenResponse({ description: 'office staff (reviewer, department admin) or super administrator only; outside the caller\'s office' })
   @ApiNotFoundResponse()
   @ApiConflictResponse({ description: 'complaint already has a prediction' })
   @ApiResponse({ status: 502, description: 'ML response rejected (contract, consistency)' })

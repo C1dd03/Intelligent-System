@@ -45,22 +45,23 @@ import {
   mdiMessagePlusOutline, mdiShieldSearch,
 } from '@mdi/js';
 
-import { isSuperadmin, type Role, ROLE_LABELS } from '~/utils/policy';
+import { isOfficeRole, isSuperadmin, type Role, ROLE_LABELS } from '~/utils/policy';
 
 const auth = useAuthStore();
 const drawer = ref(false);
 
 const navItems = computed(() => {
   const role = auth.role;
-  const staff = role === 'reviewer' || isSuperadmin(role);
+  const staff = isOfficeRole(role) || isSuperadmin(role);
   // submitting is for the public (signed out); signed-in accounts monitor complaints
   const items = auth.isLoggedIn ? [] : [{ to: '/complaints/new', label: 'Submit', icon: mdiMessagePlusOutline }];
   if (staff) {
-    // office admins work their office's queue; the super administrator views every office
+    // office staff work their office's queue; the super administrator views every office
     items.push({ to: '/review', label: isSuperadmin(role) ? 'Complaints' : 'Review', icon: mdiClipboardCheckOutline });
     items.push({ to: '/history', label: 'History', icon: mdiHistory });
     items.push({ to: '/dashboard', label: 'Dashboard', icon: mdiChartBoxOutline });
   }
+  // one account per office: the department admin's reviewer page stays at /admin, unlinked, for when an office gets reviewer accounts
   if (isSuperadmin(role)) {
     items.push({ to: '/admin', label: 'Admin', icon: mdiCogOutline });
     items.push({ to: '/audit', label: 'Audit', icon: mdiShieldSearch });

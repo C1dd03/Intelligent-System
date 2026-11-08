@@ -10,9 +10,9 @@
       network retry stores one complaint
   The receipt shows the reference and time. Nothing is routed until a staff
   member decides, so no category or department is shown here.
-  Complaints come from the public, signed out: a signed-in account (office
-  admin, super administrator) sees a note instead of the form, and the backend
-  refuses a signed-in submission too.
+  Complaints come from the public, signed out: a signed-in account (reviewer,
+  department admin, super administrator) sees a note instead of the form, and
+  the backend refuses a signed-in submission too.
 -->
 <template>
   <div>
@@ -217,7 +217,7 @@ const auth = useAuthStore();
 const config = useRuntimeConfig().public;
 const { locating, locate } = useGeolocation();
 /** where a signed-in staff member monitors complaints */
-const staffHome = computed(() => ({ reviewer: '/review', superadmin: '/review' } as Record<string, string>)[auth.role ?? ''] ?? null);
+const staffHome = computed(() => ({ reviewer: '/review', department_admin: '/review', superadmin: '/review' } as Record<string, string>)[auth.role ?? ''] ?? null);
 
 const step = ref(0);
 const text = ref('');

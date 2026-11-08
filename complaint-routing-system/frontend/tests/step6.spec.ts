@@ -131,7 +131,7 @@ describe('T14 review page', () => {
     expect(w.find('[data-testid="blind-chip"]').exists()).toBe(true);
   });
 
-  it('the super administrator can reveal a hidden suggestion but is never offered a decision (office admins decide)', async () => {
+  it('the super administrator can reveal a hidden suggestion but is never offered a decision (reviewers and department admins decide)', async () => {
     signIn('superadmin');
     fetch.on('GET', '/complaints/:id', (call: { query?: Record<string, unknown> }) => (call.query?.reveal ? record({ blind: true }) : blindRecord()));
     const w = await mountSuspended(ReviewPage, { route: `/review/${ID}` });

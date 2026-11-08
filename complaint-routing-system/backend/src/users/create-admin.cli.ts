@@ -1,7 +1,7 @@
 /**
  * Create a super administrator (decision F3, migration 006). Superadmin
  * accounts can be created ONLY here, never through the API; the super
- * administrator then creates the office admins in the app. The administrator
+ * administrator then creates the reviewers and department admins in the app. The administrator
  * role is retired (office workflow), so this tool no longer creates one.
  *
  *   npm run users:create-admin -- --username <name> --display-name "<name>" [--role superadmin]

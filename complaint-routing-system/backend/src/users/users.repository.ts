@@ -7,15 +7,19 @@ import { Injectable } from '@nestjs/common';
 
 import { DatabaseService, Queryable } from '../database/database.service';
 
-/** 'superadmin' since migration 006 (see account-rules.ts for who manages whom). */
-export type ActorRole = 'submitter' | 'reviewer' | 'admin' | 'superadmin';
-export const ROLES: readonly ActorRole[] = ['submitter', 'reviewer', 'admin', 'superadmin'];
+/** 'superadmin' since migration 006, 'department_admin' since 008 (see account-rules.ts for who manages whom). */
+export type ActorRole = 'submitter' | 'reviewer' | 'admin' | 'superadmin' | 'department_admin';
+export const ROLES: readonly ActorRole[] = ['submitter', 'reviewer', 'admin', 'superadmin', 'department_admin'];
+
+/** Office staff (migration 008): reviewers and department admins carry an office and work its complaints. */
+export const OFFICE_ROLES: readonly ActorRole[] = ['reviewer', 'department_admin'];
+export const isOfficeRole = (role: ActorRole): boolean => OFFICE_ROLES.includes(role);
 
 /**
  * What controllers and services see as "who is calling". `department_name`
- * is set only on a reviewer scoped to one department (migration 004): such a
- * reviewer sees and decides that department's complaints only. Null on every
- * other account, including an unscoped reviewer.
+ * is the office of office staff (a reviewer or department admin, migrations
+ * 004 and 008): they see and decide that office's complaints only. Null on
+ * every other account, and on a reviewer from before offices were required.
  */
 export interface Actor {
   user_id: string;
@@ -93,6 +97,12 @@ export class UsersRepository {
 
   async list(client: Queryable = this.db): Promise<UserView[]> {
     const { rows } = await client.query(`SELECT ${VIEW_COLUMNS} FROM users ORDER BY username`);
+    return rows.map(toView);
+  }
+
+  /** The accounts of one office (what a department admin sees). */
+  async listByDepartment(departmentName: string, client: Queryable = this.db): Promise<UserView[]> {
+    const { rows } = await client.query(`SELECT ${VIEW_COLUMNS} FROM users WHERE department_name = $1 ORDER BY username`, [departmentName]);
     return rows.map(toView);
   }
 

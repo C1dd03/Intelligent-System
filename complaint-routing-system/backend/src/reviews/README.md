@@ -3,8 +3,8 @@
 The office decisions, append-only, stored beside the prediction with
 `final_category` and `final_department` kept separate from the predicted ones.
 
-`POST /api/complaints/:id/reviews` (office admins only: role `reviewer`; the
-super administrator views and never decides) with
+`POST /api/complaints/:id/reviews` (office staff only: roles `reviewer` and
+`department_admin`; the super administrator views and never decides) with
 `{ decision, final_category?, forward_to?, correction_note? }` → 201 with the
 record, the prediction revealed. Only the office the complaint is with NOW
 decides it (403 otherwise, see `complaints/README.md`): at first the office
@@ -13,7 +13,7 @@ decided more than once: every decision is a new row, earlier ones never
 change, and the latest is the current outcome. No endpoint deletes a review or
 changes a decision column; PUT, PATCH and DELETE on review paths answer 404.
 
-**What an office admin decides (migration 007, `office-actions.ts`):**
+**What a reviewer or department admin decides (migration 007, `office-actions.ts`):**
 
 | Decision | Meaning | Rules |
 |---|---|---|
@@ -23,15 +23,15 @@ changes a decision column; PUT, PATCH and DELETE on review paths answer 404.
 | `rejected` + `correction_note` | not a valid complaint (false, a joke, spam) | the reason is required (also a database CHECK); no category; the complaint stays with the rejecting office, is kept, never deleted and never exported |
 | `referred` | no category, fallback office | still accepted (older flow); the frontend offers forwarding to "Needs Manual Review" instead |
 
-Office admins without an office (accounts from before offices were required)
-may approve with any category. A forward is not a decision: the complaint
+Reviewers without an office (accounts from before offices were required; a
+department admin always has one) may approve with any category. A forward is not a decision: the complaint
 stays `pending` (for the receiving office) and, if it is assigned to blind
 labelling, stays blind. Notes are at most 1000 characters. The audit row
 `review.recorded` carries the decision, `final_department` and
 `final_category`, never the note.
 
 **Blind labelling (step 6, decision H2).** On a complaint assigned to blind
-labelling that has no decision yet, and whose suggestion this office admin has
+labelling that has no decision yet, and whose suggestion this reviewer has
 not revealed, they send `{ decision: 'blind_label', final_category }` (one of
 their office's categories), `forwarded` or `rejected` (or `referred`);
 `confirmed` and `corrected` are refused because they presuppose seeing the
@@ -44,7 +44,7 @@ rather than an accepted suggestion; the frontend never shows such a review as
 
 **Who saw the suggestion (Issue B).** The super administrator's
 `GET ?reveal=1` on a blind, undecided complaint is audited as
-`prediction.revealed`; an office admin who never saw it still labels blind.
+`prediction.revealed`; a reviewer or department admin who never saw it still labels blind.
 The rule that a revealer's own later review is recorded with
 `suggestion_shown = true` (`resolve-blind-decision.ts`, mirroring
 `store.record_reveal`, `store.has_revealed`, `service.review`) is kept,

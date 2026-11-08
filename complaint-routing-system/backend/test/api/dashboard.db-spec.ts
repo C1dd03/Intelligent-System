@@ -58,6 +58,7 @@ describe('dashboard summary (G3)', () => {
 
   it('D1: an empty database gives zeros, a null override rate and 10 categories at 0/0', async () => {
     expect(await summary(reviewer)).toEqual({
+      department: null,                                    // an account without an office (older reviewer): every office
       complaints: 0, reviewed: 0, pending: 0, forwarded: 0, rejected: 0,
       decisions: { confirmed: 0, corrected: 0, referred: 0 },
       blind_labels: { matched: 0, differed: 0, referred: 0 },
@@ -141,7 +142,7 @@ describe('dashboard summary (G3)', () => {
     }
   });
 
-  it('D4: access is reviewer or admin', async () => {
+  it('D4: access is office staff or the super administrator', async () => {
     expect((await t.http.get('/api/dashboard/summary')).status).toBe(401);
     expect((await t.http.get('/api/dashboard/summary').set('Authorization', t.bearer(submitter))).status).toBe(403);
     expect((await t.http.get('/api/dashboard/summary').set('Authorization', t.bearer(reviewer))).status).toBe(200);
@@ -154,5 +155,62 @@ describe('dashboard summary (G3)', () => {
     for (const text of Object.values(TEXTS)) expect(json).not.toContain(text);
     expect(json).not.toContain('ZQX');
     expect(json).not.toContain('pothole');
+  });
+
+  it('D7: a department account sees only its own office\'s figures (enforced in the backend); the offices add up to the super administrator\'s', async () => {
+    const ROADS = 'Public Works Department';
+    const BINS = 'Sanitation Department';
+    const heads: Record<string, string> = {};
+    for (const d of snapshot.departments) heads[d.name] = await insertUser(runtime, 'department_admin', d.name);
+    const asOffice = (name: string) => summary(heads[name]);
+    const decide = async (id: string, body: object, as: string) => {
+      const res = await t.http.post(`/api/complaints/${id}/reviews`).set('Authorization', t.bearer(as)).send(body);
+      expect(res.status).toBe(201);
+    };
+
+    const roadsBefore = await asOffice(ROADS);
+    const binsBefore = await asOffice(BINS);
+    expect(roadsBefore.department).toBe(ROADS);
+    expect(roadsBefore.dataset_versions).toBeNull();                       // the system-wide export count is not an office's figure
+    const parking = await asOffice('Traffic & Parking Management');       // nothing was ever routed or forwarded there
+    expect(parking).toMatchObject({ department: 'Traffic & Parking Management', complaints: 0, pending: 0, reviewed: 0, model_versions_seen: [] });
+    expect(parking.by_category.every((c: { predicted: number; final: number }) => c.predicted === 0 && c.final === 0)).toBe(true);
+
+    // a Sanitation complaint counts for Sanitation only
+    stub.predict = ({ text }) => ({ status: 200, body: predictionBody(text, { predicted_category: 'Waste & Sanitation', predicted_department: BINS }) });
+    await submit('ZQX d7 bins');
+    stub.predict = ({ text }) => ({ status: 200, body: predictionBody(text) });
+    expect((await asOffice(BINS)).pending - binsBefore.pending).toBe(1);
+    expect((await asOffice(ROADS)).complaints).toBe(roadsBefore.complaints);
+
+    // a Public Works complaint forwarded to Sanitation leaves Public Works' figures and waits in Sanitation's, marked forwarded
+    const moved = await submit('ZQX d7 forwarded');
+    expect((await asOffice(ROADS)).complaints - roadsBefore.complaints).toBe(1);
+    await decide(moved, { decision: 'forwarded', forward_to: BINS }, heads[ROADS]);
+    let roads = await asOffice(ROADS);
+    let bins = await asOffice(BINS);
+    expect(roads.complaints).toBe(roadsBefore.complaints);
+    expect(bins).toMatchObject({ complaints: binsBefore.complaints + 2, pending: binsBefore.pending + 2, forwarded: binsBefore.forwarded + 1 });
+    // Sanitation rejects it: decided there
+    await decide(moved, { decision: 'rejected', correction_note: 'a duplicate' }, heads[BINS]);
+    bins = await asOffice(BINS);
+    expect(bins).toMatchObject({ rejected: binsBefore.rejected + 1, reviewed: binsBefore.reviewed + 1, forwarded: binsBefore.forwarded });
+    roads = await asOffice(ROADS);
+    expect(roads).toMatchObject({ rejected: roadsBefore.rejected, reviewed: roadsBefore.reviewed });
+
+    // every complaint is with exactly one office: the offices' figures add up to the super administrator's
+    const all = await summary(admin);
+    expect(all).toMatchObject({ department: null, dataset_versions: 0 });
+    const offices = await Promise.all(snapshot.departments.map((d) => asOffice(d.name)));
+    const sum = (pick: (s: typeof all) => number) => offices.reduce((n, s) => n + pick(s), 0);
+    for (const key of ['complaints', 'reviewed', 'pending', 'forwarded', 'rejected', 'blind_assigned', 'excluded'] as const) {
+      expect(sum((s) => s[key])).toBe(all[key]);
+    }
+    for (const key of ['confirmed', 'corrected', 'referred'] as const) expect(sum((s) => s.decisions[key])).toBe(all.decisions[key]);
+    all.by_category.forEach((c: { predicted: number; final: number }, i: number) => {
+      expect(sum((s) => s.by_category[i].predicted)).toBe(c.predicted);
+      expect(sum((s) => s.by_category[i].final)).toBe(c.final);
+    });
+    await runtime.query('UPDATE users SET is_active = false WHERE user_id = ANY($1)', [Object.values(heads)]);
   });
 });

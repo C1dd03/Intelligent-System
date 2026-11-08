@@ -1,6 +1,6 @@
 /**
  * Accounts in the office workflow, over HTTP against the test database:
- * complainants have no account; the super administrator creates office admins
+ * complainants have no account; the super administrator creates reviewers and department admins
  * (role reviewer, with an office) and manages existing accounts; super
  * administrators come from the command line only; the retired administrator
  * role reaches nothing and is never given again; the audit trail is the super
@@ -12,6 +12,7 @@ import {
   ADMIN_ROLE_RETIRED_MESSAGE, ADMIN_SCOPE_MESSAGE, PUBLIC_USER_NO_ACCOUNT_MESSAGE, SUPERADMIN_CLI_ONLY_MESSAGE,
 } from '../../src/users/account-rules';
 import { CLI_ADMIN_RETIRED, createAdmin } from '../../src/users/create-admin.cli';
+import { deactivateUsers, planDeactivation, SUPERADMIN_NOT_DEACTIVATED } from '../../src/users/deactivate-users.cli';
 import { resetPassword } from '../../src/users/reset-password.cli';
 import { OFFICE_REQUIRED_MESSAGE, SELF_CHANGE_MESSAGE } from '../../src/users/users.service';
 import { ownerClient, resetTestDatabase, runtimeClient } from '../database/support';
@@ -20,7 +21,7 @@ import { MlStub } from './ml-stub';
 
 const ROADS = 'Public Works Department';
 
-describe('accounts (super administrator, office admins) and the command-line tools', () => {
+describe('accounts (super administrator, reviewers and department admins) and the command-line tools', () => {
   let owner: Client;
   let runtime: Client;
   let stub: MlStub;
@@ -58,7 +59,7 @@ describe('accounts (super administrator, office admins) and the command-line too
     await owner.end();
   });
 
-  it('B10: the super administrator creates, validates, lists, updates and resets office admins; nobody else reaches the user API; audited without secrets', async () => {
+  it('B10: the super administrator creates, validates, lists, updates and resets reviewers and department admins; reviewers and the retired admin role do not reach the user API (department admins: departments S9); audited without secrets', async () => {
     const password = 'initial password for bob';
     const created = await t.http.post('/api/users').set('Authorization', asSuper)
       .send({ username: 'bob.publicworks', display_name: 'Bob Reviewer', role: 'reviewer', password, department_name: ROADS });
@@ -123,7 +124,7 @@ describe('accounts (super administrator, office admins) and the command-line too
     expect((await login('bob.publicworks', 'a reset password for bob')).status).toBe(200);
     expect((await t.http.post(`/api/users/${bob}/password`).set('Authorization', asSuper).send({ new_password: 'short' })).status).toBe(400);
 
-    // office admins and the retired administrator role cannot reach the user API at all
+    // reviewers and the retired administrator role cannot reach the user API at all
     for (const actor of [asReviewer, asLegacyAdmin]) {
       for (const [method, path, body] of [
         ['get', '/api/users', undefined], ['post', '/api/users', { ...ok, username: 'x.y.z' }],
@@ -172,7 +173,7 @@ describe('accounts (super administrator, office admins) and the command-line too
     expect(String(audit.rows[0].d)).not.toContain(result.password);
   });
 
-  it('B13: superadmin accounts are changed with the command line only; old administrator accounts reach nothing but can be turned into office admins', async () => {
+  it('B13: superadmin accounts are changed with the command line only; old administrator accounts reach nothing but can be turned into reviewers and department admins', async () => {
     const password = 'a password for the role tests';
     const res = await t.http.post('/api/users').set('Authorization', asSuper).send({ username: 'api.super', display_name: 'X', role: 'superadmin', password });
     expect(res.status).toBe(403);
@@ -216,7 +217,7 @@ describe('accounts (super administrator, office admins) and the command-line too
     expect(toPublic.status).toBe(400);
     expect(toPublic.body.message).toBe(PUBLIC_USER_NO_ACCOUNT_MESSAGE);
 
-    // an account created as a submitter earlier: rename, reset, deactivate or turn into an office admin
+    // an account created as a submitter earlier: rename, reset, deactivate or turn into a reviewer or department admin
     const legacy = await createLoginUser(runtime, 'submitter');
     expect((await t.http.patch(`/api/users/${legacy.user_id}`).set('Authorization', asSuper).send({ display_name: 'Old public account' })).status).toBe(200);
     expect((await t.http.post(`/api/users/${legacy.user_id}/password`).set('Authorization', asSuper).send({ new_password: 'a reset for the old account' })).status).toBe(204);
@@ -257,6 +258,75 @@ describe('accounts (super administrator, office admins) and the command-line too
     const offReset = await resetPassword(runtime, off.username);
     expect(offReset.is_active).toBe(false);
     expect((await login(off.username, offReset.password)).status).toBe(401);
+  });
+
+  it('B17: deactivateUsers (CLI) deactivates exactly the named accounts in one audited transaction; a dry run or a bad list changes nothing; nothing is deleted', async () => {
+    const keep = await createLoginUser(runtime, 'department_admin', undefined, ROADS);   // like publicworks.admin: not named, stays active
+    const r1 = await createLoginUser(runtime, 'reviewer', undefined, ROADS);
+    const r2 = await createLoginUser(runtime, 'reviewer', undefined, 'Sanitation Department');
+    const old = await createLoginUser(runtime, 'admin');
+    const gone = await createLoginUser(runtime, 'reviewer', undefined, ROADS);
+    await runtime.query('UPDATE users SET is_active = false WHERE user_id = $1', [gone.user_id]);
+    const names = [r1.username, r2.username, old.username, gone.username];
+    const session = `Bearer ${(await login(r1.username, r1.password)).body.access_token}`;   // signed in before the deactivation
+    expect((await t.http.get('/api/auth/me').set('Authorization', session)).status).toBe(200);
+
+    const users = async () => (await runtime.query('SELECT user_id, username, role, department_name, is_active, password_hash FROM users ORDER BY user_id')).rows;
+    const auditRows = async () => Number((await runtime.query('SELECT count(*)::int AS n FROM audit_log')).rows[0].n);
+    const usersBefore = await users();
+    const auditBefore = await auditRows();
+
+    // the dry run reports the plan and changes nothing
+    const plan = await planDeactivation(runtime, names);
+    expect(plan.map((p) => [p.username, p.outcome])).toEqual([
+      [r1.username, 'deactivate'], [r2.username, 'deactivate'], [old.username, 'deactivate'], [gone.username, 'already_inactive'],
+    ]);
+    expect(await users()).toEqual(usersBefore);
+    expect(await auditRows()).toBe(auditBefore);
+
+    // a bad list stops before anything changes
+    const badLists: Array<[string[], string | RegExp]> = [
+      [[...names, 'no.such.account'], /no account with username "no.such.account"; nothing changed/],
+      [[...names, superadmin.username], SUPERADMIN_NOT_DEACTIVATED],
+      [[r1.username, r1.username], /listed twice/],
+      [[], /at least one account/],
+      [['Not A Name'], /username/i],
+    ];
+    for (const [list, message] of badLists) {
+      await expect(deactivateUsers(runtime, list)).rejects.toThrow(message);
+      expect(await users()).toEqual(usersBefore);
+      expect(await auditRows()).toBe(auditBefore);
+    }
+
+    // applied: only the named accounts' active flag changes; ids, roles, offices and password hashes stay; nothing is deleted
+    const done = await deactivateUsers(runtime, names);
+    expect(done.filter((d) => d.outcome === 'deactivate').map((d) => d.username)).toEqual([r1.username, r2.username, old.username]);
+    const after = await users();
+    expect(after).toHaveLength(usersBefore.length);
+    const named = new Set([r1.user_id, r2.user_id, old.user_id]);
+    for (const u of after) {
+      const was = usersBefore.find((b) => b.user_id === u.user_id)!;
+      expect(u).toEqual({ ...was, is_active: named.has(String(u.user_id)) ? false : was.is_active });
+    }
+    expect(after.find((u) => u.user_id === keep.user_id)!.is_active).toBe(true);
+    expect(after.find((u) => u.user_id === superadmin.user_id)!.is_active).toBe(true);
+    expect(await auditRows()).toBe(auditBefore + 3);                                  // one per deactivated account, none for the inactive one
+    for (const u of [r1, r2, old]) {
+      expect((await auditFor(u.user_id)).rows.filter((r) => r.action === 'user.updated')).toEqual([
+        expect.objectContaining({ actor_user_id: null, details: { changed: ['is_active'], is_active: false, via: 'cli' } }),
+      ]);
+    }
+    expect((await auditFor(gone.user_id)).rows.filter((r) => r.action === 'user.updated')).toEqual([]);
+
+    // the sessions stop at once and the accounts cannot sign in; the kept account still can
+    expect((await t.http.get('/api/auth/me').set('Authorization', session)).status).toBe(401);
+    expect((await login(r1.username, r1.password)).status).toBe(401);
+    expect((await login(keep.username, keep.password)).status).toBe(200);
+
+    // a second run changes nothing
+    const auditApplied = await auditRows();
+    expect((await deactivateUsers(runtime, names)).every((d) => d.outcome === 'already_inactive')).toBe(true);
+    expect(await auditRows()).toBe(auditApplied);
   });
 
   it('B14: GET /api/audit is the super administrator\'s: newest first, filterable, paged, read-only, no secrets', async () => {

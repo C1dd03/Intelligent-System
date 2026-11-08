@@ -1,6 +1,6 @@
 <!--
   The complaint screen: the complaint as typed, its location, the model's suggestion, and the office's decision
-  (approve, forward to another office, or reject). Only an office admin of the office the complaint is with now
+  (approve, forward to another office, or reject). Only a reviewer or department admin of the office the complaint is with now
   decides; the super administrator views everything read-only.
 -->
 <template>
@@ -54,7 +54,7 @@
         </v-btn>
       </div>
       <v-alert v-if="isSuper" type="info" variant="tonal" density="compact" class="mb-4" data-testid="admin-readonly">
-        The super administrator views complaints and decisions; the office admins decide. You can reveal a hidden suggestion, assign blind
+        The super administrator views complaints and decisions; the reviewers and department admins decide. You can reveal a hidden suggestion, assign blind
         labelling and set label quality or exclusions below.
       </v-alert>
       <v-alert v-else-if="otherOffice" type="info" variant="tonal" density="compact" class="mb-4" data-testid="not-your-queue">
@@ -113,7 +113,7 @@
         <v-card>
           <v-card-title>Assign to blind labelling?</v-card-title>
           <v-card-text>
-            Office admins will label this complaint without seeing the model's suggestion until the first decision is saved (forwarding
+            Reviewers and department admins will label this complaint without seeing the model's suggestion until the first decision is saved (forwarding
             it to another office is not a decision). An assignment cannot be undone.
           </v-card-text>
           <v-card-actions>
@@ -133,9 +133,9 @@ import { mdiArrowLeft } from '@mdi/js';
 import type { ComplaintRecord, LabelQuality, ReviewRecord, ReviewRequest } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 import { formatLocal, reviewLabel } from '~/utils/format';
-import { isSuperadmin } from '~/utils/policy';
+import { isOfficeRole, isSuperadmin } from '~/utils/policy';
 
-definePageMeta({ access: ['reviewer', 'superadmin'], title: 'Review complaint' });
+definePageMeta({ access: ['reviewer', 'department_admin', 'superadmin'], title: 'Review complaint' });
 
 const route = useRoute();
 const api = useApi();
@@ -151,7 +151,7 @@ const actionError = ref<ApiError | null>(null);
 const justSaved = ref<ReviewRecord | null>(null);
 const assignOpen = ref(false);
 
-// the super administrator views; office admins decide
+// the super administrator views; office staff (reviewers, department admins) decide
 const isSuper = computed(() => isSuperadmin(auth.role));
 const canAssignBlind = computed(() => !!record.value && !record.value.blind && !!record.value.prediction && record.value.reviews.length === 0);
 /** reviews that decided something: a forward only moves the complaint between offices */
@@ -159,8 +159,8 @@ const decisions = computed(() => (record.value?.reviews ?? []).filter((r) => r.d
 /** the office the complaint is with now (the backend decides who may act; this only shapes the page) */
 const currentOffice = computed(() => record.value?.latest_review?.final_department
   ?? record.value?.prediction?.predicted_department ?? auth.user?.department_name ?? fallbackDepartment.value ?? '');
-const otherOffice = computed(() => auth.role === 'reviewer' && !!auth.user?.department_name && currentOffice.value !== auth.user.department_name);
-const canDecide = computed(() => auth.role === 'reviewer' && !otherOffice.value && !!record.value && (!!record.value.prediction || record.value.prediction_withheld));
+const otherOffice = computed(() => isOfficeRole(auth.role) && !!auth.user?.department_name && currentOffice.value !== auth.user.department_name);
+const canDecide = computed(() => isOfficeRole(auth.role) && !otherOffice.value && !!record.value && (!!record.value.prediction || record.value.prediction_withheld));
 const forwardedHere = computed(() => (record.value?.status === 'pending' && record.value.latest_review?.decision === 'forwarded' ? record.value.latest_review : null));
 const rejected = computed(() => (record.value?.latest_review?.decision === 'rejected' ? record.value.latest_review : null));
 const isBlindLabel = (r: ReviewRecord): boolean => !r.suggestion_shown && (r.decision === 'confirmed' || r.decision === 'corrected');

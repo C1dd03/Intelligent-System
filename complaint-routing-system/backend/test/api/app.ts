@@ -89,12 +89,14 @@ export interface LoginUser {
 
 let counter = 0;
 
-/** A user with a known password, inserted through the runtime client. */
-export async function createLoginUser(client: Client, role: ActorRole, password = 'correct horse battery staple'): Promise<LoginUser> {
+/** A user with a known password, inserted through the runtime client; office staff may get an office (a department admin needs one). */
+export async function createLoginUser(
+  client: Client, role: ActorRole, password = 'correct horse battery staple', departmentName: string | null = null,
+): Promise<LoginUser> {
   const username = `${role}_${Date.now().toString(36)}_${++counter}`;
   const { rows } = await client.query(
-    'INSERT INTO users (username, display_name, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING user_id',
-    [username, `Test ${role}`, role, await hashPassword(password)],
+    'INSERT INTO users (username, display_name, role, password_hash, department_name) VALUES ($1, $2, $3, $4, $5) RETURNING user_id',
+    [username, `Test ${role}`, role, await hashPassword(password), departmentName],
   );
   return { user_id: String(rows[0].user_id), username, password, role };
 }

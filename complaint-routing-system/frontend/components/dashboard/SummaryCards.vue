@@ -57,7 +57,10 @@ const cards = computed(() => [
   { label: 'Complaints', value: props.summary.complaints, color: 'primary', testId: 'complaints', note: null },
   {
     label: 'Awaiting a decision', value: props.summary.pending, color: 'warning', testId: 'pending',
-    note: props.summary.forwarded > 0 ? `incl. ${props.summary.forwarded} forwarded to another office` : null,
+    // for an office: forwarded to it by another office; for every office: forwarded and waiting at the receiving office
+    note: props.summary.forwarded > 0
+      ? `incl. ${props.summary.forwarded} ${props.summary.department ? 'forwarded here by another office' : 'forwarded to another office'}`
+      : null,
   },
   { label: 'Decided', value: props.summary.reviewed, color: 'success', testId: 'reviewed', note: null },
   { label: 'Approved: suggested category', value: props.summary.decisions.confirmed, color: 'success', testId: 'confirmed', note: blindNote(props.summary.blind_labels.matched, 'matched the model') },

@@ -39,7 +39,7 @@ export type ReverseResult = Schemas['ReverseResultDto'];
 export type AuditEntry = Schemas['AuditEntryDto'];
 
 /**
- * What an office admin can send: confirmed / corrected approve the complaint for the office; forwarded sends it to
+ * What a reviewer or department admin can send: confirmed / corrected approve the complaint for the office; forwarded sends it to
  * another office; rejected marks it not valid (with a reason); blind_label is stored as confirmed or corrected with
  * suggestion_shown = false; referred is still accepted by the API but no longer offered.
  */

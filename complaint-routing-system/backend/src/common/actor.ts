@@ -9,8 +9,9 @@
  * read it with `@CurrentActor()` and never touch the header.
  *
  *   @RequireActor()                         any active, logged-in user
- *   @RequireActor('reviewer','superadmin')  one of these roles (office admin, super
- *                                           administrator); no role hierarchy
+ *   @RequireActor('reviewer','superadmin')  one of these roles (reviewer, super
+ *                                           administrator); no role hierarchy: a
+ *                                           department admin is listed where allowed
  *   @OptionalActor()                  token optional; when present it must be valid
  *   (no decorator)                    public; no actor is resolved
  *

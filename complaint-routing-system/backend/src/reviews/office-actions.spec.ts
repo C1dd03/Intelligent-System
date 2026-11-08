@@ -68,7 +68,7 @@ describe('assertOwnOffice', () => {
     decision, final_department, final_category: null, category_changed: false, department_changed: false, override: false, correction_note: null,
   });
 
-  it('an office admin approves for their own office only', () => {
+  it('a reviewer or department admin approves for their own office only', () => {
     expect(() => assertOwnOffice(approval('confirmed', ROADS), ROADS)).not.toThrow();
     expect(() => assertOwnOffice(approval('corrected', ROADS), ROADS)).not.toThrow();
     expect(() => assertOwnOffice(approval('corrected', BINS), ROADS)).toThrow(otherOfficesCategory(BINS));

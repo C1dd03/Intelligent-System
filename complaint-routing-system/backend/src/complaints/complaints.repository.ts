@@ -13,7 +13,7 @@ import { ComplaintRow } from './record';
 export type ComplaintStatusFilter = 'pending' | 'reviewed' | 'referred' | 'rejected' | 'all';
 
 /**
- * A department-scoped reviewer is an office admin. The office SEES every
+ * Office staff are reviewers and department admins with an office. The office SEES every
  * complaint routed or forwarded to it (the latest prediction named it, or any
  * review sent it there; for the fallback office also those with no prediction
  * at all) and DECIDES only the complaints that are with it now: its pending
@@ -50,8 +50,11 @@ function scopeClause(scope: DepartmentScope, param: number): string {
   return `(${routed} OR NOT EXISTS (SELECT 1 FROM predictions p WHERE p.complaint_id = c.complaint_id))`;
 }
 
-/** The complaints that are with the office now (the fallback office also holds those with no review and no prediction). */
-function currentOfficeClause(scope: DepartmentScope, param: number): string {
+/**
+ * The complaints that are with the office now (the fallback office also holds those with no review and no prediction).
+ * Every complaint is with exactly one office, so the dashboard's per-office figures (DashboardRepository) use this too.
+ */
+export function currentOfficeClause(scope: DepartmentScope, param: number): string {
   const here = `(${CURRENT_OFFICE}) = $${param}`;
   return scope.isFallback ? `(${here} OR (${CURRENT_OFFICE}) IS NULL)` : here;
 }

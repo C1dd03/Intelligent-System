@@ -62,7 +62,7 @@ describe('T10 users (super administrator)', () => {
 
     await set('create-password', 'a long enough password');
     await flush();
-    expect(createButton().disabled).toBe(true);                                         // an office admin needs an office
+    expect(createButton().disabled).toBe(true);                                         // a reviewer or department admin needs an office
     const office = w.findAllComponents({ name: 'VSelect' }).find((s) => s.attributes('data-testid') === 'create-department')!;
     await office.vm.$emit('update:modelValue', 'Public Works Department');
     await flush();
@@ -86,7 +86,7 @@ describe('T11 dashboard', () => {
 
   it('a null override rate shows the dash and no accuracy wording appears', async () => {
     fetch.on('GET', '/dashboard/summary', {
-      complaints: 0, reviewed: 0, pending: 0, forwarded: 0, rejected: 0, decisions: { confirmed: 0, corrected: 0, referred: 0 }, override_rate: null,
+      department: null, complaints: 0, reviewed: 0, pending: 0, forwarded: 0, rejected: 0, decisions: { confirmed: 0, corrected: 0, referred: 0 }, override_rate: null,
       blind_labels: { matched: 0, differed: 0, referred: 0 }, with_suggestion_shown: { confirmed: 0, corrected: 0, referred: 0 },
       blind_assigned: 0, excluded: 0, dataset_versions: 0, model_versions_seen: [],
       by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: 0, final: 0 })),
@@ -101,7 +101,7 @@ describe('T11 dashboard', () => {
 
   it('renders the figures and a percentage override rate', async () => {
     fetch.on('GET', '/dashboard/summary', {
-      complaints: 12, reviewed: 8, pending: 4, forwarded: 1, rejected: 0, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
+      department: null, complaints: 12, reviewed: 8, pending: 4, forwarded: 1, rejected: 0, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
       blind_labels: { matched: 2, differed: 1, referred: 0 }, with_suggestion_shown: { confirmed: 3, corrected: 1, referred: 1 },
       blind_assigned: 1, excluded: 0, dataset_versions: 0, model_versions_seen: ['linear_svm@2026-09-20T22:50:32+00:00'],
       by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: c.category === 'Road Infrastructure' ? 7 : 0, final: c.category === 'Road Infrastructure' ? 5 : 0 })),
@@ -116,7 +116,7 @@ describe('T11 dashboard', () => {
 
   it('T11 blind labels are shown apart from decisions made with the suggestion visible; existing figures unchanged', async () => {
     fetch.on('GET', '/dashboard/summary', {
-      complaints: 12, reviewed: 8, pending: 4, forwarded: 1, rejected: 0, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
+      department: null, complaints: 12, reviewed: 8, pending: 4, forwarded: 1, rejected: 0, decisions: { confirmed: 5, corrected: 2, referred: 1 }, override_rate: 0.375,
       blind_labels: { matched: 2, differed: 1, referred: 0 }, with_suggestion_shown: { confirmed: 3, corrected: 1, referred: 1 },
       blind_assigned: 3, excluded: 0, dataset_versions: 0, model_versions_seen: [],
       by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: 0, final: 0 })),
@@ -130,5 +130,28 @@ describe('T11 dashboard', () => {
     expect(w.find('[data-testid="with-suggestion"]').text()).toBe('Confirmed 3 · Corrected 1 · Referred 1');
     expect(w.find('[data-testid="blind-labels"]').text()).toBe('Matched the model 2 · Differed from the model 1 · Referred 0');
     expect(w.find('[data-testid="decision-breakdown"]').text()).toContain('not an acceptance of the suggestion');
+  });
+
+  it('names the office the backend scoped the figures to; every office for the super administrator', async () => {
+    const figures = {
+      complaints: 3, reviewed: 1, pending: 2, forwarded: 1, rejected: 1, decisions: { confirmed: 0, corrected: 0, referred: 0 }, override_rate: null,
+      blind_labels: { matched: 0, differed: 0, referred: 0 }, with_suggestion_shown: { confirmed: 0, corrected: 0, referred: 0 },
+      blind_assigned: 0, excluded: 0, model_versions_seen: [], by_category: CATEGORIES.map((c) => ({ category: c.category, predicted: 0, final: 0 })),
+    };
+    signIn('roadsAdmin');
+    fetch.on('GET', '/dashboard/summary', { ...figures, department: 'Public Works Department', dataset_versions: null });
+    let w = await mountSuspended(DashboardPage);
+    await flush(20);
+    expect(w.find('[data-testid="dashboard-scope"]').text()).toBe('Figures for Public Works Department: the complaints that are with your office now.');
+    expect(w.find('[data-testid="pending-note"]').text()).toBe('incl. 1 forwarded here by another office');
+    expect(w.find('[data-testid="dataset-versions"]').exists()).toBe(false);
+
+    signIn('superadmin');
+    fetch.on('GET', '/dashboard/summary', { ...figures, department: null, dataset_versions: 2 });
+    w = await mountSuspended(DashboardPage);
+    await flush(20);
+    expect(w.find('[data-testid="dashboard-scope"]').text()).toBe('Figures for every office.');
+    expect(w.find('[data-testid="pending-note"]').text()).toBe('incl. 1 forwarded to another office');
+    expect(w.find('[data-testid="dataset-versions"]').text()).toContain('Dataset versions exported: 2.');
   });
 });

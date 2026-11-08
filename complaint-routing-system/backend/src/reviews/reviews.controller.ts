@@ -16,11 +16,11 @@ import { ALREADY_EXCLUDED, EXCLUSION_REASON_REQUIRED, ReviewsService } from './r
 export class ReviewRequestDto {
   @ApiProperty({
     enum: ['confirmed', 'corrected', 'forwarded', 'rejected', 'referred', 'blind_label'],
-    description: 'Approve for your office: confirmed = the predicted category; corrected = another category (an office admin may only '
+    description: 'Approve for your office: confirmed = the predicted category; corrected = another category (a reviewer or department admin may only '
       + 'choose a category of their own office; one of another office means: forward it). forwarded = send the complaint to the office in '
       + 'forward_to (no category: that office chooses it when it approves). rejected = not a valid complaint (false, a joke, spam); a reason '
       + 'in correction_note is required; the complaint is kept, never deleted. referred = no category, fallback office. blind_label = the '
-      + 'office admin\'s own category on a blind complaint without a decision (the suggestion was hidden); stored as confirmed when it '
+      + 'staff member\'s own category on a blind complaint without a decision (the suggestion was hidden); stored as confirmed when it '
       + 'equals the hidden prediction and corrected otherwise, with suggestion_shown = false. On such a complaint confirmed and corrected are refused.',
   })
   @IsString()
@@ -49,17 +49,17 @@ export class ReviewsController {
 
   @Post()
   @HttpCode(201)
-  @RequireActor('reviewer')
+  @RequireActor('reviewer', 'department_admin')
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token\'s user.',
-    description: 'Office admins only: the super administrator views and does not decide. Only the office a complaint is with now may decide '
+    description: 'Office staff (reviewers and department admins) only: the super administrator views and does not decide. Only the office a complaint is with now may decide '
       + 'it (403 otherwise; after a forward, the receiving office).',
   })
   @ApiCreatedResponse({ type: ComplaintRecordDto, description: 'the record with the prediction revealed' })
   @ApiBadRequestResponse({ description: 'the oracle messages of store.add_review (e.g. corrected category equals the prediction; use confirmed), the blind-labelling rules, and the office rules (forward_to, reason, own office)' })
   @ApiUnauthorizedResponse()
-  @ApiForbiddenResponse({ description: 'office admin only; outside the office, or the complaint is now with another office' })
+  @ApiForbiddenResponse({ description: 'office staff (reviewer, department admin) only; outside the office, or the complaint is now with another office' })
   @ApiNotFoundResponse()
   @ApiConflictResponse({ description: 'complaint has no prediction to review' })
   create(

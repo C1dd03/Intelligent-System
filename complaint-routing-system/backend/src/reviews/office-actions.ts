@@ -10,7 +10,7 @@
  *              required; the complaint stays with the office that rejected it
  *              and is kept, never deleted
  *
- * Approving is confirmed / corrected (decide-review.ts). An office admin
+ * Approving is confirmed / corrected (decide-review.ts). A reviewer or department admin
  * approves for their own office only (assertOwnOffice): a category that
  * belongs to another office means the complaint should be forwarded there.
  */
@@ -84,9 +84,9 @@ export function decideOfficeAction(prediction: PredictionForReview, input: Revie
 }
 
 /**
- * An office admin (a reviewer with an office) approves complaints for their own
- * office only. Unscoped reviewers (accounts from before offices were required)
- * are not limited. Forwarded / referred / rejected are not approvals.
+ * Office staff (a reviewer or department admin with an office) approve
+ * complaints for their own office only. Unscoped reviewers (accounts from
+ * before offices were required) are not limited. Forwarded / referred / rejected are not approvals.
  */
 export function assertOwnOffice(decision: ReviewDecision, actorOffice: string | null): void {
   if (!actorOffice) return;

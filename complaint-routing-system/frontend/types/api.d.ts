@@ -62,10 +62,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List accounts (super administrator) */
+        /** List accounts: every account for the super administrator, the accounts of their own office for a department admin */
         get: operations["UsersController_list"];
         put?: never;
-        /** Create an office admin with an initial password (super administrator); there is no self-registration, and complainants need no account */
+        /** Create a department admin or reviewer with an initial password (super administrator only); there is no self-registration, and complainants need no account */
         post: operations["UsersController_create"];
         delete?: never;
         options?: never;
@@ -86,7 +86,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change display name, role, active flag or office (super administrator); users are never deleted */
+        /** Change display name, role, active flag or office (super administrator), or the display name of a reviewer of their own office and deactivating it (department admin; reactivating is for the super administrator); users are never deleted */
         patch: operations["UsersController_update"];
         trace?: never;
     };
@@ -99,7 +99,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reset a user's password (super administrator) */
+        /** Reset a user's password (super administrator; a department admin for the reviewers of their own office) */
         post: operations["UsersController_resetPassword"];
         delete?: never;
         options?: never;
@@ -166,14 +166,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List complaint records, newest first (office admin or super administrator); the prediction is withheld for blind, undecided complaints
-         * @description An office admin's pending queue holds the complaints that are with the office now (routed by the prediction, or forwarded to it); every other status lists all complaints routed or forwarded to the office. The super administrator sees all.
+         * List complaint records, newest first (reviewer, department admin or super administrator); the prediction is withheld for blind, undecided complaints
+         * @description For office staff (a reviewer or department admin), the pending queue holds the complaints that are with their office now (routed by the prediction, or forwarded to it); every other status lists all complaints routed or forwarded to the office. The super administrator sees all.
          */
         get: operations["ComplaintsController_list"];
         put?: never;
         /**
          * Submit a complaint: stored exactly as typed, scored by the unchanged model, prediction stored as an immutable record
-         * @description Public and anonymous: complainants need no account. Signed-in accounts (office admins, the super administrator) monitor complaints and do not submit them: a request with a valid token is refused (403); an invalid token is 401.
+         * @description Public and anonymous: complainants need no account. Signed-in accounts (reviewers and department admins, the super administrator) monitor complaints and do not submit them: a request with a valid token is refused (403); an invalid token is 401.
          */
         post: operations["ComplaintsController_submit"];
         delete?: never;
@@ -189,7 +189,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One complaint record (office admin within their office, or super administrator); ?reveal=1 shows a withheld prediction (super administrator only) and records that it was seen */
+        /** One complaint record (reviewer or department admin within their office, or super administrator); ?reveal=1 shows a withheld prediction (super administrator only) and records that it was seen */
         get: operations["ComplaintsController_get"];
         put?: never;
         post?: never;
@@ -227,7 +227,7 @@ export interface paths {
         put?: never;
         /**
          * Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user.
-         * @description Office admins only: the super administrator views and does not decide. Only the office a complaint is with now may decide it (403 otherwise; after a forward, the receiving office).
+         * @description Office staff (reviewers and department admins) only: the super administrator views and does not decide. Only the office a complaint is with now may decide it (403 otherwise; after a forward, the receiving office).
          */
         post: operations["ReviewsController_create"];
         delete?: never;
@@ -311,7 +311,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read-only aggregates: queue size, decisions over the latest review per complaint, override rate, per-category counts. Contains no complaint text and no model-performance figure. */
+        /** Read-only aggregates: queue size, decisions over the latest review per complaint, override rate, per-category counts. Office staff get the figures of their own office only (the complaints that are with it now); the super administrator those of every office. Contains no complaint text and no model-performance figure. */
         get: operations["DashboardController_summary"];
         put?: never;
         post?: never;
@@ -490,8 +490,8 @@ export interface components {
             username: string;
             display_name: string;
             /** @enum {string} */
-            role: "submitter" | "reviewer" | "admin" | "superadmin";
-            /** @description office admins (role reviewer) only: the office (a seeded department) whose complaints this account works; the fallback "Needs Manual Review" receives what the model could not route. Required for a new office admin. Null only on accounts from before offices were required (they see every office) */
+            role: "submitter" | "reviewer" | "admin" | "superadmin" | "department_admin";
+            /** @description office staff (roles reviewer and department_admin) only: the office (a seeded department) whose complaints this account works; the fallback "Needs Manual Review" receives what the model could not route. Required for a new account. Null only on reviewers from before offices were required (they see every office) */
             department_name: string | null;
             is_active: boolean;
             /** @description the hash itself is never returned */
@@ -508,17 +508,17 @@ export interface components {
              */
             display_name: string;
             /**
-             * @description reviewer = office admin, with department_name. The super administrator creates office admins; super administrators are created with the command-line tool (403); the administrator role is retired and public users need no account (400)
+             * @description both need department_name. Only the super administrator creates accounts, department admins and reviewers (a department admin: 403); super administrators are created with the command-line tool (403); the administrator role is retired and public users need no account (400)
              * @enum {string}
              */
-            role: "reviewer";
+            role: "department_admin" | "reviewer";
             /**
              * Format: password
              * @description initial password, 12 to 128 characters, not equal to the username
              */
             password: string;
             /**
-             * @description office admins (role reviewer) only: the office (a seeded department) whose complaints this account works; the fallback "Needs Manual Review" receives what the model could not route. Required for a new office admin. Null only on accounts from before offices were required (they see every office)
+             * @description office staff (roles reviewer and department_admin) only: the office (a seeded department) whose complaints this account works; the fallback "Needs Manual Review" receives what the model could not route. Required for a new account. Null only on reviewers from before offices were required (they see every office)
              * @example Sanitation Department
              */
             department_name?: string | null;
@@ -526,13 +526,13 @@ export interface components {
         UpdateUserDto: {
             display_name?: string;
             /**
-             * @description reviewer = office admin (needs department_name): turns an older account (administrator or public user) into an office admin; no account is changed to the retired administrator role or to submitter (400)
+             * @description super administrator only: switches office staff between department admin and reviewer, or turns an older account (administrator or public user) into office staff (needs department_name); no account is changed to the retired administrator role or to submitter (400)
              * @enum {string}
              */
-            role?: "reviewer";
+            role?: "department_admin" | "reviewer";
             /** @description false deactivates the account; existing tokens stop working at once */
             is_active?: boolean;
-            /** @description office admins (role reviewer) only: the office (a seeded department) whose complaints this account works; the fallback "Needs Manual Review" receives what the model could not route. Required for a new office admin. Null only on accounts from before offices were required (they see every office); null clears it */
+            /** @description office staff (roles reviewer and department_admin) only: the office (a seeded department) whose complaints this account works; the fallback "Needs Manual Review" receives what the model could not route. Required for a new account. Null only on reviewers from before offices were required (they see every office); null clears it */
             department_name?: string | null;
         };
         ResetPasswordDto: {
@@ -551,7 +551,7 @@ export interface components {
             username: string;
             display_name: string;
             /** @enum {string} */
-            role: "submitter" | "reviewer" | "admin" | "superadmin";
+            role: "submitter" | "reviewer" | "admin" | "superadmin" | "department_admin";
             /** @description the department a reviewer is scoped to (sees and decides its complaints only); null for admins, submitters and unscoped reviewers */
             department_name: string | null;
         };
@@ -748,7 +748,7 @@ export interface components {
         };
         ReviewRequestDto: {
             /**
-             * @description Approve for your office: confirmed = the predicted category; corrected = another category (an office admin may only choose a category of their own office; one of another office means: forward it). forwarded = send the complaint to the office in forward_to (no category: that office chooses it when it approves). rejected = not a valid complaint (false, a joke, spam); a reason in correction_note is required; the complaint is kept, never deleted. referred = no category, fallback office. blind_label = the office admin's own category on a blind complaint without a decision (the suggestion was hidden); stored as confirmed when it equals the hidden prediction and corrected otherwise, with suggestion_shown = false. On such a complaint confirmed and corrected are refused.
+             * @description Approve for your office: confirmed = the predicted category; corrected = another category (a reviewer or department admin may only choose a category of their own office; one of another office means: forward it). forwarded = send the complaint to the office in forward_to (no category: that office chooses it when it approves). rejected = not a valid complaint (false, a joke, spam); a reason in correction_note is required; the complaint is kept, never deleted. referred = no category, fallback office. blind_label = the staff member's own category on a blind complaint without a decision (the suggestion was hidden); stored as confirmed when it equals the hidden prediction and corrected otherwise, with suggestion_shown = false. On such a complaint confirmed and corrected are refused.
              * @enum {string}
              */
             decision: "confirmed" | "corrected" | "forwarded" | "rejected" | "referred" | "blind_label";
@@ -817,13 +817,18 @@ export interface components {
             final: number;
         };
         DashboardSummaryDto: {
-            /** @description all complaints */
+            /**
+             * @description the office these figures cover (office staff: their own office, enforced here); null = every office (the super administrator)
+             * @example Public Works Department
+             */
+            department: string | null;
+            /** @description the complaints covered: all of them for the super administrator; for an office those that are with it now (its queue and the complaints it decided last) */
             complaints: number;
             /** @description complaints whose latest review is a decision (anything but a forward) */
             reviewed: number;
             /** @description complaints - reviewed: waiting for an office (no review yet, or forwarded) */
             pending: number;
-            /** @description of the pending: forwarded to another office and waiting there */
+            /** @description of the pending: forwarded and waiting at the receiving office (for an office: forwarded to it) */
             forwarded: number;
             /** @description latest decision rejected: not a valid complaint (kept, never exported) */
             rejected: number;
@@ -835,13 +840,13 @@ export interface components {
             with_suggestion_shown: components["schemas"]["DecisionCountsDto"];
             /** @description latest confirmed/corrected/referred reviews with override = true / those reviews, 4 decimals; null when there are none. The share of reviewed complaints where the reviewer changed the category or department; NOT a model accuracy figure */
             override_rate: number | null;
-            /** @description rows in blind_assignments */
+            /** @description the covered complaints assigned to blind labelling */
             blind_assigned: number;
             /** @description latest reviews with excluded = true */
             excluded: number;
-            /** @description rows in dataset_versions */
-            dataset_versions: number;
-            /** @description distinct predictions.model_version, sorted */
+            /** @description rows in dataset_versions (system-wide); null for an office */
+            dataset_versions: number | null;
+            /** @description distinct predictions.model_version of the covered complaints, sorted */
             model_versions_seen: string[];
             /** @description all 10 categories sorted by name */
             by_category: components["schemas"]["CategoryCountsDto"][];
@@ -1045,7 +1050,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description super administrator only; nobody changes a super administrator account here (command-line only) */
+            /** @description the super administrator, or a department admin for the existing reviewers of their own office (no creating or reactivating accounts); nobody changes a super administrator account here (command-line only) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1075,7 +1080,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserViewDto"];
                 };
             };
-            /** @description username, display name, role, password or department rule broken (a department needs role reviewer and a seeded name); role submitter (public users need no account) */
+            /** @description username, display name, role, password or department rule broken (office staff need a seeded department; other roles carry none); role submitter (public users need no account) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1088,7 +1093,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description super administrator only; nobody changes a super administrator account here (command-line only) */
+            /** @description the super administrator, or a department admin for the existing reviewers of their own office (no creating or reactivating accounts); nobody changes a super administrator account here (command-line only) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1127,7 +1132,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserViewDto"];
                 };
             };
-            /** @description empty body, invalid value, a department on a non-reviewer, or an admin changing their own role / deactivating themselves */
+            /** @description empty body, invalid value, a department on an account that is not office staff, or an admin changing their own role / deactivating themselves */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1140,7 +1145,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description super administrator only; nobody changes a super administrator account here (command-line only) */
+            /** @description the super administrator, or a department admin for the existing reviewers of their own office (no creating or reactivating accounts); nobody changes a super administrator account here (command-line only) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1189,7 +1194,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description super administrator only; nobody changes a super administrator account here (command-line only) */
+            /** @description the super administrator, or a department admin for the existing reviewers of their own office (no creating or reactivating accounts); nobody changes a super administrator account here (command-line only) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1303,7 +1308,7 @@ export interface operations {
     ComplaintsController_list: {
         parameters: {
             query?: {
-                /** @description pending = waiting for an office (for an office admin: the complaints with their office now, forwarded ones included); reviewed = decided; referred / rejected = the latest decision referred / rejected it */
+                /** @description pending = waiting for an office (for a reviewer or department admin: the complaints with their office now, forwarded ones included); reviewed = decided; referred / rejected = the latest decision referred / rejected it */
                 status?: "pending" | "reviewed" | "referred" | "rejected" | "all";
                 /** @description 1..500, default 50 */
                 limit?: number;
@@ -1328,7 +1333,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description office admin or super administrator only */
+            /** @description office staff (reviewer, department admin) or super administrator only */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1410,7 +1415,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description office admin or super administrator only; reveal is for the super administrator; outside the office admin's office */
+            /** @description office staff (reviewer, department admin) or super administrator only; reveal is for the super administrator; outside the caller's office */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1450,7 +1455,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description office admin or super administrator only; outside the office admin's office */
+            /** @description office staff (reviewer, department admin) or super administrator only; outside the caller's office */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1523,7 +1528,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description office admin only; outside the office, or the complaint is now with another office */
+            /** @description office staff (reviewer, department admin) only; outside the office, or the complaint is now with another office */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1723,7 +1728,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description office admin or super administrator only */
+            /** @description office staff (reviewer, department admin) or super administrator only */
             403: {
                 headers: {
                     [name: string]: unknown;

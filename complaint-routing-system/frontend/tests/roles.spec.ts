@@ -15,7 +15,7 @@ import AdminPage from '~/pages/admin/index.vue';
 import AuditPage from '~/pages/audit/index.vue';
 import QueuePage from '~/pages/review/index.vue';
 import ReviewPage from '~/pages/review/[id].vue';
-import { grantableRoles, manageProblem, ROLE_LABELS, roleSatisfies, ROLES } from '~/utils/policy';
+import { canCreateAccounts, grantableRoles, manageProblem, ROLE_LABELS, roleSatisfies, ROLES } from '~/utils/policy';
 import { CATEGORIES, DEPARTMENTS, FetchStub, flush, record, signIn, signOut, USERS } from './helpers';
 import { created } from './leaflet-fake';
 
@@ -30,24 +30,36 @@ vi.mock('leaflet', async () => (await import('./leaflet-fake')).leafletModule())
 const view = (u: (typeof USERS)[string]) => ({ ...u, is_active: true, has_password: true, created_at_utc: '2026-09-27T10:00:00.000Z' });
 
 describe('role rules (mirrors src/users/account-rules.ts)', () => {
-  it('roles are exact: office admins (reviewer) and the super administrator; the retired admin role reaches nothing', () => {
-    expect(ROLES).toEqual(['submitter', 'reviewer', 'admin', 'superadmin']);
+  it('roles are exact: reviewers, department admins and the super administrator; the retired admin role reaches nothing', () => {
+    expect(ROLES).toEqual(['submitter', 'reviewer', 'admin', 'superadmin', 'department_admin']);
     expect(roleSatisfies('superadmin', ['reviewer', 'superadmin'])).toBe(true);
     expect(roleSatisfies('superadmin', ['reviewer'])).toBe(false);
     expect(roleSatisfies('admin', ['reviewer', 'superadmin'])).toBe(false);
     expect(roleSatisfies('admin', ['superadmin'])).toBe(false);
     expect(roleSatisfies('reviewer', ['superadmin'])).toBe(false);
-    expect(ROLE_LABELS.reviewer).toBe('Office admin');
+    expect(roleSatisfies('department_admin', ['reviewer', 'superadmin'])).toBe(false);
+    expect(ROLE_LABELS.reviewer).toBe('Reviewer');
+    expect(ROLE_LABELS.department_admin).toBe('Department admin');
   });
 
-  it('only the super administrator manages accounts, and gives the office admin role only', () => {
-    expect(grantableRoles('superadmin')).toEqual(['reviewer']);
-    for (const role of ['admin', 'reviewer', 'submitter'] as const) expect(grantableRoles(role)).toEqual([]);
-    expect(manageProblem('superadmin', 'reviewer')).toBeNull();
-    expect(manageProblem('superadmin', 'admin')).toBeNull();          // an older administrator account: deactivate or turn into an office admin
-    expect(manageProblem('superadmin', 'submitter')).toBeNull();
-    expect(manageProblem('superadmin', 'superadmin')).toBe('Super administrator accounts are managed with the command-line tool only.');
-    expect(manageProblem('admin', 'reviewer')).toBe('Accounts are managed by the super administrator.');
+  it('the super administrator manages office staff and older accounts; a department admin the reviewers of their own office', () => {
+    const ROADS = 'Public Works Department';
+    expect(grantableRoles('superadmin')).toEqual(['department_admin', 'reviewer']);
+    for (const role of ['department_admin', 'admin', 'reviewer', 'submitter'] as const) expect(grantableRoles(role)).toEqual([]);
+    expect(canCreateAccounts('superadmin')).toBe(true);
+    for (const role of ['department_admin', 'admin', 'reviewer', 'submitter']) expect(canCreateAccounts(role)).toBe(false);
+    const superadmin = { role: 'superadmin' };
+    for (const role of ['reviewer', 'department_admin', 'admin', 'submitter']) expect(manageProblem(superadmin, { role })).toBeNull();
+    expect(manageProblem(superadmin, { role: 'superadmin' })).toBe('Super administrator accounts are managed with the command-line tool only.');
+    expect(manageProblem({ role: 'admin' }, { role: 'reviewer' })).toBe('Accounts are managed by the super administrator.');
+    expect(manageProblem({ role: 'reviewer', department_name: ROADS }, { role: 'reviewer', department_name: ROADS })).toBe('Accounts are managed by the super administrator.');
+
+    const head = { role: 'department_admin', department_name: ROADS };
+    expect(manageProblem(head, { role: 'reviewer', department_name: ROADS })).toBeNull();
+    expect(manageProblem(head, { role: 'reviewer', department_name: 'Sanitation Department' })).toBe('Another office: managed by the super administrator.');
+    expect(manageProblem(head, { role: 'reviewer', department_name: null })).toBe('Another office: managed by the super administrator.');
+    expect(manageProblem(head, { role: 'department_admin', department_name: ROADS })).toBe('Managed by the super administrator.');
+    expect(manageProblem(head, { role: 'superadmin' })).toBe('Super administrator accounts are managed with the command-line tool only.');
   });
 });
 
@@ -60,16 +72,19 @@ describe('page access and navigation', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('the super administrator opens staff, admin and audit pages; an office admin and the retired admin role are refused admin pages', async () => {
+  it('the super administrator opens staff, admin and audit pages; a department admin the admin page only; a reviewer and the retired admin role are refused admin pages', async () => {
     signIn('superadmin');
     for (const access of [['reviewer', 'superadmin'], ['superadmin']]) expect(await authMiddleware(to('/x', access), from)).toBeUndefined();
+    signIn('roadsAdmin');
+    for (const access of [['reviewer', 'department_admin', 'superadmin'], ['superadmin', 'department_admin']]) expect(await authMiddleware(to('/x', access), from)).toBeUndefined();
     expect(abortNavigationMock).not.toHaveBeenCalled();
+    await authMiddleware(to('/audit', ['superadmin']), from);
     signIn('admin');
     await authMiddleware(to('/audit', ['superadmin']), from);
-    await authMiddleware(to('/review', ['reviewer', 'superadmin']), from);
+    await authMiddleware(to('/review', ['reviewer', 'department_admin', 'superadmin']), from);
     signIn('reviewer');
-    await authMiddleware(to('/admin', ['superadmin']), from);
-    expect(abortNavigationMock).toHaveBeenCalledTimes(3);
+    await authMiddleware(to('/admin', ['superadmin', 'department_admin']), from);
+    expect(abortNavigationMock).toHaveBeenCalledTimes(4);
   });
 
   // signed-in accounts monitor complaints; only the public (signed out) gets Submit
@@ -77,6 +92,7 @@ describe('page access and navigation', () => {
     ['submitter', []],
     ['admin', []],
     ['reviewer', ['Review', 'History', 'Dashboard']],
+    ['roadsAdmin', ['Review', 'History', 'Dashboard']],
     ['superadmin', ['Complaints', 'History', 'Dashboard', 'Admin', 'Audit']],
   ])('the %s sees %j in the navigation', async (role, labels) => {
     signIn(role);
@@ -110,24 +126,77 @@ describe('admin page (super administrator)', () => {
     return (select.props('items') as Array<{ value: unknown }>).map((i) => i.value);
   };
 
-  it('creates office admins only; older administrator and public-user accounts stay editable; other superadmin accounts are not', async () => {
+  it('creates department admins and reviewers; older administrator and public-user accounts stay editable; other superadmin accounts are not', async () => {
     signIn('superadmin');
     fetch.on('GET', '/users', [
-      view(USERS.admin), view(USERS.reviewer), view(USERS.submitter), superView,
+      view(USERS.admin), view(USERS.reviewer), view(USERS.submitter), view(USERS.roadsAdmin), superView,
       view({ ...USERS.superadmin, user_id: '66666666-6666-4666-8666-666666666666', username: 'super2' }),
     ]);
     const w = await mountSuspended(AdminPage);
     await flush(20);
-    expect(w.find('[data-testid="role-rev1"]').text()).toBe('Office admin');
+    expect(w.find('h1').text()).toBe('Administration');
+    expect(w.find('[data-testid="tab-datasets"]').exists()).toBe(true);
+    expect(w.find('[data-testid="role-rev1"]').text()).toBe('Reviewer');
+    expect(w.find('[data-testid="role-publicworks.admin"]').text()).toBe('Department admin');
+    expect(w.find('[data-testid="department-publicworks.admin"]').text()).toBe('Public Works Department');
     expect(w.find('[data-testid="role-adm1"]').text()).toBe('Administrator (retired role)');
     expect(w.find('[data-testid="role-sub1"]').text()).toBe('Public user (old account)');
-    for (const name of ['adm1', 'rev1', 'sub1', 'super1']) expect(w.find(`[data-testid="edit-${name}"]`).exists()).toBe(true);
+    for (const name of ['adm1', 'rev1', 'sub1', 'super1', 'publicworks.admin']) expect(w.find(`[data-testid="edit-${name}"]`).exists()).toBe(true);
     expect(w.find('[data-testid="edit-super2"]').exists()).toBe(false);
     expect(w.find('[data-testid="not-manageable-super2"]').text()).toContain('command-line tool');
     expect(w.find('[data-testid="users-note"]').text()).toContain('Public users need no account');
     await w.find('[data-testid="open-create"]').trigger('click');
     await flush(20);
-    expect(await roleOptions(w, 'create-role')).toEqual(['reviewer']);
+    expect(await roleOptions(w, 'create-role')).toEqual(['department_admin', 'reviewer']);
+  });
+});
+
+describe('admin page (department admin): the reviewers of their own office', () => {
+  let fetch: FetchStub;
+  const ROADS = 'Public Works Department';
+  beforeEach(() => {
+    fetch = new FetchStub().install()
+      .on('GET', '/categories', CATEGORIES)
+      .on('GET', '/departments', DEPARTMENTS);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('lists the office\'s accounts and manages its existing reviewers only: no creating, no reactivating', async () => {
+    signIn('roadsAdmin');
+    const ownReviewer = view({ ...USERS.reviewer, user_id: '88888888-8888-4888-8888-888888888888', username: 'publicworks.reviewer', department_name: ROADS });
+    const retired = { ...view({ ...USERS.reviewer, user_id: 'aaaaaaaa-0000-4000-8000-000000000001', username: 'dept.reviewer', department_name: ROADS }), is_active: false };
+    const peer = view({ ...USERS.roadsAdmin, user_id: '99999999-9999-4999-8999-999999999999', username: 'roads.head2' });
+    fetch.on('GET', '/users', [view(USERS.roadsAdmin), ownReviewer, retired, peer]);
+    fetch.on('PATCH', '/users/:id', (call: { body?: unknown }) => ({ ...ownReviewer, ...(call.body as object) }));
+    const w = await mountSuspended(AdminPage);
+    await flush(20);
+    expect(w.find('h1').text()).toBe('Reviewers');
+    expect(w.find('[data-testid="office-line"]').text()).toBe(ROADS);
+    expect(w.find('[data-testid="tab-datasets"]').exists()).toBe(false);          // the data tools stay with the super administrator
+    expect(w.find('[data-testid="open-create"]').exists()).toBe(false);           // only the super administrator creates accounts, for now
+    expect(w.find('[data-testid="edit-publicworks.reviewer"]').exists()).toBe(true);
+    expect(w.find('[data-testid="edit-publicworks.admin"]').exists()).toBe(true);   // the own account: display name and password
+    expect(w.find('[data-testid="not-manageable-roads.head2"]').text()).toBe('Managed by the super administrator.');
+    expect(w.find('[data-testid="users-note"]').text()).toContain('Accounts are created and reactivated by the super administrator');
+
+    const activeSwitch = () => w.findAllComponents({ name: 'VSwitch' }).find((s) => s.attributes('data-testid') === 'edit-active')!;
+    // a deactivated reviewer cannot be switched back on here
+    await w.find('[data-testid="edit-dept.reviewer"]').trigger('click');
+    await flush(20);
+    expect(activeSwitch().props('disabled')).toBe(true);
+    expect(document.body.querySelector('[data-testid="reactivate-note"]')?.textContent).toContain('Only the super administrator can reactivate an account.');
+    // an active one can be deactivated
+    await w.find('[data-testid="edit-publicworks.reviewer"]').trigger('click');
+    await flush(20);
+    expect(activeSwitch().props('disabled')).toBe(false);
+    await activeSwitch().vm.$emit('update:modelValue', false);
+    await flush();
+    (document.body.querySelector('[data-testid="edit-save"]') as HTMLButtonElement).click();
+    await flush(20);
+    expect(fetch.requests('PATCH', `/users/${ownReviewer.user_id}`)[0].body).toEqual({ is_active: false });
   });
 });
 

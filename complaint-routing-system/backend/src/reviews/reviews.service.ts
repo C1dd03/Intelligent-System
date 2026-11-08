@@ -25,7 +25,7 @@ import { ComplaintRecord, hasDecision } from '../complaints/record';
 import { DatabaseService } from '../database/database.service';
 import { PredictionsRepository } from '../predictions/predictions.repository';
 import { RoutingService } from '../routing/routing.service';
-import { Actor } from '../users/users.repository';
+import { Actor, isOfficeRole } from '../users/users.repository';
 import { decideReview, ReviewDecision, ReviewInput } from './decide-review';
 import { assertOwnOffice, decideOfficeAction, isOfficeDecision, ONLY_FORWARD_HAS_OFFICE } from './office-actions';
 import { resolveBlindDecision } from './resolve-blind-decision';
@@ -69,7 +69,7 @@ export class ReviewsService {
     } else {
       if (resolved.input.forward_to !== undefined && resolved.input.forward_to !== null) throw new ValidationError(ONLY_FORWARD_HAS_OFFICE);
       decision = decideReview(prediction, resolved.input, table);
-      assertOwnOffice(decision, actor.role === 'reviewer' ? actor.department_name : null);
+      assertOwnOffice(decision, isOfficeRole(actor.role) ? actor.department_name : null);
     }
 
     await this.db.withTransaction(async (client) => {

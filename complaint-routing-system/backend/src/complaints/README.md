@@ -6,11 +6,11 @@ fields kept beside the text (never appended to what the model sees).
 | Endpoint | Actor | Behaviour |
 |---|---|---|
 | `POST /api/complaints` | none (signed out) | a signed-in caller gets 403 (`SIGNED_IN_DO_NOT_SUBMIT`: signed-in accounts monitor complaints and do not submit them) and an invalid token 401, before anything is stored or sent to the model; otherwise validate the text and the optional `location`, store the complaint (+ audit) in its own transaction, call the ML service with the raw text outside any transaction, run the E3 checks, store the prediction (+ audit); always 201 once stored, with `prediction_error` null or `{ reason, message }` (decision E2) and `replayed` (below) |
-| `GET /api/complaints?status=pending\|reviewed\|referred\|rejected\|all&limit=N` | office admin (reviewer), superadmin | newest first; `limit` 1..500 (default 50); `pending` = waiting for an office (no review yet, or forwarded), for an office admin only the complaints with their office now; `reviewed` = decided; `referred` / `rejected` = the latest decision; the blind rule applies (reveal = false) |
-| `GET /api/complaints/:id?reveal=1` | office admin, superadmin | one record; 404 unknown, 400 malformed uuid, 403 when it was never routed or forwarded to the office admin's office; `reveal=1` (superadmin) shows a withheld prediction and, when something was withheld, audits `prediction.revealed` (`revealRecord`, `hasRevealed`) |
-| `POST /api/complaints/:id/prediction` | office admin, superadmin | retry, only when the complaint has no prediction (else 409); 503 when the ML service is unavailable, 502 when its answer is rejected; a prediction-less complaint belongs to the fallback office |
+| `GET /api/complaints?status=pending\|reviewed\|referred\|rejected\|all&limit=N` | reviewer, department admin, superadmin | newest first; `limit` 1..500 (default 50); `pending` = waiting for an office (no review yet, or forwarded), for a reviewer or department admin only the complaints with their office now; `reviewed` = decided; `referred` / `rejected` = the latest decision; the blind rule applies (reveal = false) |
+| `GET /api/complaints/:id?reveal=1` | reviewer, department admin, superadmin | one record; 404 unknown, 400 malformed uuid, 403 when it was never routed or forwarded to the reviewer's or department admin's office; `reveal=1` (superadmin) shows a withheld prediction and, when something was withheld, audits `prediction.revealed` (`revealRecord`, `hasRevealed`) |
+| `POST /api/complaints/:id/prediction` | reviewer, department admin, superadmin | retry, only when the complaint has no prediction (else 409); 503 when the ML service is unavailable, 502 when its answer is rejected; a prediction-less complaint belongs to the fallback office |
 
-**Offices (step 6b, office workflow).** An office admin's account carries
+**Offices (step 6b, office workflow).** A reviewer's or department admin's account carries
 `department_name`, their office. The office SEES every complaint routed or
 forwarded to it (`ComplaintsRepository.scopeClause`: the latest prediction
 named it, or any review sent it there, or — fallback office only — the
@@ -20,7 +20,7 @@ office DECIDES only the complaints that are with it now: the current office is
 the latest review's `final_department`, else the latest prediction's
 `predicted_department` (`isCurrentOffice`, `assertCanDecide`, 403
 `this complaint is now with <office>; only that office can decide it`); its
-pending queue is exactly those. The super administrator and office admins
+pending queue is exactly those. The super administrator and reviewers and department admins
 without an office (older accounts) see everything; the super administrator
 never decides. Scoping uses the department the existing routing table already
 named on the prediction; nothing is dispatched automatically.

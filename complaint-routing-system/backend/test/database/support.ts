@@ -76,10 +76,13 @@ export async function resetTestDatabase(owner: Client): Promise<void> {
 let counter = 0;
 const unique = (prefix: string): string => `${prefix}_${Date.now().toString(36)}_${++counter}`;
 
-export async function insertUser(client: Client, role: 'submitter' | 'reviewer' | 'admin' | 'superadmin' = 'reviewer'): Promise<string> {
+/** A user without a password; office staff may get an office (a department admin needs one: migration 008). */
+export async function insertUser(
+  client: Client, role: 'submitter' | 'reviewer' | 'admin' | 'superadmin' | 'department_admin' = 'reviewer', departmentName: string | null = null,
+): Promise<string> {
   const { rows } = await client.query(
-    'INSERT INTO users (username, display_name, role) VALUES ($1, $2, $3) RETURNING user_id',
-    [unique(role), `Test ${role}`, role],
+    'INSERT INTO users (username, display_name, role, department_name) VALUES ($1, $2, $3, $4) RETURNING user_id',
+    [unique(role), `Test ${role}`, role, departmentName],
   );
   return String(rows[0].user_id);
 }

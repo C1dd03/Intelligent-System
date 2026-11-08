@@ -1,13 +1,16 @@
 <!--
-  Administration (super administrator): office admin accounts, the read-only routing reference, and datasets (step 6).
-  The super administrator creates office admins, each linked to an office, and changes or deactivates existing accounts;
-  super administrator accounts are handled with the command-line tool; complainants need no account. The backend enforces
+  Administration. The super administrator: every account, the read-only routing reference, and datasets (step 6); creates
+  department admins and reviewers, each linked to an office, and changes or deactivates existing accounts; only it creates
+  or reactivates accounts, for now. A department admin ("Reviewers"): the accounts of their own office; renames, resets
+  and deactivates the office's existing reviewers.
+  Super administrator accounts are handled with the command-line tool; complainants need no account. The backend enforces
   this; the page only offers what the signed-in role may do.
 -->
 <template>
   <div>
-    <h1 class="text-h5 mb-4">Administration</h1>
-    <v-tabs v-model="tab" class="mb-4">
+    <h1 class="text-h5 mb-1">{{ isSuper ? 'Administration' : 'Reviewers' }}</h1>
+    <p v-if="!isSuper" class="text-body-2 text-medium-emphasis mb-4" data-testid="office-line">{{ auth.user?.department_name }}</p>
+    <v-tabs v-if="isSuper" v-model="tab" class="mb-4">
       <v-tab value="users">Users</v-tab>
       <v-tab value="routing">Departments &amp; routing</v-tab>
       <v-tab value="datasets" data-testid="tab-datasets">Datasets</v-tab>
@@ -17,12 +20,13 @@
       <v-window-item value="users">
         <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
           <span class="text-caption text-medium-emphasis" data-testid="users-note">
-            Users are never deleted; deactivate them instead. You cannot change your own role or deactivate yourself. An office admin works
-            the complaints of their office: approves, forwards to another office, or rejects them. {{ scopeNote }}
+            Users are never deleted; deactivate them instead. You cannot change your own role or deactivate yourself. A reviewer works the
+            complaints of their office: approves, forwards to another office, or rejects them; a department admin does the same and manages
+            the office's reviewers. {{ scopeNote }}
           </span>
           <div class="d-flex ga-2">
             <v-btn variant="text" :prepend-icon="mdiRefresh" :loading="loading" @click="loadUsers">Refresh</v-btn>
-            <v-btn color="primary" variant="flat" :prepend-icon="mdiAccountPlusOutline" data-testid="open-create" @click="openCreate">Create office admin</v-btn>
+            <v-btn v-if="canCreateAccounts(auth.role)" color="primary" variant="flat" :prepend-icon="mdiAccountPlusOutline" data-testid="open-create" @click="openCreate">{{ createTitle }}</v-btn>
           </div>
         </div>
         <ApiErrorAlert :error="listError" />
@@ -53,7 +57,7 @@
         </v-card>
       </v-window-item>
 
-      <v-window-item value="routing">
+      <v-window-item v-if="isSuper" value="routing">
         <p class="text-caption text-medium-emphasis mb-3">The routing table is read-only; it is generated from the ML repository's routing configuration.</p>
         <v-row>
           <v-col cols="12" md="6">
@@ -81,7 +85,7 @@
         </v-row>
       </v-window-item>
 
-      <v-window-item value="datasets">
+      <v-window-item v-if="isSuper" value="datasets">
         <DatasetsPanel v-if="tab === 'datasets'" />
       </v-window-item>
     </v-window>
@@ -89,19 +93,19 @@
     <!-- create -->
     <v-dialog v-model="createOpen" max-width="520">
       <v-card>
-        <v-card-title>Create office admin</v-card-title>
+        <v-card-title>{{ createTitle }}</v-card-title>
         <v-card-text>
           <form id="create-user-form" @submit.prevent="create">
             <ApiErrorAlert :error="dialogError" />
             <v-text-field v-model="form.username" label="Username" autocomplete="off" :error-messages="problems.username ?? []" data-testid="create-username" />
             <v-text-field v-model="form.display_name" label="Display name" :error-messages="problems.display_name ?? []" data-testid="create-display-name" />
-            <v-select v-model="form.role" :items="roleItems(grantableRoles(auth.role))" label="Role" data-testid="create-role" />
+            <v-select v-model="form.role" :items="roleItems(grantableRoles(auth.role))" label="Role" :disabled="!isSuper" data-testid="create-role" />
             <v-select
-              v-if="form.role === 'reviewer'"
               v-model="form.department_name"
               :items="departmentItems"
               label="Office (required)"
-              hint="The office admin works this office's complaints: approves, forwards or rejects them."
+              :disabled="!isSuper"
+              :hint="ROLE_HINTS[form.role]"
               persistent-hint
               data-testid="create-department"
             />
@@ -123,19 +127,21 @@
         <v-card-text>
           <ApiErrorAlert :error="dialogError" />
           <v-text-field v-model="edit.display_name" label="Display name" data-testid="edit-display-name" />
-          <v-select v-model="edit.role" :items="editRoleItems" label="Role" :disabled="isSelf" data-testid="edit-role" />
+          <v-select v-model="edit.role" :items="editRoleItems" label="Role" :disabled="isSelf || !isSuper" data-testid="edit-role" />
           <v-select
-            v-if="edit.role === 'reviewer'"
+            v-if="isOfficeRole(edit.role)"
             v-model="edit.department_name"
             :items="departmentItems"
             label="Office (required)"
-            hint="The office whose complaints this office admin works."
+            :disabled="!isSuper"
+            :hint="ROLE_HINTS[edit.role as ManagedRole]"
             persistent-hint
             data-testid="edit-department"
           />
-          <p v-else-if="editing.department_name" class="text-caption text-medium-emphasis" data-testid="department-cleared-note">Changing the role away from reviewer removes the department.</p>
-          <v-switch v-model="edit.is_active" label="Active" :disabled="isSelf" color="primary" hide-details data-testid="edit-active" />
+          <p v-else-if="editing.department_name" class="text-caption text-medium-emphasis" data-testid="department-cleared-note">Changing the role away from reviewer or department admin removes the office.</p>
+          <v-switch v-model="edit.is_active" label="Active" :disabled="isSelf || noReactivate" color="primary" hide-details data-testid="edit-active" />
           <p v-if="isSelf" class="text-caption text-medium-emphasis mt-2" data-testid="self-note">You cannot change your own role or deactivate yourself.</p>
+          <p v-else-if="noReactivate" class="text-caption text-medium-emphasis mt-2" data-testid="reactivate-note">Only the super administrator can reactivate an account.</p>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -173,15 +179,23 @@ import type { Role } from '~/utils/policy';
 import type { UpdateUser, UserView } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
 import {
-  displayNameProblem, grantableRoles, type ManagedRole, manageProblem, passwordProblem, ROLE_LABELS, usernameProblem,
+  canCreateAccounts, displayNameProblem, grantableRoles, isOfficeRole, isSuperadmin, type ManagedRole, manageProblem, passwordProblem,
+  ROLE_LABELS, usernameProblem,
 } from '~/utils/policy';
 
-// the super administrator only
-definePageMeta({ access: ['superadmin'], title: 'Administration' });
+// the super administrator; a department admin for the reviewers of their office
+definePageMeta({ access: ['superadmin', 'department_admin'], title: 'Administration' });
 
 const api = useApi();
 const auth = useAuthStore();
 const { categories, departments, load: loadReference } = useCategories();
+
+const isSuper = computed(() => isSuperadmin(auth.role));
+const createTitle = computed(() => (isSuper.value ? 'Create account' : 'Create reviewer'));
+const ROLE_HINTS: Record<ManagedRole, string> = {
+  reviewer: "Works this office's complaints: approves, forwards or rejects them.",
+  department_admin: "Works this office's complaints like a reviewer and manages the office's reviewers.",
+};
 
 const tab = ref('users');
 const users = ref<UserView[]>([]);
@@ -194,7 +208,7 @@ const snackText = ref('');
 
 /** The seeded departments, the fallback marked as the triage queue (what the model could not route). */
 const departmentItems = computed(() => departments.value.map((d) => ({ title: d.is_fallback ? `${d.name} (triage)` : d.name, value: d.name })));
-const departmentLabel = (u: UserView): string => (u.role === 'reviewer' ? u.department_name ?? 'No office (older account)' : '—');
+const departmentLabel = (u: UserView): string => (isOfficeRole(u.role) ? u.department_name ?? 'No office (older account)' : '—');
 
 const createOpen = ref(false);
 const form = reactive({ username: '', display_name: '', role: 'reviewer' as ManagedRole, password: '', department_name: null as string | null });
@@ -212,6 +226,8 @@ const resetOpen = ref(false);
 const editing = ref<UserView | null>(null);
 const edit = reactive({ display_name: '', role: 'reviewer' as Role, is_active: true, department_name: null as string | null });
 const isSelf = computed(() => editing.value?.user_id === auth.user?.user_id);
+/** a department admin may deactivate a reviewer but not reactivate one (only the super administrator adds accounts, for now) */
+const noReactivate = computed(() => !canCreateAccounts(auth.role) && !!editing.value && !editing.value.is_active);
 
 const roleLabel = (role: string): string => ROLE_LABELS[role as Role] ?? role;
 const roleItems = (roles: Role[]) => roles.map((r) => ({ title: ROLE_LABELS[r], value: r }));
@@ -222,9 +238,12 @@ const editRoleItems = computed(() => {
   return roleItems(current && !roles.includes(current) ? [...roles, current] : roles);
 });
 /** Why this row's account cannot be changed here; null when it can (one's own account always can). */
-const rowProblem = (u: UserView): string | null => (u.user_id === auth.user?.user_id ? null : manageProblem(auth.role, u.role as Role));
-const scopeNote = 'Super administrator accounts are created and reset with the command-line tool. Older administrator and public-user '
-  + 'accounts can be deactivated or turned into office admins. Public users need no account: anyone can submit a complaint without signing in.';
+const rowProblem = (u: UserView): string | null => (u.user_id === auth.user?.user_id ? null : manageProblem(auth.user, u));
+const scopeNote = computed(() => (isSuper.value
+  ? 'Super administrator accounts are created and reset with the command-line tool. Older administrator and public-user accounts can be '
+    + 'deactivated or turned into reviewers or department admins. Public users need no account: anyone can submit a complaint without signing in.'
+  : 'You can rename, reset the password of or deactivate your office\'s reviewer accounts. Accounts are created and reactivated by the '
+    + 'super administrator; department admins and other offices are managed by the super administrator.'));
 const newPassword = ref('');
 const resetProblem = computed(() => (newPassword.value && editing.value ? passwordProblem(newPassword.value, editing.value.username) : null));
 
@@ -244,7 +263,9 @@ async function loadUsers(): Promise<void> {
 }
 
 function openCreate(): void {
-  Object.assign(form, { username: '', display_name: '', role: 'reviewer', password: '', department_name: null });
+  // a department admin's reviewers belong to the admin's office
+  const office = isSuper.value ? null : auth.user?.department_name ?? null;
+  Object.assign(form, { username: '', display_name: '', role: 'reviewer', password: '', department_name: office });
   dialogError.value = null;
   createOpen.value = true;
 }
@@ -253,10 +274,10 @@ async function create(): Promise<void> {
   busy.value = true;
   dialogError.value = null;
   try {
-    // an office admin always has an office
+    // office staff always have an office
     await api.createUser({ ...form });
     createOpen.value = false;
-    notify(`Office admin ${form.username} created.`);
+    notify(`${ROLE_LABELS[form.role]} ${form.username} created.`);
     await loadUsers();
   } catch (e) {
     dialogError.value = fail(e, 'Creating the user failed.');
@@ -276,16 +297,17 @@ async function saveEdit(): Promise<void> {
   const patch: UpdateUser = {};
   if (edit.display_name !== editing.value.display_name) patch.display_name = edit.display_name;
   // only a grantable role is sent (the select lists the current role too, which is never a change)
-  if (!isSelf.value && edit.role !== editing.value.role && edit.role === 'reviewer') patch.role = edit.role;
+  const grantable: Role[] = grantableRoles(auth.role);
+  if (!isSelf.value && edit.role !== editing.value.role && grantable.includes(edit.role)) patch.role = edit.role as ManagedRole;
   if (!isSelf.value && edit.is_active !== editing.value.is_active) patch.is_active = edit.is_active;
-  // only an office admin carries an office; becoming one needs one (the backend refuses it otherwise)
+  // only office staff carry an office; becoming office staff needs one (the backend refuses it otherwise)
   const nextRole = patch.role ?? editing.value.role;
-  const department = nextRole === 'reviewer' ? edit.department_name ?? null : null;
-  if (nextRole === 'reviewer' && department === null && (patch.role || editing.value.department_name)) {
-    dialogError.value = { status: 400, messages: ['An office admin needs an office: choose one.'] };
+  const department = isOfficeRole(nextRole) ? edit.department_name ?? null : null;
+  if (isOfficeRole(nextRole) && department === null && (patch.role || editing.value.department_name)) {
+    dialogError.value = { status: 400, messages: ['A reviewer or department admin needs an office: choose one.'] };
     return;
   }
-  if (nextRole === 'reviewer' && department !== (editing.value.department_name ?? null)) patch.department_name = department;
+  if (isOfficeRole(nextRole) && department !== (editing.value.department_name ?? null)) patch.department_name = department;
   if (!Object.keys(patch).length) { editOpen.value = false; return; }
   busy.value = true;
   dialogError.value = null;

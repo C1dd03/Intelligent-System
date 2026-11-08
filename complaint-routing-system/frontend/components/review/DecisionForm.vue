@@ -1,9 +1,9 @@
 <!--
-  An office admin's decision on a complaint that is with their office:
+  A reviewer's or department admin's decision on a complaint that is with their office:
     Approve  - "this complaint is ours": the suggested category if it belongs to
                the office, or another of the office's own categories (sent as
                confirmed / corrected). While the suggestion is hidden for blind
-               labelling, the office admin picks the category themselves (blind_label).
+               labelling, the reviewer or department admin picks the category themselves (blind_label).
     Forward  - "this belongs to another office": pick the office; it chooses the
                category when it approves. An optional note goes with it.
     Reject   - "not a valid complaint" (false, a joke, spam): a reason is required.
@@ -110,7 +110,7 @@ const props = withDefaults(defineProps<{
   categories: CategoryEntry[];
   /** every office (department) name, for forwarding */
   departments: string[];
-  /** the signed-in office admin's office; null for an account without one */
+  /** the signed-in staff member's office; null for an account without one */
   office: string | null;
   /** the office the complaint is with now */
   currentOffice: string;
