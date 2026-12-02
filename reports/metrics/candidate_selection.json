@@ -1,0 +1,618 @@
+{
+  "created_at_utc": "2026-12-02T15:11:10+00:00",
+  "rule": "highest development macro-F1 among the refitted candidates; it must beat the deployed model's by at least 0.03",
+  "deployed_f1_macro": 0.612704,
+  "ranking": [
+    "V2",
+    "V3"
+  ],
+  "best": "V2",
+  "best_margin": 0.234116,
+  "chosen": "V2",
+  "not_refitted": [
+    "V1"
+  ],
+  "dev": {
+    "current": {
+      "overall": {
+        "n": 149,
+        "correct": 92,
+        "accuracy": 0.61745,
+        "accuracy_wilson95": [
+          0.537391,
+          0.691604
+        ],
+        "accuracy_bootstrap95": [
+          0.536913,
+          0.691275
+        ],
+        "f1_macro": 0.612704,
+        "f1_macro_bootstrap95": [
+          0.523446,
+          0.684594
+        ],
+        "precision_macro": 0.718871,
+        "recall_macro": 0.62
+      },
+      "at_threshold": {
+        "threshold": 0.65,
+        "n": 149,
+        "routed": 116,
+        "routed_share": 0.778523,
+        "routed_share_wilson95": [
+          0.705322,
+          0.837725
+        ],
+        "routed_correct": 82,
+        "routed_accuracy": 0.706897,
+        "routed_accuracy_wilson95": [
+          0.6185,
+          0.782029
+        ],
+        "routed_wrong": 34,
+        "referred": 33,
+        "referred_right": 10,
+        "referred_wrong": 23
+      },
+      "out_of_scope": {
+        "n": 9,
+        "referred": 2,
+        "referred_share": 0.222222,
+        "referred_share_wilson95": [
+          0.063225,
+          0.547411
+        ],
+        "routed_to": {
+          "Building Maintenance": 2,
+          "Parks & Grounds": 2,
+          "Noise & Disturbance": 1,
+          "Public Health & Pests": 1,
+          "Road Infrastructure": 1
+        },
+        "top_category_counts": {
+          "Building Maintenance": 2,
+          "Parks & Grounds": 2,
+          "Waste & Sanitation": 1,
+          "Noise & Disturbance": 1,
+          "Public Health & Pests": 1,
+          "Street Lighting & Signals": 1,
+          "Road Infrastructure": 1
+        }
+      },
+      "vocabulary": {
+        "mean_oov_share_in_scope": 0.564386,
+        "items_with_no_active_feature": 7
+      },
+      "artifact_sha256": "eff6b4de528b3dea6b87efc981ce0d76fd83853732a063b0c92b072cd1aede25"
+    },
+    "V2": {
+      "overall": {
+        "n": 149,
+        "correct": 126,
+        "accuracy": 0.845638,
+        "accuracy_wilson95": [
+          0.779017,
+          0.894884
+        ],
+        "accuracy_bootstrap95": [
+          0.791946,
+          0.899329
+        ],
+        "f1_macro": 0.84682,
+        "f1_macro_bootstrap95": [
+          0.78469,
+          0.898193
+        ],
+        "precision_macro": 0.876508,
+        "recall_macro": 0.846667
+      },
+      "at_threshold": {
+        "threshold": 0.65,
+        "n": 149,
+        "routed": 134,
+        "routed_share": 0.899329,
+        "routed_share_wilson95": [
+          0.840546,
+          0.938039
+        ],
+        "routed_correct": 119,
+        "routed_accuracy": 0.88806,
+        "routed_accuracy_wilson95": [
+          0.823511,
+          0.930979
+        ],
+        "routed_wrong": 15,
+        "referred": 15,
+        "referred_right": 7,
+        "referred_wrong": 8
+      },
+      "out_of_scope": {
+        "n": 9,
+        "referred": 3,
+        "referred_share": 0.333333,
+        "referred_share_wilson95": [
+          0.120584,
+          0.645798
+        ],
+        "routed_to": {
+          "Parks & Grounds": 2,
+          "Building Maintenance": 1,
+          "Noise & Disturbance": 1,
+          "Public Health & Pests": 1,
+          "Road Infrastructure": 1
+        },
+        "top_category_counts": {
+          "Building Maintenance": 2,
+          "Road Infrastructure": 2,
+          "Parks & Grounds": 2,
+          "Waste & Sanitation": 1,
+          "Noise & Disturbance": 1,
+          "Public Health & Pests": 1
+        }
+      },
+      "vocabulary": {
+        "mean_oov_share_in_scope": 0.381576,
+        "items_with_no_active_feature": 2
+      },
+      "artifact_sha256": "0ed1dbfc3d32cf679b31f0b18ad607ebb7009d02696e433326160899c58c05b2"
+    },
+    "V3": {
+      "overall": {
+        "n": 149,
+        "correct": 115,
+        "accuracy": 0.771812,
+        "accuracy_wilson95": [
+          0.698099,
+          0.831862
+        ],
+        "accuracy_bootstrap95": [
+          0.704698,
+          0.832215
+        ],
+        "f1_macro": 0.771993,
+        "f1_macro_bootstrap95": [
+          0.69789,
+          0.828982
+        ],
+        "precision_macro": 0.840675,
+        "recall_macro": 0.772857
+      },
+      "at_threshold": {
+        "threshold": 0.65,
+        "n": 149,
+        "routed": 127,
+        "routed_share": 0.852349,
+        "routed_share_wilson95": [
+          0.786559,
+          0.900427
+        ],
+        "routed_correct": 108,
+        "routed_accuracy": 0.850394,
+        "routed_accuracy_wilson95": [
+          0.77813,
+          0.902083
+        ],
+        "routed_wrong": 19,
+        "referred": 22,
+        "referred_right": 7,
+        "referred_wrong": 15
+      },
+      "out_of_scope": {
+        "n": 9,
+        "referred": 3,
+        "referred_share": 0.333333,
+        "referred_share_wilson95": [
+          0.120584,
+          0.645798
+        ],
+        "routed_to": {
+          "Building Maintenance": 2,
+          "Parks & Grounds": 2,
+          "Public Health & Pests": 1,
+          "Road Infrastructure": 1
+        },
+        "top_category_counts": {
+          "Building Maintenance": 4,
+          "Road Infrastructure": 2,
+          "Parks & Grounds": 2,
+          "Public Health & Pests": 1
+        }
+      },
+      "vocabulary": {
+        "mean_oov_share_in_scope": 0.381576,
+        "items_with_no_active_feature": 2
+      },
+      "artifact_sha256": "bcb55974554e7f42c7137979aa801ad9592490550c7775a58d81074b699afad1"
+    }
+  },
+  "paired_with_deployed": {
+    "V2": {
+      "accuracy_difference": 0.22818791946308725,
+      "bootstrap95": [
+        0.1610738255033557,
+        0.2953020134228188
+      ],
+      "deployed_right_candidate_wrong": 1,
+      "candidate_right_deployed_wrong": 35,
+      "mcnemar_exact_p": 1.076841726899147e-09
+    },
+    "V3": {
+      "accuracy_difference": 0.15436241610738255,
+      "bootstrap95": [
+        0.08724832214765099,
+        0.22164429530201252
+      ],
+      "deployed_right_candidate_wrong": 5,
+      "candidate_right_deployed_wrong": 28,
+      "mcnemar_exact_p": 6.618769839406013e-05
+    }
+  },
+  "threshold_curves_exploratory": {
+    "current": [
+      {
+        "threshold": 0.0,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.6174
+      },
+      {
+        "threshold": 0.05,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.6174
+      },
+      {
+        "threshold": 0.1,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.6174
+      },
+      {
+        "threshold": 0.15,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.6174
+      },
+      {
+        "threshold": 0.2,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.6174
+      },
+      {
+        "threshold": 0.25,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.6174
+      },
+      {
+        "threshold": 0.3,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.6174
+      },
+      {
+        "threshold": 0.35,
+        "coverage": 0.9866,
+        "answered": 147,
+        "accuracy_on_answered": 0.619
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.9664,
+        "answered": 144,
+        "accuracy_on_answered": 0.625
+      },
+      {
+        "threshold": 0.45,
+        "coverage": 0.906,
+        "answered": 135,
+        "accuracy_on_answered": 0.6519
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.8926,
+        "answered": 133,
+        "accuracy_on_answered": 0.6617
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 0.8658,
+        "answered": 129,
+        "accuracy_on_answered": 0.6744
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.8188,
+        "answered": 122,
+        "accuracy_on_answered": 0.6885
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.7785,
+        "answered": 116,
+        "accuracy_on_answered": 0.7069
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.7248,
+        "answered": 108,
+        "accuracy_on_answered": 0.6944
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.6779,
+        "answered": 101,
+        "accuracy_on_answered": 0.703
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.6376,
+        "answered": 95,
+        "accuracy_on_answered": 0.7158
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.6242,
+        "answered": 93,
+        "accuracy_on_answered": 0.7312
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.5503,
+        "answered": 82,
+        "accuracy_on_answered": 0.7683
+      },
+      {
+        "threshold": 0.95,
+        "coverage": 0.4899,
+        "answered": 73,
+        "accuracy_on_answered": 0.7808
+      }
+    ],
+    "V2": [
+      {
+        "threshold": 0.0,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.8456
+      },
+      {
+        "threshold": 0.05,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.8456
+      },
+      {
+        "threshold": 0.1,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.8456
+      },
+      {
+        "threshold": 0.15,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.8456
+      },
+      {
+        "threshold": 0.2,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.8456
+      },
+      {
+        "threshold": 0.25,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.8456
+      },
+      {
+        "threshold": 0.3,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.8456
+      },
+      {
+        "threshold": 0.35,
+        "coverage": 0.9933,
+        "answered": 148,
+        "accuracy_on_answered": 0.8514
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.9866,
+        "answered": 147,
+        "accuracy_on_answered": 0.8571
+      },
+      {
+        "threshold": 0.45,
+        "coverage": 0.9799,
+        "answered": 146,
+        "accuracy_on_answered": 0.8562
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.9463,
+        "answered": 141,
+        "accuracy_on_answered": 0.8652
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 0.9128,
+        "answered": 136,
+        "accuracy_on_answered": 0.8824
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.906,
+        "answered": 135,
+        "accuracy_on_answered": 0.8889
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.8993,
+        "answered": 134,
+        "accuracy_on_answered": 0.8881
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.8591,
+        "answered": 128,
+        "accuracy_on_answered": 0.8828
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.8121,
+        "answered": 121,
+        "accuracy_on_answered": 0.8843
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.8054,
+        "answered": 120,
+        "accuracy_on_answered": 0.8833
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.7651,
+        "answered": 114,
+        "accuracy_on_answered": 0.9035
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.7181,
+        "answered": 107,
+        "accuracy_on_answered": 0.9252
+      },
+      {
+        "threshold": 0.95,
+        "coverage": 0.6711,
+        "answered": 100,
+        "accuracy_on_answered": 0.94
+      }
+    ],
+    "V3": [
+      {
+        "threshold": 0.0,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.7718
+      },
+      {
+        "threshold": 0.05,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.7718
+      },
+      {
+        "threshold": 0.1,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.7718
+      },
+      {
+        "threshold": 0.15,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.7718
+      },
+      {
+        "threshold": 0.2,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.7718
+      },
+      {
+        "threshold": 0.25,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.7718
+      },
+      {
+        "threshold": 0.3,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.7718
+      },
+      {
+        "threshold": 0.35,
+        "coverage": 1.0,
+        "answered": 149,
+        "accuracy_on_answered": 0.7718
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.9664,
+        "answered": 144,
+        "accuracy_on_answered": 0.7847
+      },
+      {
+        "threshold": 0.45,
+        "coverage": 0.9597,
+        "answered": 143,
+        "accuracy_on_answered": 0.7902
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.9262,
+        "answered": 138,
+        "accuracy_on_answered": 0.8188
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 0.8859,
+        "answered": 132,
+        "accuracy_on_answered": 0.8485
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.8725,
+        "answered": 130,
+        "accuracy_on_answered": 0.8462
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 0.8523,
+        "answered": 127,
+        "accuracy_on_answered": 0.8504
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.8255,
+        "answered": 123,
+        "accuracy_on_answered": 0.8537
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.7785,
+        "answered": 116,
+        "accuracy_on_answered": 0.8707
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.7517,
+        "answered": 112,
+        "accuracy_on_answered": 0.8661
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.698,
+        "answered": 104,
+        "accuracy_on_answered": 0.8846
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.651,
+        "answered": 97,
+        "accuracy_on_answered": 0.9072
+      },
+      {
+        "threshold": 0.95,
+        "coverage": 0.5839,
+        "answered": 87,
+        "accuracy_on_answered": 0.908
+      }
+    ]
+  }
+}

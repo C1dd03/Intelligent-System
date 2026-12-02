@@ -1,0 +1,159 @@
+id,category,complaint_type,style,text
+NLB1-002,Public Health & Pests,Dead Animal,short,Dead raccoon on the sidewalk outside my building.
+NLB1-003,Parks & Grounds,Damaged Tree,short,Storm knocked a whole tree onto my parked car.
+NLB1-004,none,Animal-Abuse,short,Dog left chained outside in the freezing cold.
+NLB1-005,Street Lighting & Signals,Traffic Signal Condition,long,The traffic signal at the big intersection near my building got twisted in the storm and now faces the wrong way. Drivers coming from the side street can't see it at all. I watched two cars almost crash this morning.
+NLB1-007,Graffiti & Vandalism,Graffiti,medium,The whole front of our apartment building in Bushwick got covered in graffiti over the weekend.
+NLB1-008,Parking & Vehicles,For Hire Vehicle Complaint,medium,My cab driver was texting the whole ride and nearly hit a cyclist on the way to the airport.
+NLB1-011,Waste & Sanitation,Illegal Dumping,short,Someone dumped an old couch and TV on the curb.
+NLB1-013,Noise & Disturbance,Noise,long,"The construction site next to my building starts jackhammering at six in the morning, even on Saturdays. The permit sign says work starts at seven. I haven't had a full night's sleep in weeks."
+NLB1-016,Parks & Grounds,Overgrown Tree/Branches,long,The tree outside our building has grown so much that the branches now cover the street light. At night the whole sidewalk is dark. Could someone come trim it back?
+NLB1-017,Waste & Sanitation,Illegal Dumping,long,"The vacant lot at the end of our block in East New York has become a dumping ground. Every week there's more stuff like old furniture, paint cans and car parts. It's ugly and it's a fire hazard."
+NLB1-026,Graffiti & Vandalism,Graffiti,long,The empty building next to mine has been covered in graffiti for months. Every few days there's a new layer of tags on the boarded up windows. It makes the whole block look abandoned.
+NLB1-027,Waste & Sanitation,Residential Disposal Complaint,long,The house across from me always mixes food scraps in with the regular trash and the bags leak all over the sidewalk. I've seen the sanitation workers leave them behind. Can someone talk to them about sorting it properly?
+NLB1-028,Noise & Disturbance,Noise - Commercial,medium,The bar downstairs blasts music until 4 am every Friday and Saturday and my windows shake.
+NLB1-029,Noise & Disturbance,Noise - Street/Sidewalk,short,Crowd yelling outside my window every night after midnight.
+NLB1-032,none,Consumer Complaint,short,Store charged me twice and refuses to refund.
+NLB1-037,Graffiti & Vandalism,Graffiti,long,i own a small grocery in sunset park and every morning theres new graffiti on my gate. i paint over it and its back the next day. can the city help clean it
+NLB1-041,Parking & Vehicles,Blocked Driveway,medium,"Someone left their van across my driveway this morning and I'm stuck, I can't get out for work."
+NLB1-043,Street Lighting & Signals,Street Light Condition,short,Lamp post outside my building is completely dark.
+NLB1-045,Waste & Sanitation,Dirty Condition,medium,"The owner of the empty lot next to me never cleans it and it's full of bottles, bags and food wrappers."
+NLB1-046,Parks & Grounds,Maintenance or Facility,short,Water fountain in the park playground is broken.
+NLB1-047,Parks & Grounds,Maintenance or Facility,medium,The public bathrooms at the park near me have been locked all week even though the park is open.
+NLB1-049,Building Maintenance,ELECTRIC,short,Half the outlets in my kitchen have no power.
+NLB1-057,Parks & Grounds,Damaged Tree,medium,The tree in front of our house is leaning toward the roof after last night's wind and the roots are lifting out of the ground.
+NLB1-059,Street Lighting & Signals,Street Light Condition,medium,Three lights in a row are out on our block in Kingsbridge and it's pitch black walking home.
+NLB1-060,Parking & Vehicles,Illegal Parking,short,Car parked right in front of the fire hydrant again.
+NLB1-061,Noise & Disturbance,Noise - Park,long,Every night a group sets up big speakers in the park across from my building and plays music until after midnight. The park is supposed to close at dusk. My kids can't sleep with all that noise.
+NLB1-062,Graffiti & Vandalism,Graffiti,short,Fresh graffiti all over our building's front door.
+NLB1-063,Public Health & Pests,Air Quality,short,"Buses idling outside all morning, the fumes are awful."
+NLB1-065,Parking & Vehicles,Derelict Vehicles,long,There is a car with no license plates on our block that has been stripped of its tires and doors. The windows are all smashed. It's been sitting there on cinder blocks for weeks.
+NLB1-068,Street Lighting & Signals,Traffic Signal Condition,medium,The walk signal at my corner never turns on so people just have to guess when to cross.
+NLB1-070,Street Lighting & Signals,Traffic Signal Condition,long,The green light on our corner lasts only a few seconds and then it's red for a long time. Cars line up for blocks and people run the light out of frustration. Can someone check the timing?
+NLB1-072,Graffiti & Vandalism,Graffiti,short,someone tagged the roll down gate at the bodega again
+NLB1-074,Noise & Disturbance,Noise - Street/Sidewalk,medium,Every Friday night people hang out in front of my building in Fordham with music and yelling until sunrise.
+NLB1-075,Waste & Sanitation,Missed Collection,long,The sanitation truck skipped our whole block on Monday. Our bins are still full and bags are starting to pile up on the curb. This is the second week in a row.
+NLB1-076,Building Maintenance,WATER LEAK,medium,Water is dripping through my bedroom ceiling every time the people upstairs take a shower.
+NLB1-077,Building Maintenance,General Construction/Plumbing,long,The scaffolding on the building across from me in Crown Heights is missing boards and pieces of brick keep falling onto the sidewalk. Workers are up there even on Sundays. People walk under it with strollers every day.
+NLB1-078,Graffiti & Vandalism,Graffiti,short,Graffiti scrawled across the side of the laundromat.
+NLB1-079,Graffiti & Vandalism,Graffiti,short,Kids wrote curse words in marker all over our stoop.
+NLB1-089,Graffiti & Vandalism,Graffiti,medium,Someone keeps tagging the metal shutters on the shops along our block and the owners can't keep up.
+NLB1-090,Waste & Sanitation,Dirty Condition,short,Litter piling up along the curb outside the bodega.
+NLB1-092,Building Maintenance,Building/Use,long,A two family house on my block has been chopped up into at least eight apartments. There are mattresses going in and out every week and a dozen mailboxes by the door. I'm worried about a fire because there's only one way out.
+NLB1-093,Noise & Disturbance,Noise - Vehicle,short,Drivers honking nonstop at the intersection outside my window.
+NLB1-094,Noise & Disturbance,Noise - Helicopter,medium,Helicopters keep flying so low over my apartment that the windows rattle every few minutes.
+NLB1-096,Public Health & Pests,Lead,long,I just found out my building was built before 1960 and I'm pregnant. I would like to get a free kit to test our tap water for lead. Please tell me how to get one.
+NLB1-097,Parking & Vehicles,Derelict Vehicles,long,"a burned out car has been on the side of the road near the warehouses in hunts point since the summer. no plates, no windows, nothing. its a danger to kids who play around it"
+NLB1-100,Water & Sewer,Sewer,medium,Sewage is backing up through the drain in our basement every time it rains hard.
+NLB1-103,Noise & Disturbance,Noise - Residential,short,Upstairs neighbors stomping and dragging furniture at 3 am.
+NLB1-104,none,Vendor Enforcement,long,A food cart sets up at the same corner every day and doesn't seem to have a permit. It takes up most of the sidewalk at lunch time. Can someone check if they're allowed to be there?
+NLB1-105,none,Drug Activity,medium,People are selling drugs openly in the lobby of my building and leaving needles in the stairwell.
+NLB1-106,none,Illegal Fireworks,long,Every night this week someone has been setting off big fireworks in the street behind my building. They go off after midnight and my dog is terrified. It sounds like gunshots and the debris lands on the cars.
+NLB1-107,Parking & Vehicles,Illegal Parking,medium,Cars keep parking in the bike lane outside the grocery store so cyclists have to swerve into traffic.
+NLB1-115,Road Infrastructure,Street Condition,long,The street in front of my building was dug up for gas work last month and they patched it badly. Now there's a dip and cracks all along the patch. Cars bang into it all day.
+NLB1-117,Graffiti & Vandalism,Graffiti,medium,There is gang graffiti painted on the side of the church across the street and it's getting worse every week.
+NLB1-121,Building Maintenance,DOOR/WINDOW,medium,The lock on our building's front door has been broken for a month so anyone can walk right in.
+NLB1-122,Waste & Sanitation,Residential Disposal Complaint,long,my neighbor keeps putting their garbage in front of my house instead of their own. when the truck doesnt take it I get the ticket. ive asked them to stop but they just laugh
+NLB1-123,Graffiti & Vandalism,Graffiti,medium,"I'd like the graffiti removed from the wall of my house, I already filed a police report about it."
+NLB1-127,Water & Sewer,Water System,long,There's no water in any of the houses on our block since early this morning. Nobody told us about any work being done. I have two small kids and can't cook or flush the toilet.
+NLB1-128,Parks & Grounds,Dead/Dying Tree,medium,The young tree the city planted on our block last spring never grew leaves and the bark is peeling off.
+NLB1-130,Waste & Sanitation,Illegal Dumping,medium,A truck came at night and left a pile of tires and broken drywall at the end of our dead end street.
+NLB1-131,Road Infrastructure,Root/Sewer/Sidewalk Condition,long,I'd like to sign up for the program that fixes sidewalks damaged by street trees. The roots of the tree outside my home cracked the concrete in several places. I don't want to get a violation for something the tree did.
+NLB1-132,Parking & Vehicles,Illegal Parking,long,A tour bus company parks their buses overnight on our residential street in Long Island City. They take up the whole block and leave the engines on in the morning. The signs clearly say no commercial parking at night.
+NLB1-133,Building Maintenance,FLOORING/STAIRS,medium,The floor in my living room sinks in the middle and some of the boards are cracked and loose.
+NLB1-134,Water & Sewer,Sewer,medium,The whole street floods after every storm because the drains can't keep up and the water reaches the cars' doors.
+NLB1-135,Building Maintenance,Elevator,long,The only elevator in our building has been out of service since last Thursday. I live on the ninth floor with my elderly mother and she can't do the stairs. Management keeps putting up a sign but nobody is fixing it.
+NLB1-136,Graffiti & Vandalism,Graffiti,long,Someone sprayed big black letters across the front of our two family house overnight. We didn't see who did it. We would like to know if the city can remove it or if we have to pay for it ourselves.
+NLB1-139,Parking & Vehicles,Abandoned Vehicle,short,Gray van hasn't moved from our block in two months.
+NLB1-141,Noise & Disturbance,Noise - Street/Sidewalk,short,Guys blasting a speaker on the sidewalk all night.
+NLB1-145,Public Health & Pests,UNSANITARY CONDITION,medium,Black mold keeps growing back on my bathroom ceiling and the landlord just paints over it.
+NLB1-148,Noise & Disturbance,Noise - Helicopter,medium,there was a helicopter hovering over our block for almost an hour last night and nobody could sleep
+NLB1-149,Road Infrastructure,Root/Sewer/Sidewalk Condition,medium,The roots of the tree in front of my building pushed the sidewalk up and the slabs are now uneven.
+NLB1-154,Street Lighting & Signals,Traffic Signal Condition,long,the pedestrian signal box on the pole at our crosswalk is hanging by a wire. it swings when the wind blows and looks like it could fall on someone. its been like that for days
+NLB1-156,Road Infrastructure,Snow or Ice,medium,The store owners on my block never clear the snow so the sidewalk is a sheet of ice three days after the storm.
+NLB1-157,Public Health & Pests,Rodent,short,Rats running in and out of holes in our backyard.
+NLB1-158,Parks & Grounds,Damaged Tree,long,During the storm a huge limb broke off the street tree outside my building and landed in the road. Cars are driving around it into the other lane. Someone is going to get into an accident.
+NLB1-159,Public Health & Pests,Lead,long,my toddler keeps putting their hands in their mouth after touching the old windowsills. the paint there is chipping and I'm scared it has lead in it. can someone come test our apartment
+NLB1-160,Parking & Vehicles,Blocked Driveway,medium,a truck is partly blocking our driveway so we can only squeeze out if we hit the curb
+NLB1-161,Waste & Sanitation,Dirty Condition,long,People let their dogs go on the sidewalk outside my building and never pick it up. It's all over the place and you have to watch every step. The building next door also never sweeps in front.
+NLB1-163,Street Lighting & Signals,Traffic Signal Condition,long,"My neighbor is blind and relies on the talking button at our crosswalk, but it stopped working last week. Now they can't tell when it's safe to cross. Please fix it as soon as possible."
+NLB1-164,Waste & Sanitation,Missed Collection,short,Our recycling wasn't picked up on Tuesday.
+NLB1-165,Parks & Grounds,Dead/Dying Tree,long,There is a big tree on the sidewalk by my house that has been dying for two years. This summer it didn't get any leaves at all and dead pieces keep dropping. I'd like someone to check it before it falls on someone.
+NLB1-166,Building Maintenance,PAINT/PLASTER,short,Big chunks of plaster falling from my bathroom ceiling.
+NLB1-168,Street Lighting & Signals,Traffic Signal Condition,medium,the traffic light by the gas station is stuck on red in every direction and cars are just going
+NLB1-169,Building Maintenance,HEAT/HOT WATER,long,Nobody in our building has had heat for four days and it's below freezing at night. My kids are sleeping in their coats. The boiler keeps breaking and the landlord won't answer calls.
+NLB1-172,Building Maintenance,PLUMBING,short,Kitchen sink is clogged and won't drain at all.
+NLB1-173,Graffiti & Vandalism,Graffiti,short,Bubble letters painted across the brick wall of our building.
+NLB1-176,Road Infrastructure,Street Condition,short,"Deep pothole in the right lane, already blew my tire."
+NLB1-177,Parks & Grounds,Maintenance or Facility,medium,the swings in the playground at the park are broken and one has a chain hanging loose that could hurt a kid
+NLB1-179,Street Lighting & Signals,Street Light Condition,medium,The glass cover on the street lamp in front of my house is hanging loose and looks like it could fall.
+NLB1-184,Water & Sewer,Water System,short,Fire hydrant wide open and flooding the street.
+NLB1-185,Building Maintenance,Building/Use,medium,The owner next door turned the basement and garage into tiny rooms and now rents them out to strangers.
+NLB1-188,Building Maintenance,PAINT/PLASTER,long,The paint in my daughter's bedroom is peeling off in big flakes and the wall underneath is cracked. I've asked the management office twice to repaint. Nothing has happened and it keeps getting worse.
+NLB1-191,Water & Sewer,Water System,short,brown water coming out of every tap since this morning
+NLB1-193,Parking & Vehicles,Abandoned Vehicle,short,car sitting here for weeks with flat tires
+NLB1-195,Road Infrastructure,Traffic,medium,Big trucks keep cutting through our narrow residential street even though it's not a truck route.
+NLB1-196,Waste & Sanitation,Illegal Dumping,short,pile of construction junk dumped by the empty lot
+NLB1-198,Graffiti & Vandalism,Graffiti,long,There's graffiti all over the walls of the pedestrian tunnel near my building in Washington Heights. Some of it is really offensive and kids walk through there to get to school. It has been there since the summer.
+NLB1-201,Waste & Sanitation,Illegal Dumping,medium,people keep dumping bags of household trash under the overpass near my building every weekend
+NLB1-204,Waste & Sanitation,Residential Disposal Complaint,medium,The building next door leaves loose garbage bags on the sidewalk instead of using bins and they rip open every night.
+NLB1-207,Water & Sewer,Sewer,short,Storm drain on our corner is clogged with leaves.
+NLB1-208,Graffiti & Vandalism,Graffiti,medium,Somebody scratched words into the glass of the storefront windows on our corner with a key or something.
+NLB1-209,Noise & Disturbance,Noise - Commercial,long,A new lounge opened on the ground floor of my building in the Lower East Side. Every night the bass comes up through my floor until 3 or 4 in the morning. I've called the manager and nothing changed.
+NLB1-211,none,Panhandling,medium,A man stands at the subway entrance every morning asking everyone for money and following people who say no.
+NLB1-212,Road Infrastructure,Street Condition,short,steel road plate clanks all night when cars hit it
+NLB1-213,Building Maintenance,General Construction/Plumbing,short,"They're building an extra floor next door, no permit posted."
+NLB1-215,Water & Sewer,Water System,long,Water has been gushing out of the street near the corner for an hour and it's starting to flood the basements. I think a water main broke. The pavement is buckling around it.
+NLB1-219,Parks & Grounds,Dead/Dying Tree,short,The street tree outside my building is completely dead.
+NLB1-221,Road Infrastructure,Snow or Ice,short,"Sidewalk on our block still not shoveled, solid ice."
+NLB1-222,Building Maintenance,APPLIANCE,short,"My fridge stopped keeping food cold, landlord won't fix it."
+NLB1-226,Road Infrastructure,Traffic,long,Every weekend night cars race up and down the avenue near my apartment in the Bronx. They go over 80 and do burnouts at the light. Someone is going to get killed.
+NLB1-227,Street Lighting & Signals,Traffic Signal Condition,short,Traffic light at the intersection is completely dark.
+NLB1-228,none,Encampment,short,Tents set up under the highway overpass again.
+NLB1-230,Street Lighting & Signals,Street Light Condition,long,A car knocked down the lamp post on our corner last night and it's lying on the sidewalk with wires sticking out. Kids walk past it to get to the bus. Please send someone to remove it and make it safe.
+NLB1-232,Road Infrastructure,Sidewalk Condition,medium,A big chunk of the sidewalk in front of the laundromat caved in and there's a hole you could step into.
+NLB1-234,Parks & Grounds,Damaged Tree,long,the trunk of the old oak on our block split right down the middle. half of it is leaning over the sidewalk and the other half is over a parked car. please send someone before it comes down
+NLB1-236,Parks & Grounds,Overgrown Tree/Branches,short,Branches scraping against my bedroom window every night.
+NLB1-238,Parks & Grounds,Damaged Tree,short,big cracked branch hanging over the street ready to fall
+NLB1-239,Public Health & Pests,Air Quality,medium,Thick black smoke comes out of the chimney of the building next door every morning and fills my apartment.
+NLB1-243,Water & Sewer,Water System,short,Water bubbling up through cracks in the road.
+NLB1-244,Public Health & Pests,Dead Animal,long,A dead deer is on the shoulder of the road near the entrance to the park in Staten Island. It has been there at least two days. Cars are swerving and the smell is getting bad.
+NLB1-245,Parking & Vehicles,Illegal Parking,short,Delivery vans double parked all along the block every morning.
+NLB1-247,Water & Sewer,Sewer,long,The storm drain at the corner of our block has sunk a few inches below the road. Every car that turns hits it with a bang. The metal grate on top is also cracked.
+NLB1-249,Parking & Vehicles,Abandoned Vehicle,medium,There's a car with plates that has been parked in the same spot on our street since August with a smashed back window.
+NLB1-250,Public Health & Pests,Food Establishment,medium,The worker at the bagel shop handled money and then made my sandwich without washing hands or gloves.
+NLB1-253,Building Maintenance,PLUMBING,medium,"my toilet runs all night long and the handle came off, super said theyd come tuesday but never showed"
+NLB1-254,Public Health & Pests,Indoor Air Quality,short,Strong chemical smell coming into my apartment from downstairs.
+NLB1-257,Road Infrastructure,Obstruction,long,The store on the corner puts racks of clothes and boxes all over the sidewalk every day. There is barely room to walk and I have to go into the street with my stroller. It's been like this for months.
+NLB1-258,Waste & Sanitation,Residential Disposal Complaint,short,Neighbors put their trash out two days early.
+NLB1-260,Public Health & Pests,Food Establishment,short,Saw roaches crawling on the counter at the deli.
+NLB1-263,Water & Sewer,Sewer,long,every time it rains the water pools at the bottom of our hill in Howard Beach because the drain is blocked with garbage. it gets a foot deep and people cant cross. please clean the drain out
+NLB1-264,none,Encampment,medium,there are a few tents and a lot of belongings set up along the sidewalk next to the park fence
+NLB1-265,Water & Sewer,Water System,medium,The hydrant in front of my building has been leaking a steady stream into the gutter for over a week.
+NLB1-266,Graffiti & Vandalism,Graffiti,long,The side wall of the dry cleaner on our corner is covered top to bottom with tags. The owner painted over it last month but it came back within a week. It's an eyesore for everyone living here.
+NLB1-271,Water & Sewer,Sewer,medium,theres a really bad sewer smell coming up from the grate in front of my building all summer
+NLB1-272,Public Health & Pests,UNSANITARY CONDITION,long,Our apartment is infested with roaches and they come from the unit next door. We clean every day and they're still in the kitchen cabinets and even the bedroom. The landlord refuses to send an exterminator.
+NLB1-275,none,Homeless Person Assistance,short,Elderly man sleeping outside in the snow needs help.
+NLB1-277,Street Lighting & Signals,Street Light Condition,short,Streetlight keeps flickering on and off all night.
+NLB1-279,Road Infrastructure,Snow or Ice,short,"plows skipped our street again, cars are stuck"
+NLB1-284,Parking & Vehicles,Abandoned Vehicle,short,An SUV covered in leaves and old tickets never moves.
+NLB1-285,Noise & Disturbance,Noise - Street/Sidewalk,short,People shouting and laughing on the corner till 4am.
+NLB1-287,Noise & Disturbance,Noise - Vehicle,long,A car with a huge sound system parks outside my building every night around eleven. The bass is so loud my windows buzz. The driver sits there for hours with the engine running and the music on.
+NLB1-289,Noise & Disturbance,Noise,long,My neighbor's dog barks nonstop from the moment they leave for work until they come back at night. It has been going on for months. I work from home and can't take calls.
+NLB1-291,Public Health & Pests,Air Quality,long,The restaurant on the ground floor vents its kitchen exhaust right below my window. The smell of grease and smoke is in my bedroom all day and night. My son has asthma and it's making him cough.
+NLB1-292,Parks & Grounds,Maintenance or Facility,medium,The sprinklers in the park by my building have been spraying nonstop for three days and the field is flooded.
+NLB1-293,Public Health & Pests,Food Establishment,medium,I found a piece of plastic baked into the bread I bought at the bakery near my job.
+NLB1-294,Water & Sewer,Sewer,long,Sewage came up into our house for the second time this month. Dirty water is coming out of the floor drain in the basement and it smells terrible. The plumber says the problem is in the city line under the street.
+NLB1-296,Road Infrastructure,Root/Sewer/Sidewalk Condition,medium,Tree roots lifted the sidewalk outside my house and my mother tripped on it last week.
+NLB1-303,Street Lighting & Signals,Street Light Condition,short,Street lamp stays on all day long.
+NLB1-304,Parks & Grounds,Overgrown Tree/Branches,long,the branches from the street trees on my block are tangled in the power lines. when it gets windy they spark and the lights in my house flicker. please trim them before something catches fire
+NLB1-305,Public Health & Pests,Dead Animal,medium,There's been a dead cat lying in the gutter on our street since yesterday and it's starting to smell.
+NLB1-307,Water & Sewer,Sewer,medium,The manhole in the street outside my house is overflowing with dirty water that's running down the block.
+NLB1-308,Parking & Vehicles,For Hire Vehicle Complaint,long,I took a rideshare from Midtown to Astoria last night and the driver charged me almost double the quoted fare. The driver took a long detour on purpose and wouldn't give me a receipt.
+NLB1-309,Waste & Sanitation,Illegal Dumping,medium,"There's a mattress, a broken dresser and a bunch of bags that someone dumped on the sidewalk in front of my house."
+NLB1-310,Road Infrastructure,Obstruction,short,Construction cones left in the street for weeks.
+NLB1-312,Parking & Vehicles,For Hire Vehicle Complaint,long,A black car service driver was speeding and weaving between lanes on our street this afternoon. They ran the red light and almost hit an old man crossing. I got the plate number from the back of the car.
+NLB1-313,Street Lighting & Signals,Street Light Condition,short,Light pole leaning badly after a truck hit it.
+NLB1-314,Noise & Disturbance,Noise - Residential,medium,the people in the apartment below me have parties every weekend with music so loud my floor vibrates
+NLB1-317,Road Infrastructure,Obstruction,long,weeds and bushes have grown over half the sidewalk next to the empty lot on our block. at night you cant see where youre walking and people trip. its been like this since summer
+NLB1-320,Water & Sewer,Sewer,short,manhole cover missing in the middle of the road

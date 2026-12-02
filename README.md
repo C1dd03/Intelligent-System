@@ -986,6 +986,26 @@ category-design placement and a vocabulary gap — and the evidence is in
 reported as observed, not tuned away; the run is a demonstration, not an
 evaluation.
 
+**On resident-style sentences the model is measurably weaker.** A small
+synthetic benchmark of 316 resident-style complaints now exists
+(`data/benchmark/`). An AI assistant drafted it from seeded cells. The owner
+reviewed 61 of its rows; the other 259 were accepted as drafted. The deployed
+model was scored on the development half of that benchmark, 158 items:
+- **Accuracy:** it picked the right category for 61.7% of the 149 in-scope
+  items (95% interval 53.7–69.2%), against 72.3% on split B.
+- **Routing at 0.65:** it routed 77.9% of the items automatically, and 70.7%
+  of those were right (61.8–78.2%).
+- **Confident errors:** 19 of its 57 errors came with confidence 0.90 or above.
+- **Out of scope:** 7 of the 9 out-of-scope complaints were routed to an
+  office instead of being referred.
+- **Vocabulary:** on average 56% of a sentence's words are outside the
+  model's vocabulary.
+
+The text is synthetic and the sample is small, so this is evidence about
+wording, not a measurement on real complaints. Report:
+[`reports/metrics/benchmark_v1_current__dev.md`](reports/metrics/benchmark_v1_current__dev.md);
+method and limits: `EXPERIMENT_CONFIG.md` §14.
+
 **Department names are invented.** They illustrate a plausible structure. No
 claim is made about NYC's internal organisation.
 

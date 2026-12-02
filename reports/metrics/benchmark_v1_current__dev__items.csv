@@ -1,0 +1,159 @@
+id,category,predicted_category,confidence,needs_manual_review,correct,oov_words,style,oov_share,no_active_feature
+NLB1-002,Public Health & Pests,Building Maintenance,0.518107,True,False,,short,0.0,False
+NLB1-003,Parks & Grounds,Parks & Grounds,0.730393,False,True,storm,short,0.2,False
+NLB1-004,none,Waste & Sanitation,0.431392,True,True,freezing,short,0.166667,False
+NLB1-005,Street Lighting & Signals,Street Lighting & Signals,0.624811,True,True,big cars coming drivers faces got morning near storm twisted watched way,long,0.631579,False
+NLB1-007,Graffiti & Vandalism,Graffiti & Vandalism,0.878007,False,True,bushwick covered got weekend,medium,0.571429,False
+NLB1-008,Parking & Vehicles,Parking & Vehicles,0.999081,False,True,airport cab cyclist hit nearly ride texting way,medium,0.888889,False
+NLB1-011,Waste & Sanitation,Building Maintenance,0.603683,True,False,couch dumped old tv,short,0.8,False
+NLB1-013,Noise & Disturbance,Building Maintenance,0.733671,False,False,haven jackhammering morning night saturdays says seven sleep starts weeks,long,0.647059,False
+NLB1-016,Parks & Grounds,Parks & Grounds,0.996619,False,True,come dark grown night trim,long,0.384615,False
+NLB1-017,Waste & Sanitation,Public Health & Pests,0.615422,True,False,block east end furniture ground hazard like old parts stuff ugly week york,long,0.65,False
+NLB1-026,Graffiti & Vandalism,Graffiti & Vandalism,0.650462,False,True,abandoned block boarded covered days layer look makes months tags windows,long,0.785714,False
+NLB1-027,Waste & Sanitation,Public Health & Pests,0.882614,False,False,bags leave mixes regular sanitation scraps seen sorting talk ve,long,0.588235,False
+NLB1-028,Noise & Disturbance,Noise & Disturbance,0.994179,False,True,blasts downstairs friday saturday shake windows,medium,0.75,False
+NLB1-029,Noise & Disturbance,Building Maintenance,0.835921,False,False,crowd midnight night yelling,short,0.666667,False
+NLB1-032,none,Noise & Disturbance,0.964474,False,False,charged refund refuses twice,short,0.8,False
+NLB1-037,Graffiti & Vandalism,Parks & Grounds,0.994808,False,False,clean grocery help morning small sunset theres,long,0.5,False
+NLB1-041,Parking & Vehicles,Building Maintenance,0.966238,False,False,morning van,medium,0.333333,False
+NLB1-043,Street Lighting & Signals,Street Lighting & Signals,0.998375,False,True,completely dark,short,0.333333,False
+NLB1-045,Waste & Sanitation,Public Health & Pests,0.998314,False,False,bags bottles cleans wrappers,medium,0.571429,False
+NLB1-046,Parks & Grounds,Parks & Grounds,0.994838,False,True,,short,0.0,False
+NLB1-047,Parks & Grounds,Parks & Grounds,0.99878,False,True,bathrooms near week,medium,0.375,False
+NLB1-049,Building Maintenance,Public Health & Pests,0.498933,True,False,half outlets,short,0.5,False
+NLB1-057,Parks & Grounds,Parks & Grounds,0.99049,False,True,ground lifting night roof wind,medium,0.555556,False
+NLB1-059,Street Lighting & Signals,Street Lighting & Signals,0.554505,True,True,black block kingsbridge pitch row,medium,0.625,False
+NLB1-060,Parking & Vehicles,Parking & Vehicles,0.735792,False,True,right,short,0.25,False
+NLB1-061,Noise & Disturbance,Parks & Grounds,0.520573,True,False,big close dusk group kids midnight night plays sets sleep speakers supposed,long,0.705882,False
+NLB1-062,Graffiti & Vandalism,Building Maintenance,0.505915,True,False,,short,0.0,False
+NLB1-063,Public Health & Pests,Public Health & Pests,0.355897,True,True,awful buses morning,short,0.5,False
+NLB1-065,Parking & Vehicles,Parking & Vehicles,0.995254,False,True,block blocks cinder sitting smashed stripped tires weeks windows,long,0.692308,False
+NLB1-068,Street Lighting & Signals,Street Lighting & Signals,0.999363,False,True,corner cross guess just people turns walk,medium,0.875,False
+NLB1-070,Street Lighting & Signals,Street Lighting & Signals,0.882795,False,True,blocks cars check corner frustration green lasts long people red run seconds timing,long,0.764706,False
+NLB1-072,Graffiti & Vandalism,Street Lighting & Signals,0.347482,True,False,bodega roll tagged,short,0.75,False
+NLB1-074,Noise & Disturbance,Building Maintenance,0.634538,True,False,fordham friday hang night people sunrise yelling,medium,0.777778,False
+NLB1-075,Waste & Sanitation,Noise & Disturbance,0.563788,True,False,bags bins block monday pile row sanitation second skipped starting week,long,0.846154,False
+NLB1-076,Building Maintenance,Street Lighting & Signals,0.771461,False,False,bedroom dripping people upstairs,medium,0.5,False
+NLB1-077,Building Maintenance,Building Maintenance,0.998669,False,True,boards brick crown heights people pieces scaffolding strollers sundays walk,long,0.625,False
+NLB1-078,Graffiti & Vandalism,Graffiti & Vandalism,0.999734,False,True,laundromat scrawled,short,0.666667,False
+NLB1-079,Graffiti & Vandalism,Street Lighting & Signals,0.418714,True,False,curse kids marker stoop words wrote,short,1.0,True
+NLB1-089,Graffiti & Vandalism,Road Infrastructure,0.441837,True,False,block keeps owners shops shutters tagging,medium,0.857143,False
+NLB1-090,Waste & Sanitation,Parks & Grounds,0.864972,False,False,bodega piling,short,0.4,False
+NLB1-092,Building Maintenance,Public Health & Pests,0.786386,False,False,apartments block chopped dozen going mailboxes mattresses way week worried,long,0.769231,False
+NLB1-093,Noise & Disturbance,Street Lighting & Signals,0.573462,True,False,drivers honking nonstop,short,0.5,False
+NLB1-094,Noise & Disturbance,Noise & Disturbance,0.997724,False,True,helicopters minutes rattle windows,medium,0.571429,False
+NLB1-096,Public Health & Pests,Public Health & Pests,0.986817,False,True,1960 built just like pregnant tap tell test,long,0.615385,False
+NLB1-097,Parking & Vehicles,Building Maintenance,0.85028,False,False,hunts kids near play point road warehouses windows,long,0.615385,False
+NLB1-100,Water & Sewer,Street Lighting & Signals,0.679277,False,False,backing rains,medium,0.285714,False
+NLB1-103,Noise & Disturbance,Street Lighting & Signals,0.418714,True,False,dragging furniture neighbors stomping upstairs,short,1.0,True
+NLB1-104,none,Public Health & Pests,0.951877,False,False,allowed cart check corner doesn lunch sets takes,long,0.615385,False
+NLB1-105,none,Building Maintenance,0.737443,False,False,drugs leaving lobby needles openly people selling stairwell,medium,0.888889,False
+NLB1-106,none,Building Maintenance,0.96044,False,False,big cars fireworks gunshots lands like midnight night setting sounds terrified week,long,0.75,False
+NLB1-107,Parking & Vehicles,Parking & Vehicles,0.973368,False,True,cars cyclists grocery swerve,medium,0.4,False
+NLB1-115,Road Infrastructure,Building Maintenance,0.955305,False,False,bang cars cracks dip dug month patched,long,0.5,False
+NLB1-117,Graffiti & Vandalism,Graffiti & Vandalism,0.9274,False,True,church gang getting week worse,medium,0.625,False
+NLB1-121,Building Maintenance,Building Maintenance,0.997357,False,True,month right walk,medium,0.428571,False
+NLB1-122,Waste & Sanitation,Noise & Disturbance,0.887463,False,False,asked doesnt instead ive just keeps laugh neighbor putting ticket,long,0.714286,False
+NLB1-123,Graffiti & Vandalism,Graffiti & Vandalism,0.999245,False,True,filed like,medium,0.25,False
+NLB1-127,Water & Sewer,Building Maintenance,0.99421,False,False,block cook houses kids morning small told,long,0.583333,False
+NLB1-128,Parks & Grounds,Parks & Grounds,0.994187,False,True,bark block grew leaves young,medium,0.5,False
+NLB1-130,Waste & Sanitation,Waste & Sanitation,0.949332,False,True,came drywall end night pile tires,medium,0.583333,False
+NLB1-131,Road Infrastructure,Road Infrastructure,0.734424,False,True,concrete did don fixes like places want,long,0.35,False
+NLB1-132,Parking & Vehicles,Parking & Vehicles,0.997743,False,True,block buses clearly engines leave long morning night parks say tour,long,0.52381,False
+NLB1-133,Building Maintenance,Building Maintenance,0.766432,False,True,boards middle sinks,medium,0.375,False
+NLB1-134,Water & Sewer,Building Maintenance,0.489897,True,False,cars drains floods reaches storm,medium,0.625,False
+NLB1-135,Building Maintenance,Building Maintenance,0.999115,False,True,elderly fixing keeps live management mother ninth putting thursday,long,0.6,False
+NLB1-136,Graffiti & Vandalism,Street Lighting & Signals,0.991293,False,False,big black did didn know letters like pay sprayed,long,0.642857,False
+NLB1-139,Parking & Vehicles,Street Lighting & Signals,0.418714,True,False,block gray hasn months moved van,short,1.0,True
+NLB1-141,Noise & Disturbance,Road Infrastructure,0.991184,False,False,blasting guys night speaker,short,0.8,False
+NLB1-145,Public Health & Pests,Public Health & Pests,0.99584,False,True,bathroom black growing just keeps landlord paints,medium,0.777778,False
+NLB1-148,Noise & Disturbance,Noise & Disturbance,0.996958,False,True,block helicopter hour night sleep,medium,0.833333,False
+NLB1-149,Road Infrastructure,Road Infrastructure,0.551422,True,True,pushed slabs uneven,medium,0.428571,False
+NLB1-154,Street Lighting & Signals,Street Lighting & Signals,0.999153,False,True,days like looks swings wind,long,0.4,False
+NLB1-156,Road Infrastructure,Parks & Grounds,0.971654,False,False,block days owners sheet storm,medium,0.5,False
+NLB1-157,Public Health & Pests,Public Health & Pests,0.54314,True,True,backyard rats,short,0.5,False
+NLB1-158,Parks & Grounds,Parks & Grounds,0.988727,False,True,broke cars going huge landed road storm,long,0.466667,False
+NLB1-159,Public Health & Pests,Public Health & Pests,0.962053,False,True,chipping come keeps mouth old putting scared test toddler touching windowsills,long,0.733333,False
+NLB1-160,Parking & Vehicles,Parks & Grounds,0.425723,True,False,hit partly squeeze,medium,0.428571,False
+NLB1-161,Waste & Sanitation,Building Maintenance,0.981607,False,False,dogs let people place sweeps watch,long,0.461538,False
+NLB1-163,Street Lighting & Signals,Street Lighting & Signals,0.694794,False,True,blind cross fix neighbor relies safe soon tell week,long,0.6,False
+NLB1-164,Waste & Sanitation,Waste & Sanitation,0.992768,False,True,tuesday wasn,short,0.5,False
+NLB1-165,Parks & Grounds,Parks & Grounds,0.995133,False,True,big check didn dropping dying falls leaves like pieces,long,0.6,False
+NLB1-166,Building Maintenance,Building Maintenance,0.998507,False,True,bathroom big chunks plaster,short,0.666667,False
+NLB1-168,Street Lighting & Signals,Street Lighting & Signals,0.600254,True,True,cars direction going just red,medium,0.5,False
+NLB1-169,Building Maintenance,Building Maintenance,0.997772,False,True,answer breaking calls coats days freezing keeps kids landlord night sleeping won,long,0.8,False
+NLB1-172,Building Maintenance,Building Maintenance,0.697993,False,True,won,short,0.2,False
+NLB1-173,Graffiti & Vandalism,Building Maintenance,0.99929,False,False,brick bubble letters,short,0.5,False
+NLB1-176,Road Infrastructure,Road Infrastructure,0.982491,False,True,blew deep right tire,short,0.666667,False
+NLB1-177,Parks & Grounds,Parks & Grounds,0.96067,False,True,chain hurt kid swings,medium,0.444444,False
+NLB1-179,Street Lighting & Signals,Street Lighting & Signals,0.965046,False,True,like looks,medium,0.2,False
+NLB1-184,Water & Sewer,Water & Sewer,0.999125,False,True,wide,short,0.2,False
+NLB1-185,Building Maintenance,Street Lighting & Signals,0.935532,False,False,rents strangers tiny,medium,0.333333,False
+NLB1-188,Building Maintenance,Building Maintenance,0.995128,False,True,asked bedroom big daughter flakes getting happened keeps management repaint twice underneath ve worse,long,0.736842,False
+NLB1-191,Water & Sewer,Water & Sewer,0.855737,False,True,coming morning tap,short,0.6,False
+NLB1-193,Parking & Vehicles,Noise & Disturbance,0.988561,False,False,flat sitting tires weeks,short,0.8,False
+NLB1-195,Road Infrastructure,Road Infrastructure,0.997068,False,True,big cutting narrow trucks,medium,0.5,False
+NLB1-196,Waste & Sanitation,Public Health & Pests,0.810027,False,False,dumped junk pile,short,0.6,False
+NLB1-198,Graffiti & Vandalism,Public Health & Pests,0.619155,True,False,heights kids near offensive really walk walls washington,long,0.571429,False
+NLB1-201,Waste & Sanitation,Waste & Sanitation,0.987972,False,True,bags household near people weekend,medium,0.555556,False
+NLB1-204,Waste & Sanitation,Building Maintenance,0.594435,True,False,bags bins instead leaves night rip using,medium,0.538462,False
+NLB1-207,Water & Sewer,Street Lighting & Signals,0.370171,True,False,corner leaves storm,short,0.6,False
+NLB1-208,Graffiti & Vandalism,Waste & Sanitation,0.704204,False,False,corner scratched somebody storefront windows words,medium,0.75,False
+NLB1-209,Noise & Disturbance,Building Maintenance,0.99632,False,False,bass called changed comes east ground lounge lower morning night opened ve,long,0.705882,False
+NLB1-211,none,Street Lighting & Signals,0.418714,True,True,asking entrance following man money morning people say stands subway,medium,1.0,True
+NLB1-212,Road Infrastructure,Parking & Vehicles,0.898526,False,False,cars clanks hit night road steel,short,0.857143,False
+NLB1-213,Building Maintenance,Building Maintenance,0.995158,False,True,extra,short,0.166667,False
+NLB1-215,Water & Sewer,Water & Sewer,0.99724,False,True,basements broke buckling corner gushing hour near pavement starting think,long,0.666667,False
+NLB1-219,Parks & Grounds,Parks & Grounds,0.997057,False,True,completely,short,0.166667,False
+NLB1-221,Road Infrastructure,Road Infrastructure,0.970922,False,True,block shoveled solid,short,0.6,False
+NLB1-222,Building Maintenance,Public Health & Pests,0.99825,False,False,fix fridge keeping landlord won,short,0.625,False
+NLB1-226,Road Infrastructure,Street Lighting & Signals,0.91809,False,False,80 avenue bronx burnouts cars going killed near night race weekend,long,0.846154,False
+NLB1-227,Street Lighting & Signals,Street Lighting & Signals,0.761211,False,True,completely dark,short,0.4,False
+NLB1-228,none,Road Infrastructure,0.925899,False,False,tents,short,0.25,False
+NLB1-230,Street Lighting & Signals,Street Lighting & Signals,0.998692,False,True,corner kids lying make night past safe send sticking walk,long,0.555556,False
+NLB1-232,Road Infrastructure,Road Infrastructure,0.891501,False,True,big caved chunk laundromat,medium,0.571429,False
+NLB1-234,Parks & Grounds,Parks & Grounds,0.664666,False,True,block comes half middle oak old right send,long,0.6,False
+NLB1-236,Parks & Grounds,Building Maintenance,0.780124,False,False,bedroom night scraping,short,0.6,False
+NLB1-238,Parks & Grounds,Parks & Grounds,0.998339,False,True,big ready,short,0.285714,False
+NLB1-239,Public Health & Pests,Public Health & Pests,0.995557,False,True,black comes fills morning,medium,0.444444,False
+NLB1-243,Water & Sewer,Water & Sewer,0.989801,False,True,bubbling cracks road,short,0.75,False
+NLB1-244,Public Health & Pests,Parks & Grounds,0.984059,False,False,bad cars days entrance getting near road shoulder smell staten swerving,long,0.733333,False
+NLB1-245,Parking & Vehicles,Parking & Vehicles,0.998208,False,True,block delivery morning vans,short,0.666667,False
+NLB1-247,Water & Sewer,Building Maintenance,0.366992,True,False,bang block corner grate hits inches road storm sunk turns,long,0.714286,False
+NLB1-249,Parking & Vehicles,Parking & Vehicles,0.994426,False,True,august smashed,medium,0.25,False
+NLB1-250,Public Health & Pests,Public Health & Pests,0.949204,False,True,bagel gloves handled money sandwich shop washing,medium,0.777778,False
+NLB1-253,Building Maintenance,Building Maintenance,0.992381,False,True,came come long night said showed theyd tuesday,medium,0.666667,False
+NLB1-254,Public Health & Pests,Public Health & Pests,0.940621,False,True,coming downstairs smell strong,short,0.666667,False
+NLB1-257,Road Infrastructure,Road Infrastructure,0.915151,False,True,barely boxes clothes corner like months puts racks stroller walk,long,0.666667,False
+NLB1-258,Waste & Sanitation,Waste & Sanitation,0.999289,False,True,days neighbors,short,0.5,False
+NLB1-260,Public Health & Pests,Public Health & Pests,0.998387,False,True,counter crawling saw,short,0.6,False
+NLB1-263,Water & Sewer,Street Lighting & Signals,0.579194,True,False,beach clean cross deep foot gets hill howard people pools rains,long,0.647059,False
+NLB1-264,none,Parks & Grounds,0.99884,False,False,belongings tents,medium,0.285714,False
+NLB1-265,Water & Sewer,Water & Sewer,0.678674,False,True,stream week,medium,0.285714,False
+NLB1-266,Graffiti & Vandalism,Building Maintenance,0.887955,False,False,came cleaner corner covered eyesore month tags week,long,0.615385,False
+NLB1-271,Water & Sewer,Building Maintenance,0.993819,False,False,bad coming grate really smell theres,medium,0.666667,False
+NLB1-272,Public Health & Pests,Street Lighting & Signals,0.710571,False,False,bedroom cabinets clean come exterminator infested landlord refuses send,long,0.6,False
+NLB1-275,none,Parks & Grounds,0.829818,False,False,elderly help man sleeping,short,0.571429,False
+NLB1-277,Street Lighting & Signals,Street Lighting & Signals,0.418714,True,True,flickering keeps night streetlight,short,1.0,True
+NLB1-279,Road Infrastructure,Road Infrastructure,0.306755,True,True,cars plows skipped,short,0.6,False
+NLB1-284,Parking & Vehicles,Street Lighting & Signals,0.418714,True,False,covered leaves moves old suv tickets,short,1.0,True
+NLB1-285,Noise & Disturbance,Street Lighting & Signals,0.418714,True,False,4am corner laughing people shouting till,short,1.0,True
+NLB1-287,Noise & Disturbance,Noise & Disturbance,0.999483,False,True,bass buzz huge night parks sits sound windows,long,0.470588,False
+NLB1-289,Noise & Disturbance,Building Maintenance,0.917496,False,False,barks calls come going leave moment months neighbor night nonstop,long,0.714286,False
+NLB1-291,Public Health & Pests,Public Health & Pests,0.967847,False,True,asthma bedroom cough grease ground making night right smell son vents,long,0.611111,False
+NLB1-292,Parks & Grounds,Parks & Grounds,0.994595,False,True,days nonstop spraying sprinklers,medium,0.5,False
+NLB1-293,Public Health & Pests,Public Health & Pests,0.768277,False,True,baked bought bread job near,medium,0.625,False
+NLB1-294,Water & Sewer,Water & Sewer,0.700073,False,True,came coming month plumber says second smells terrible,long,0.4,False
+NLB1-296,Road Infrastructure,Road Infrastructure,0.65763,False,True,lifted mother tripped week,medium,0.444444,False
+NLB1-303,Street Lighting & Signals,Street Lighting & Signals,0.657567,False,True,long stays,short,0.4,False
+NLB1-304,Parks & Grounds,Parks & Grounds,0.998753,False,True,block catches flicker gets spark tangled trim windy,long,0.533333,False
+NLB1-305,Public Health & Pests,Public Health & Pests,0.443616,True,True,lying smell starting yesterday,medium,0.5,False
+NLB1-307,Water & Sewer,Water & Sewer,0.998561,False,True,block,medium,0.111111,False
+NLB1-308,Parking & Vehicles,Parking & Vehicles,0.998838,False,True,astoria charged detour long midtown night purpose quoted rideshare took wouldn,long,0.705882,False
+NLB1-309,Waste & Sanitation,Waste & Sanitation,0.557962,True,True,bags bunch dresser dumped,medium,0.5,False
+NLB1-310,Road Infrastructure,Waste & Sanitation,0.974671,False,False,cones weeks,short,0.4,False
+NLB1-312,Parking & Vehicles,Parking & Vehicles,0.978648,False,True,afternoon black got hit lanes man number old ran red weaving,long,0.55,False
+NLB1-313,Street Lighting & Signals,Street Lighting & Signals,0.864458,False,True,hit,short,0.166667,False
+NLB1-314,Noise & Disturbance,Noise & Disturbance,0.995784,False,True,parties people vibrates weekend,medium,0.5,False
+NLB1-317,Road Infrastructure,Road Infrastructure,0.921216,False,True,block bushes grown half like night people trip youre,long,0.642857,False
+NLB1-320,Water & Sewer,Water & Sewer,0.986129,False,True,middle road,short,0.4,False

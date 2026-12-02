@@ -1,0 +1,111 @@
+{
+  "variant": "V3",
+  "description": "word TF-IDF + character n-grams, trained on augmented text",
+  "created_at_utc": "2026-12-02T14:58:16+00:00",
+  "split": "descriptor_disjoint (train_models.split_descriptor_disjoint, seed 42)",
+  "train_rows": 143984,
+  "test_rows": 59016,
+  "test_matches_recorded_split_b": true,
+  "test_descriptor_overlap": 0,
+  "test_text_overlap": 0,
+  "augmentation": {
+    "rows": 143984,
+    "rows_augmented": 43212,
+    "share_augmented": 0.300117,
+    "distinct_texts": 1010,
+    "distinct_texts_with_augmented_rows": 842
+  },
+  "resident_vocabulary_sha256": "74e8cb55725b132dd7c4efcb1520ebf7b5a835e58eefb04a3bbc28b05f64eb75",
+  "calibrated": false,
+  "fit_started_at_utc": "2026-12-02T14:53:58+00:00",
+  "fit_finished_at_utc": "2026-12-02T14:58:09+00:00",
+  "fit_seconds": 250.2,
+  "convergence_warnings": 0,
+  "warning_messages": [],
+  "predict_seconds": 6.7,
+  "vocabulary_sizes": {
+    "word": 6113,
+    "chars": 8560
+  },
+  "accuracy": 0.7384,
+  "f1_macro": 0.7965,
+  "precision_macro": 0.8236,
+  "recall_macro": 0.8508,
+  "f1_macro_unrounded": 0.7965128883774916,
+  "guard_min_f1": 0.7878,
+  "passes": true,
+  "per_category": [
+    {
+      "category": "Building Maintenance",
+      "precision": 0.5695,
+      "recall": 1.0,
+      "f1": 0.7257,
+      "support": 4695
+    },
+    {
+      "category": "Graffiti & Vandalism",
+      "precision": 0.9335,
+      "recall": 1.0,
+      "f1": 0.9656,
+      "support": 309
+    },
+    {
+      "category": "Noise & Disturbance",
+      "precision": 1.0,
+      "recall": 0.7702,
+      "f1": 0.8702,
+      "support": 6668
+    },
+    {
+      "category": "Parking & Vehicles",
+      "precision": 0.9982,
+      "recall": 1.0,
+      "f1": 0.9991,
+      "support": 11370
+    },
+    {
+      "category": "Parks & Grounds",
+      "precision": 0.6471,
+      "recall": 0.8482,
+      "f1": 0.7341,
+      "support": 3208
+    },
+    {
+      "category": "Public Health & Pests",
+      "precision": 0.8413,
+      "recall": 0.6469,
+      "f1": 0.7314,
+      "support": 5939
+    },
+    {
+      "category": "Road Infrastructure",
+      "precision": 0.4999,
+      "recall": 0.9952,
+      "f1": 0.6655,
+      "support": 9430
+    },
+    {
+      "category": "Street Lighting & Signals",
+      "precision": 0.747,
+      "recall": 0.9946,
+      "f1": 0.8532,
+      "support": 745
+    },
+    {
+      "category": "Waste & Sanitation",
+      "precision": 1.0,
+      "recall": 0.2755,
+      "f1": 0.432,
+      "support": 15528
+    },
+    {
+      "category": "Water & Sewer",
+      "precision": 1.0,
+      "recall": 0.9769,
+      "f1": 0.9883,
+      "support": 1124
+    }
+  ],
+  "scikit_learn": "1.9.1",
+  "python": "3.13.14"
+}

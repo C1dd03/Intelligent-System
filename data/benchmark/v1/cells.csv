@@ -1,0 +1,321 @@
+id,half,category,complaint_type,style
+NLB1-001,sealed,Public Health & Pests,Rodent,medium
+NLB1-002,dev,Public Health & Pests,Dead Animal,short
+NLB1-003,dev,Parks & Grounds,Damaged Tree,short
+NLB1-004,dev,none,Animal-Abuse,short
+NLB1-005,dev,Street Lighting & Signals,Traffic Signal Condition,long
+NLB1-006,sealed,Waste & Sanitation,Missed Collection,long
+NLB1-007,dev,Graffiti & Vandalism,Graffiti,medium
+NLB1-008,dev,Parking & Vehicles,For Hire Vehicle Complaint,medium
+NLB1-009,sealed,Water & Sewer,Water System,short
+NLB1-010,sealed,Parks & Grounds,Dead/Dying Tree,long
+NLB1-011,dev,Waste & Sanitation,Illegal Dumping,short
+NLB1-012,sealed,Building Maintenance,APPLIANCE,medium
+NLB1-013,dev,Noise & Disturbance,Noise,long
+NLB1-014,sealed,Water & Sewer,Sewer,long
+NLB1-015,sealed,Noise & Disturbance,Noise - Vehicle,short
+NLB1-016,dev,Parks & Grounds,Overgrown Tree/Branches,long
+NLB1-017,dev,Waste & Sanitation,Illegal Dumping,long
+NLB1-018,sealed,none,Homeless Person Assistance,long
+NLB1-019,sealed,Noise & Disturbance,Noise - Park,medium
+NLB1-020,sealed,Public Health & Pests,Dead Animal,medium
+NLB1-021,sealed,Parking & Vehicles,Blocked Driveway,long
+NLB1-022,sealed,none,Animal-Abuse,short
+NLB1-023,sealed,Graffiti & Vandalism,Graffiti,long
+NLB1-024,sealed,Water & Sewer,Water System,medium
+NLB1-025,sealed,Street Lighting & Signals,Street Light Condition,long
+NLB1-026,dev,Graffiti & Vandalism,Graffiti,long
+NLB1-027,dev,Waste & Sanitation,Residential Disposal Complaint,long
+NLB1-028,dev,Noise & Disturbance,Noise - Commercial,medium
+NLB1-029,dev,Noise & Disturbance,Noise - Street/Sidewalk,short
+NLB1-030,sealed,Noise & Disturbance,Noise - Commercial,long
+NLB1-031,sealed,Building Maintenance,SAFETY,long
+NLB1-032,dev,none,Consumer Complaint,short
+NLB1-033,sealed,Street Lighting & Signals,Traffic Signal Condition,short
+NLB1-034,sealed,Road Infrastructure,Sidewalk Condition,long
+NLB1-035,sealed,Building Maintenance,General Construction/Plumbing,medium
+NLB1-036,sealed,Parks & Grounds,Overgrown Tree/Branches,long
+NLB1-037,dev,Graffiti & Vandalism,Graffiti,long
+NLB1-038,sealed,Street Lighting & Signals,Traffic Signal Condition,long
+NLB1-039,sealed,Public Health & Pests,UNSANITARY CONDITION,long
+NLB1-040,sealed,Road Infrastructure,Sidewalk Condition,medium
+NLB1-041,dev,Parking & Vehicles,Blocked Driveway,medium
+NLB1-042,sealed,Waste & Sanitation,Dirty Condition,medium
+NLB1-043,dev,Street Lighting & Signals,Street Light Condition,short
+NLB1-044,sealed,Road Infrastructure,Street Condition,long
+NLB1-045,dev,Waste & Sanitation,Dirty Condition,medium
+NLB1-046,dev,Parks & Grounds,Maintenance or Facility,short
+NLB1-047,dev,Parks & Grounds,Maintenance or Facility,medium
+NLB1-048,sealed,Waste & Sanitation,Dirty Condition,medium
+NLB1-049,dev,Building Maintenance,ELECTRIC,short
+NLB1-050,sealed,Street Lighting & Signals,Traffic Signal Condition,short
+NLB1-051,sealed,Public Health & Pests,Indoor Air Quality,short
+NLB1-052,sealed,Building Maintenance,SAFETY,medium
+NLB1-053,sealed,Building Maintenance,FLOORING/STAIRS,long
+NLB1-054,sealed,Public Health & Pests,Lead,long
+NLB1-055,sealed,Water & Sewer,Water System,long
+NLB1-056,sealed,Noise & Disturbance,Noise - Helicopter,long
+NLB1-057,dev,Parks & Grounds,Damaged Tree,medium
+NLB1-058,sealed,Water & Sewer,Water System,medium
+NLB1-059,dev,Street Lighting & Signals,Street Light Condition,medium
+NLB1-060,dev,Parking & Vehicles,Illegal Parking,short
+NLB1-061,dev,Noise & Disturbance,Noise - Park,long
+NLB1-062,dev,Graffiti & Vandalism,Graffiti,short
+NLB1-063,dev,Public Health & Pests,Air Quality,short
+NLB1-064,sealed,Street Lighting & Signals,Street Light Condition,medium
+NLB1-065,dev,Parking & Vehicles,Derelict Vehicles,long
+NLB1-066,sealed,Parking & Vehicles,For Hire Vehicle Complaint,long
+NLB1-067,sealed,Public Health & Pests,Indoor Air Quality,long
+NLB1-068,dev,Street Lighting & Signals,Traffic Signal Condition,medium
+NLB1-069,sealed,Road Infrastructure,Traffic,short
+NLB1-070,dev,Street Lighting & Signals,Traffic Signal Condition,long
+NLB1-071,sealed,Parks & Grounds,Maintenance or Facility,medium
+NLB1-072,dev,Graffiti & Vandalism,Graffiti,short
+NLB1-073,sealed,Road Infrastructure,Snow or Ice,medium
+NLB1-074,dev,Noise & Disturbance,Noise - Street/Sidewalk,medium
+NLB1-075,dev,Waste & Sanitation,Missed Collection,long
+NLB1-076,dev,Building Maintenance,WATER LEAK,medium
+NLB1-077,dev,Building Maintenance,General Construction/Plumbing,long
+NLB1-078,dev,Graffiti & Vandalism,Graffiti,short
+NLB1-079,dev,Graffiti & Vandalism,Graffiti,short
+NLB1-080,sealed,Waste & Sanitation,Missed Collection,medium
+NLB1-081,sealed,Public Health & Pests,Rodent,long
+NLB1-082,sealed,Water & Sewer,Sewer,medium
+NLB1-083,sealed,none,Panhandling,medium
+NLB1-084,sealed,Graffiti & Vandalism,Graffiti,medium
+NLB1-085,sealed,Waste & Sanitation,Missed Collection,short
+NLB1-086,sealed,none,Drug Activity,short
+NLB1-087,sealed,Building Maintenance,WATER LEAK,short
+NLB1-088,sealed,Street Lighting & Signals,Traffic Signal Condition,short
+NLB1-089,dev,Graffiti & Vandalism,Graffiti,medium
+NLB1-090,dev,Waste & Sanitation,Dirty Condition,short
+NLB1-091,sealed,Public Health & Pests,Lead,short
+NLB1-092,dev,Building Maintenance,Building/Use,long
+NLB1-093,dev,Noise & Disturbance,Noise - Vehicle,short
+NLB1-094,dev,Noise & Disturbance,Noise - Helicopter,medium
+NLB1-095,sealed,Building Maintenance,ELECTRIC,short
+NLB1-096,dev,Public Health & Pests,Lead,long
+NLB1-097,dev,Parking & Vehicles,Derelict Vehicles,long
+NLB1-098,sealed,Street Lighting & Signals,Traffic Signal Condition,long
+NLB1-099,sealed,Parking & Vehicles,Illegal Parking,short
+NLB1-100,dev,Water & Sewer,Sewer,medium
+NLB1-101,sealed,Noise & Disturbance,Noise - Helicopter,short
+NLB1-102,sealed,Street Lighting & Signals,Traffic Signal Condition,medium
+NLB1-103,dev,Noise & Disturbance,Noise - Residential,short
+NLB1-104,dev,none,Vendor Enforcement,long
+NLB1-105,dev,none,Drug Activity,medium
+NLB1-106,dev,none,Illegal Fireworks,long
+NLB1-107,dev,Parking & Vehicles,Illegal Parking,medium
+NLB1-108,sealed,Graffiti & Vandalism,Graffiti,long
+NLB1-109,sealed,Road Infrastructure,Obstruction,medium
+NLB1-110,sealed,Graffiti & Vandalism,Graffiti,short
+NLB1-111,dev,Street Lighting & Signals,Street Light Condition,medium
+NLB1-112,sealed,Building Maintenance,WATER LEAK,medium
+NLB1-113,sealed,Public Health & Pests,Rodent,medium
+NLB1-114,sealed,Parking & Vehicles,Blocked Driveway,long
+NLB1-115,dev,Road Infrastructure,Street Condition,long
+NLB1-116,sealed,Building Maintenance,PLUMBING,long
+NLB1-117,dev,Graffiti & Vandalism,Graffiti,medium
+NLB1-118,sealed,Waste & Sanitation,Residential Disposal Complaint,long
+NLB1-119,sealed,Waste & Sanitation,Illegal Dumping,long
+NLB1-120,sealed,Parks & Grounds,Overgrown Tree/Branches,long
+NLB1-121,dev,Building Maintenance,DOOR/WINDOW,medium
+NLB1-122,dev,Waste & Sanitation,Residential Disposal Complaint,long
+NLB1-123,dev,Graffiti & Vandalism,Graffiti,medium
+NLB1-124,sealed,Parking & Vehicles,Abandoned Vehicle,medium
+NLB1-125,sealed,Noise & Disturbance,Noise - Park,long
+NLB1-126,sealed,Street Lighting & Signals,Street Light Condition,long
+NLB1-127,dev,Water & Sewer,Water System,long
+NLB1-128,dev,Parks & Grounds,Dead/Dying Tree,medium
+NLB1-129,sealed,Noise & Disturbance,Noise - Residential,long
+NLB1-130,dev,Waste & Sanitation,Illegal Dumping,medium
+NLB1-131,dev,Road Infrastructure,Root/Sewer/Sidewalk Condition,long
+NLB1-132,dev,Parking & Vehicles,Illegal Parking,long
+NLB1-133,dev,Building Maintenance,FLOORING/STAIRS,medium
+NLB1-134,dev,Water & Sewer,Sewer,medium
+NLB1-135,dev,Building Maintenance,Elevator,long
+NLB1-136,dev,Graffiti & Vandalism,Graffiti,long
+NLB1-137,sealed,Graffiti & Vandalism,Graffiti,medium
+NLB1-138,sealed,Parks & Grounds,Dead/Dying Tree,short
+NLB1-139,dev,Parking & Vehicles,Abandoned Vehicle,short
+NLB1-140,sealed,Water & Sewer,Water System,long
+NLB1-141,dev,Noise & Disturbance,Noise - Street/Sidewalk,short
+NLB1-142,sealed,Building Maintenance,APPLIANCE,short
+NLB1-143,sealed,Road Infrastructure,Traffic,short
+NLB1-144,sealed,Graffiti & Vandalism,Graffiti,short
+NLB1-145,dev,Public Health & Pests,UNSANITARY CONDITION,medium
+NLB1-146,sealed,Public Health & Pests,UNSANITARY CONDITION,short
+NLB1-147,sealed,Parking & Vehicles,Derelict Vehicles,long
+NLB1-148,dev,Noise & Disturbance,Noise - Helicopter,medium
+NLB1-149,dev,Road Infrastructure,Root/Sewer/Sidewalk Condition,medium
+NLB1-150,sealed,Waste & Sanitation,Residential Disposal Complaint,short
+NLB1-151,sealed,Public Health & Pests,Air Quality,short
+NLB1-152,sealed,Building Maintenance,GENERAL,long
+NLB1-153,sealed,Noise & Disturbance,Noise,medium
+NLB1-154,dev,Street Lighting & Signals,Traffic Signal Condition,long
+NLB1-155,sealed,Road Infrastructure,Snow or Ice,short
+NLB1-156,dev,Road Infrastructure,Snow or Ice,medium
+NLB1-157,dev,Public Health & Pests,Rodent,short
+NLB1-158,dev,Parks & Grounds,Damaged Tree,long
+NLB1-159,dev,Public Health & Pests,Lead,long
+NLB1-160,dev,Parking & Vehicles,Blocked Driveway,medium
+NLB1-161,dev,Waste & Sanitation,Dirty Condition,long
+NLB1-162,sealed,Building Maintenance,GENERAL,medium
+NLB1-163,dev,Street Lighting & Signals,Traffic Signal Condition,long
+NLB1-164,dev,Waste & Sanitation,Missed Collection,short
+NLB1-165,dev,Parks & Grounds,Dead/Dying Tree,long
+NLB1-166,dev,Building Maintenance,PAINT/PLASTER,short
+NLB1-167,sealed,Water & Sewer,Sewer,medium
+NLB1-168,dev,Street Lighting & Signals,Traffic Signal Condition,medium
+NLB1-169,dev,Building Maintenance,HEAT/HOT WATER,long
+NLB1-170,sealed,none,Vendor Enforcement,medium
+NLB1-171,sealed,Graffiti & Vandalism,Graffiti,short
+NLB1-172,dev,Building Maintenance,PLUMBING,short
+NLB1-173,dev,Graffiti & Vandalism,Graffiti,short
+NLB1-174,sealed,Parks & Grounds,Dead/Dying Tree,long
+NLB1-175,sealed,Parks & Grounds,Maintenance or Facility,long
+NLB1-176,dev,Road Infrastructure,Street Condition,short
+NLB1-177,dev,Parks & Grounds,Maintenance or Facility,medium
+NLB1-178,sealed,Road Infrastructure,Obstruction,long
+NLB1-179,dev,Street Lighting & Signals,Street Light Condition,medium
+NLB1-180,sealed,Graffiti & Vandalism,Graffiti,long
+NLB1-181,sealed,Parks & Grounds,Overgrown Tree/Branches,medium
+NLB1-182,sealed,Parks & Grounds,Damaged Tree,medium
+NLB1-183,sealed,Parks & Grounds,Overgrown Tree/Branches,short
+NLB1-184,dev,Water & Sewer,Water System,short
+NLB1-185,dev,Building Maintenance,Building/Use,medium
+NLB1-186,sealed,Parking & Vehicles,Blocked Driveway,short
+NLB1-187,sealed,Public Health & Pests,Indoor Air Quality,long
+NLB1-188,dev,Building Maintenance,PAINT/PLASTER,long
+NLB1-189,sealed,Road Infrastructure,Traffic,long
+NLB1-190,sealed,Road Infrastructure,Street Condition,medium
+NLB1-191,dev,Water & Sewer,Water System,short
+NLB1-192,sealed,Water & Sewer,Sewer,medium
+NLB1-193,dev,Parking & Vehicles,Abandoned Vehicle,short
+NLB1-194,sealed,Graffiti & Vandalism,Graffiti,long
+NLB1-195,dev,Road Infrastructure,Traffic,medium
+NLB1-196,dev,Waste & Sanitation,Illegal Dumping,short
+NLB1-197,sealed,Street Lighting & Signals,Street Light Condition,medium
+NLB1-198,dev,Graffiti & Vandalism,Graffiti,long
+NLB1-199,sealed,Building Maintenance,DOOR/WINDOW,short
+NLB1-200,sealed,Noise & Disturbance,Noise - Residential,medium
+NLB1-201,dev,Waste & Sanitation,Illegal Dumping,medium
+NLB1-202,sealed,Water & Sewer,Sewer,short
+NLB1-203,sealed,Graffiti & Vandalism,Graffiti,short
+NLB1-204,dev,Waste & Sanitation,Residential Disposal Complaint,medium
+NLB1-205,sealed,Parks & Grounds,Overgrown Tree/Branches,medium
+NLB1-206,sealed,Waste & Sanitation,Dirty Condition,medium
+NLB1-207,dev,Water & Sewer,Sewer,short
+NLB1-208,dev,Graffiti & Vandalism,Graffiti,medium
+NLB1-209,dev,Noise & Disturbance,Noise - Commercial,long
+NLB1-210,sealed,Waste & Sanitation,Illegal Dumping,short
+NLB1-211,dev,none,Panhandling,medium
+NLB1-212,dev,Road Infrastructure,Street Condition,short
+NLB1-213,dev,Building Maintenance,General Construction/Plumbing,short
+NLB1-214,sealed,Street Lighting & Signals,Street Light Condition,long
+NLB1-215,dev,Water & Sewer,Water System,long
+NLB1-216,sealed,Water & Sewer,Water System,short
+NLB1-217,sealed,Noise & Disturbance,Noise - Vehicle,medium
+NLB1-218,sealed,Graffiti & Vandalism,Graffiti,short
+NLB1-219,dev,Parks & Grounds,Dead/Dying Tree,short
+NLB1-220,sealed,Graffiti & Vandalism,Graffiti,medium
+NLB1-221,dev,Road Infrastructure,Snow or Ice,short
+NLB1-222,dev,Building Maintenance,APPLIANCE,short
+NLB1-223,sealed,Graffiti & Vandalism,Graffiti,medium
+NLB1-224,sealed,Parking & Vehicles,Abandoned Vehicle,medium
+NLB1-225,sealed,Road Infrastructure,Root/Sewer/Sidewalk Condition,short
+NLB1-226,dev,Road Infrastructure,Traffic,long
+NLB1-227,dev,Street Lighting & Signals,Traffic Signal Condition,short
+NLB1-228,dev,none,Encampment,short
+NLB1-229,sealed,Public Health & Pests,Dead Animal,short
+NLB1-230,dev,Street Lighting & Signals,Street Light Condition,long
+NLB1-231,sealed,Parking & Vehicles,Derelict Vehicles,short
+NLB1-232,dev,Road Infrastructure,Sidewalk Condition,medium
+NLB1-233,sealed,Parking & Vehicles,Derelict Vehicles,short
+NLB1-234,dev,Parks & Grounds,Damaged Tree,long
+NLB1-235,sealed,Waste & Sanitation,Missed Collection,short
+NLB1-236,dev,Parks & Grounds,Overgrown Tree/Branches,short
+NLB1-237,sealed,Road Infrastructure,Root/Sewer/Sidewalk Condition,long
+NLB1-238,dev,Parks & Grounds,Damaged Tree,short
+NLB1-239,dev,Public Health & Pests,Air Quality,medium
+NLB1-240,dev,none,Non-Emergency Police Matter,long
+NLB1-241,sealed,Noise & Disturbance,Noise,short
+NLB1-242,sealed,Parking & Vehicles,Blocked Driveway,short
+NLB1-243,dev,Water & Sewer,Water System,short
+NLB1-244,dev,Public Health & Pests,Dead Animal,long
+NLB1-245,dev,Parking & Vehicles,Illegal Parking,short
+NLB1-246,sealed,Public Health & Pests,Food Establishment,medium
+NLB1-247,dev,Water & Sewer,Sewer,long
+NLB1-248,sealed,Parking & Vehicles,For Hire Vehicle Complaint,medium
+NLB1-249,dev,Parking & Vehicles,Abandoned Vehicle,medium
+NLB1-250,dev,Public Health & Pests,Food Establishment,medium
+NLB1-251,sealed,Public Health & Pests,Food Establishment,medium
+NLB1-252,sealed,Waste & Sanitation,Dirty Condition,long
+NLB1-253,dev,Building Maintenance,PLUMBING,medium
+NLB1-254,dev,Public Health & Pests,Indoor Air Quality,short
+NLB1-255,sealed,none,Drug Activity,medium
+NLB1-256,sealed,Street Lighting & Signals,Street Light Condition,medium
+NLB1-257,dev,Road Infrastructure,Obstruction,long
+NLB1-258,dev,Waste & Sanitation,Residential Disposal Complaint,short
+NLB1-259,sealed,Parking & Vehicles,For Hire Vehicle Complaint,long
+NLB1-260,dev,Public Health & Pests,Food Establishment,short
+NLB1-261,sealed,Noise & Disturbance,Noise - Park,long
+NLB1-262,sealed,Parks & Grounds,Damaged Tree,short
+NLB1-263,dev,Water & Sewer,Sewer,long
+NLB1-264,dev,none,Encampment,medium
+NLB1-265,dev,Water & Sewer,Water System,medium
+NLB1-266,dev,Graffiti & Vandalism,Graffiti,long
+NLB1-267,sealed,Parking & Vehicles,Illegal Parking,medium
+NLB1-268,sealed,Street Lighting & Signals,Traffic Signal Condition,short
+NLB1-269,sealed,none,Illegal Fireworks,long
+NLB1-270,sealed,Water & Sewer,Sewer,short
+NLB1-271,dev,Water & Sewer,Sewer,medium
+NLB1-272,dev,Public Health & Pests,UNSANITARY CONDITION,long
+NLB1-273,sealed,Noise & Disturbance,Noise - Vehicle,short
+NLB1-274,sealed,Waste & Sanitation,Dirty Condition,long
+NLB1-275,dev,none,Homeless Person Assistance,short
+NLB1-276,sealed,Parks & Grounds,Maintenance or Facility,medium
+NLB1-277,dev,Street Lighting & Signals,Street Light Condition,short
+NLB1-278,sealed,Water & Sewer,Water System,long
+NLB1-279,dev,Road Infrastructure,Snow or Ice,short
+NLB1-280,sealed,Street Lighting & Signals,Street Light Condition,medium
+NLB1-281,sealed,Road Infrastructure,Sidewalk Condition,short
+NLB1-282,sealed,Street Lighting & Signals,Traffic Signal Condition,short
+NLB1-283,sealed,Building Maintenance,HEAT/HOT WATER,short
+NLB1-284,dev,Parking & Vehicles,Abandoned Vehicle,short
+NLB1-285,dev,Noise & Disturbance,Noise - Street/Sidewalk,short
+NLB1-286,sealed,Building Maintenance,Elevator,long
+NLB1-287,dev,Noise & Disturbance,Noise - Vehicle,long
+NLB1-288,sealed,Graffiti & Vandalism,Graffiti,long
+NLB1-289,dev,Noise & Disturbance,Noise,long
+NLB1-290,sealed,Parking & Vehicles,Derelict Vehicles,medium
+NLB1-291,dev,Public Health & Pests,Air Quality,long
+NLB1-292,dev,Parks & Grounds,Maintenance or Facility,medium
+NLB1-293,dev,Public Health & Pests,Food Establishment,medium
+NLB1-294,dev,Water & Sewer,Sewer,long
+NLB1-295,sealed,none,Encampment,medium
+NLB1-296,dev,Road Infrastructure,Root/Sewer/Sidewalk Condition,medium
+NLB1-297,sealed,Noise & Disturbance,Noise - Commercial,medium
+NLB1-298,sealed,Road Infrastructure,Sidewalk Condition,medium
+NLB1-299,sealed,Waste & Sanitation,Residential Disposal Complaint,medium
+NLB1-300,sealed,Water & Sewer,Water System,short
+NLB1-301,sealed,Graffiti & Vandalism,Graffiti,medium
+NLB1-302,sealed,Parks & Grounds,Damaged Tree,short
+NLB1-303,dev,Street Lighting & Signals,Street Light Condition,short
+NLB1-304,dev,Parks & Grounds,Overgrown Tree/Branches,long
+NLB1-305,dev,Public Health & Pests,Dead Animal,medium
+NLB1-306,sealed,Water & Sewer,Water System,long
+NLB1-307,dev,Water & Sewer,Sewer,medium
+NLB1-308,dev,Parking & Vehicles,For Hire Vehicle Complaint,long
+NLB1-309,dev,Waste & Sanitation,Illegal Dumping,medium
+NLB1-310,dev,Road Infrastructure,Obstruction,short
+NLB1-311,sealed,Waste & Sanitation,Missed Collection,short
+NLB1-312,dev,Parking & Vehicles,For Hire Vehicle Complaint,long
+NLB1-313,dev,Street Lighting & Signals,Street Light Condition,short
+NLB1-314,dev,Noise & Disturbance,Noise - Residential,medium
+NLB1-315,sealed,none,Non-Emergency Police Matter,short
+NLB1-316,sealed,none,Consumer Complaint,long
+NLB1-317,dev,Road Infrastructure,Obstruction,long
+NLB1-318,sealed,Noise & Disturbance,Noise,short
+NLB1-319,sealed,Parks & Grounds,Dead/Dying Tree,short
+NLB1-320,dev,Water & Sewer,Sewer,short

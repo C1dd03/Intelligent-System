@@ -1737,3 +1737,376 @@ measured number moved.
 
 The identical curve and identical CSVs under the fixed seed are the project's
 direct evidence of reproducibility.
+
+---
+
+## 14. Resident-style benchmark (December 2026)
+
+### Purpose
+
+Sections 3 and 9 measure the model only on NYC 311 picklist text. The
+application receives sentences typed by residents, and no labelled resident
+text exists yet. Benchmark v1 is a small, hand-written stand-in for that kind
+of wording. It measures the deployed model on full sentences and will later
+compare candidate models with it.
+
+The text is synthetic, not real complaints. Its scope is public NYC 311
+service requests, not university data.
+
+### How it was made
+
+| Step | What happened |
+|---|---|
+| Cells | `python src/benchmark.py plan` drew 320 cells (category, NYC complaint type, style) with seed 42. There are 30 per category for the 10 categories, with complaint types used round-robin in a seeded order, plus 20 out-of-scope cells from the nine excluded types. Each category is split 15 dev + 15 sealed, and out of scope 10 + 10. Styles are 5/5/5 per category and half; out of scope they are 4/3/3 and 3/4/3, because 10 cannot split evenly. Ids NLB1-001 to NLB1-320 are assigned in a seeded random order |
+| Drafting | On 2 December 2026 an AI assistant (Claude) wrote one resident-style text per cell: first person, everyday words, about one in five casual, no personal data, and none of the ten demonstration sentences. No model was loaded or run while writing. `python src/benchmark.py validate` checked each style's word range, no match with any prepared `complaint_text` or with another item, no demo sentence, and no email or phone-like digit run. 61 rows carry a note on a debatable category |
+| Prior knowledge | Before drafting, the session that wrote the set had read the project's evaluation reports in `reports/metrics/`, including the error analysis (`error_analysis.md`) and the demonstration-sentence report (`demo_attribution.md`). It therefore knew which categories the deployed model confuses and which demo sentences it got wrong. Items were written from their cells, not aimed at those weaknesses or around them, but that influence cannot be ruled out. For that reason, candidate models are built and selected in a different session |
+| Review | The owner reviewed the 61 noted rows using a second AI session's recommendations. They deleted 4 (NLB1-051, NLB1-109, NLB1-111, NLB1-240), kept 57 unchanged and corrected no category. The other 259 rows were accepted as drafted without row-by-row review, and no replacements were drafted. On the owner's written instruction, the assistant wrote `ok` in `owner_check` with `python src/benchmark.py apply-review`. That command reads `data/benchmark/v1/owner_review.json`, which lists both id sets and quotes the instructions, and it refuses unless the draft is the exact file the owner reviewed (sha256 `1b735cb6…5bc05`) |
+| Lock | `python src/benchmark.py lock` ran at 2026-12-02T10:15:11 UTC: 316 items, 158 dev + 158 sealed, of which 297 are in scope and 19 out of scope. The manifest repeats the review summary and both id lists |
+
+Per half, every category has 15 + 15 items, with three exceptions:
+- Street Lighting & Signals has 14 in dev;
+- Public Health & Pests has 14 in sealed;
+- Road Infrastructure has 14 in sealed.
+
+Out of scope has 9 dev + 10 sealed. Styles: dev 54 short / 52 medium / 52 long; sealed 52 / 53 / 53.
+
+| File (`data/benchmark/v1/`) | SHA-256 |
+|---|---|
+| `cells.csv` | `7d6d56287a0fd8943ccb96920dc35a85766c56c04aaa0a9fe96db2b197f1b860` |
+| `benchmark_draft.csv` (reviewed, 316 rows) | `19f6b402d70a95b77daa2935f9fcbf86cf4bef5e3f061f4280ba83fc5e1abdb5` |
+| `owner_review.json` | `61e14260562875e1a997b2da30a2697e3de9bebf1491aac85dd72ca04e363fcc` |
+| `benchmark_dev.csv` | `dd430b315174847eefc20010c8d97dda021592930899694ec61bdf08f9de3bf6` |
+| `benchmark_sealed.csv` | `67c389c61e525befdf6474d6e42d59b5b22a65c4a7f6d7d679b36e267b3cdd07` |
+
+### The sealed rule
+
+After the lock, nobody opens or reads `benchmark_sealed.csv` or
+`benchmark_draft.csv`; the draft also holds the sealed rows.
+
+Only `src/benchmark_evaluation.py` reads the sealed half, and only once, with
+`--half sealed --final --candidate <dir>`. That run scores the deployed model
+and one chosen candidate together and then writes `sealed_scored_at_utc` into
+the manifest. The script refuses the sealed half in every other form, and
+refuses a second scoring.
+
+Before reading any half, the script checks that half's SHA-256 against the
+manifest. A development run never touches the sealed file.
+
+### Development-half results for the deployed model
+
+`python src/benchmark_evaluation.py` ran at 2026-12-02T10:20:38 UTC. It scored
+through `predict.ComplaintRouter` with the deployed pipeline (sha256
+`eff6b4de…aede25`), at its 0.65 threshold, on scikit-learn 1.9.1. The report
+is `reports/metrics/benchmark_v1_current__dev.md`, with `.json` and
+`__items.csv` beside it. Intervals are 95%: Wilson for proportions and a
+bootstrap over items (2,000 resamples, seed 42) for macro-F1.
+
+| Measure | Benchmark dev | 95% interval | Split B, for reference |
+|---|---|---|---|
+| Accuracy, top category (149 in-scope items) | 61.7% (92/149) | 53.7–69.2% | 72.32% |
+| Macro-F1 | 0.613 | 0.523–0.685 | 0.8078 |
+| Routed at 0.65 | 77.9% (116/149) | 70.5–83.8% | 87.07% |
+| Right among routed | 70.7% (82/116) | 61.8–78.2% | 80.72% |
+| Routed and wrong; referred but right | 34; 10 | | |
+| Out-of-scope items referred | 2 of 9 (22.2%) | 6.3–54.7% | — |
+
+**Reliability.** Confidence overstates accuracy at the top:
+- At 0.90 and above: 82 items, mean confidence 0.984, observed accuracy
+  76.8% (66.6–84.6%).
+- Below 0.65: 33 items, observed accuracy 30.3%.
+- The threshold referred 23 of the 57 wrong answers and 10 of the 92 right
+  ones.
+- 19 wrong answers had confidence of 0.90 or above.
+
+**Categories.**
+- Lowest recall: Graffiti & Vandalism, Noise & Disturbance and Waste &
+  Sanitation, each 5/15 (33.3%, 15.2–58.3%).
+- Lowest precision: Building Maintenance 10/30 (33.3%) and Street Lighting
+  & Signals 14/29 (48.3%); both absorb other categories' items.
+
+**Vocabulary.**
+- On average, 56.4% of an in-scope item's words are out of the word
+  vectorizer's vocabulary.
+- 7 of 158 items have no active word feature.
+- The most frequent unknown words include "night", "block", "people",
+  "cars", "morning" and "road".
+
+**Out of scope.** 7 of the 9 out-of-scope items were routed to a department,
+5 of them at confidence 0.90 or above.
+
+### Limitations
+
+- **Synthetic text.** One writer wrote it, and only 61 of the 320 drafted rows
+  were reviewed individually. It shows how the model handles full-sentence
+  wording, not how it performs on real complaints.
+- **Small.**
+  - Overall figures carry intervals about ±7–8 points wide.
+  - Per-category figures rest on 14–15 items each.
+  - Out-of-scope figures rest on 9.
+- **The drafting session's prior knowledge**, described above.
+- **The split-B comparison is indicative only.** The text, the size and the
+  label source all differ. The split-B accuracy is the uncalibrated Linear
+  SVM's; its routing figures are the calibrated split-B model's.
+
+### Reproduction
+
+```
+python src/benchmark.py plan                  # deterministic; refuses a changed cells.csv
+python src/benchmark.py validate data/benchmark/v1/benchmark_draft.csv   # before the lock only
+python src/benchmark.py apply-review          # once: refuses unless the draft is the reviewed file
+python src/benchmark.py lock                  # once: refuses to overwrite
+python src/benchmark_evaluation.py            # deployed model, dev half; never overwrites a report
+```
+
+Tests: `tests/test_benchmark.py` (47) and `tests/test_benchmark_evaluation.py`
+(21). Both use synthetic cells, drafts, routers and benchmark folders and
+never read the real halves. The exceptions are one check that `cells.csv`
+equals a fresh plan, and one check that the split-B reference figures equal
+the saved reports.
+
+---
+
+## 15. Candidate models (evaluation only)
+
+### Purpose and scope
+
+Phase 2 of the benchmark task (2 December 2026). Three candidate models,
+fixed in advance, were built beside the deployed one. One was chosen on the
+development half of benchmark v1 and compared once with the deployed model on
+the sealed half.
+
+**Nothing was deployed.** `models/primary/` is unchanged:
+`verify_model_artifact.py` prints PASSED with the same two hashes. The 0.65
+threshold, the 10 categories, the routing table, preprocessing, the prepared
+data and the application are all unchanged. The candidates live in
+`models/candidates/`. Deploying one is a separate task that needs the owner's
+approval.
+
+A new session ran this phase. It did not draft the test set, and it never
+opened `benchmark_sealed.csv` or `benchmark_draft.csv`. The data is public
+NYC 311 service-request data, not university data.
+
+### Variants (fixed in advance, decision U7)
+
+| Variant | Features | Training text |
+|---|---|---|
+| V0 | the deployed model, unchanged (baseline) | NYC 311 picklist text |
+| V1 | `features` = FeatureUnion of `tfidf` (`config.TFIDF_PARAMS`) and `chars` (`char_wb`, 3–5, `min_df` 2, sublinear, accents stripped) | picklist text |
+| V2 | `tfidf` (`config.TFIDF_PARAMS`), as deployed | picklist text plus resident vocabulary (below) |
+| V3 | as V1 | as V2 |
+
+Every candidate uses the following, each as stated:
+- the classifier: `train_models.build_models()["linear_svm"]`, which is
+  `LinearSVC(class_weight="balanced", random_state=42)`;
+- calibration as in `finalize_model.py`: `CalibratedClassifierCV`, sigmoid,
+  `cv=3`;
+- the same 10 categories.
+
+Each saved pipeline was unpickled again with a recording unpickler.
+- It refers only to `sklearn` and `numpy` classes.
+- V2's class list is identical to the deployed model's.
+- `predict.ComplaintRouter(model_path=..., metadata_path=...)` loads both
+  candidates with their own `candidate_metadata.json`, which gives threshold
+  0.65 and confidence type `calibrated_probability`.
+- The ML service's interpreter (`complaint-routing-system/ml/.venv`,
+  scikit-learn 1.9.1) also loads V2 unchanged.
+
+### Resident vocabulary: knowledge added by hand (decision U8)
+
+`src/resident_vocabulary.py` (sha256
+`74e8cb55725b132dd7c4efcb1520ebf7b5a835e58eefb04a3bbc28b05f64eb75`) is
+**knowledge added by hand, not learned from data**.
+
+- **Who and what.** An AI assistant (Claude) wrote it in the Phase 2 session.
+  It maps each of the 51 complaint types in the prepared data to 5–10 everyday
+  words or two-word phrases a resident might use: 421 terms in all, such as
+  "garbage truck", "upstairs neighbors", "spray paint" and "sinkhole".
+- **Rules.** No term is or contains a category name. No term uses the label
+  words "maintenance", "infrastructure", "disturbance", "sanitation" or
+  "vandalism". `check()` and the tests enforce both rules.
+- **Sources.**
+  - The complaint types' descriptors.
+  - The development half and the deployed model's Phase 1B errors on it.
+    Every one of the 149 in-scope development items informed it, and their
+    ids are listed per type in `INFORMED_BY`.
+  - Never the sealed half.
+- **Augmentation, at training time only.**
+  - For each distinct `complaint_text` with n rows,
+    m = floor(0.30 × n + 0.5) rows (computed exactly, chosen with seed 42)
+    get 2–4 of that row's complaint-type terms appended, chosen with the seed
+    and with no repeats.
+  - Row count, labels, groups and types are unchanged.
+  - On all data this augments 60,931 of 203,000 rows (30.0%), in 1,159 of
+    1,412 distinct texts; texts with a single row get none.
+  - On split B's training part it augments 43,212 of 143,984 rows, in 842 of
+    1,010 texts.
+  - It is never applied to test data, to the benchmark or at prediction time.
+
+### Guard on split B (decision U9, step 1)
+
+`python src/candidate_model.py guard --variant <V>` fits a candidate on split
+B's training part, uncalibrated (`train_models.split_descriptor_disjoint`,
+seed 42), and scores the test part. That test part matches the recorded split
+B row for row.
+
+The rule: pass if macro-F1 ≥ **0.7878**, which is 0.8078 − 0.02. Report:
+`reports/metrics/candidate_guard.md` and `.json`, plus one
+`candidate_guard__<V>.json` per variant.
+
+| Variant | Accuracy | Macro-F1 | Passes | Fit (s) | Vocabulary (word + char) |
+|---|---|---|---|---|---|
+| V0 (split-B record) | 0.7232 | 0.8078 | reference | 123.4 (Sept 2026) | 2,985 (all rows) |
+| V1 | 0.6544 | 0.7662 | **no** | 493.1 | 2,408 + 6,974 |
+| V2 | 0.7466 | 0.8128 | yes | 42.9 | 6,113 |
+| V3 | 0.7384 | 0.7965 | yes | 250.2 | 6,113 + 8,560 |
+
+- **V1 fails, so it was not refitted or scored on the benchmark.** Character
+  n-grams lowered split-B Public Health & Pests F1 from 0.79 to 0.49 and
+  Parking & Vehicles F1 from 0.95 to 0.80.
+- **The guard is optimistic for V2 and V3.** The word lists are written per
+  complaint type, and split B tests unseen descriptors of those same types. It
+  is a check for regressions only.
+
+### Refit and development-half selection (decision U9, steps 2 and 3)
+
+`python src/candidate_model.py refit --variant <V>` refits each passing
+candidate, calibrated, on all 203,000 rows.
+
+| Candidate | Calibrated fit (s) | Word / char vocabulary | Artifact sha256 |
+|---|---|---|---|
+| V2 | 197.9 | 7,122 / – | `0ed1dbfc3d32cf679b31f0b18ad607ebb7009d02696e433326160899c58c05b2` |
+| V3 | 672.9 | 7,122 / 9,343 | `bcb55974554e7f42c7137979aa801ad9592490550c7775a58d81074b699afad1` |
+
+Each candidate was then scored on the development half with
+`python src/benchmark_evaluation.py --model models/candidates/<V>`.
+
+The deployed model's Phase 1B development report was reused. Re-scoring it
+into a temporary folder reproduced its measures and its 158 item rows
+exactly.
+
+`python src/candidate_model.py select` applied the rule:
+- choose the highest development macro-F1;
+- it must beat the deployed model's by at least 0.03.
+
+The result is in `reports/metrics/candidate_selection.md` and `.json`.
+
+| Model | Dev accuracy (149 in scope) | Dev macro-F1 [bootstrap 95%] | Routed at 0.65 | Right among routed | Routed and wrong |
+|---|---|---|---|---|---|
+| V0 | 61.7% [53.7–69.2] | 0.6127 [0.523–0.685] | 77.9% | 70.7% | 34 |
+| V2 | 84.6% [77.9–89.5] | 0.8468 [0.785–0.898] | 89.9% | 88.8% | 15 |
+| V3 | 77.2% [69.8–83.2] | 0.7720 [0.698–0.829] | 85.2% | 85.0% | 19 |
+
+**Chosen: V2**, with a margin of +0.2341 over V0. These development figures
+are optimistic: the development half informed V2's vocabulary.
+
+### Sealed results (the one scoring, 2026-12-02T15:12:44Z)
+
+`python src/benchmark_evaluation.py --half sealed --final --candidate models/candidates/V2`
+read the sealed half once, after checking its SHA-256 against the manifest.
+It wrote `reports/metrics/benchmark_v1_final__sealed.md`, `.json` and
+`__items.csv`, and recorded `sealed_scored_at_utc` and both artifact hashes in
+the manifest. A second scoring is refused.
+
+There are 158 sealed items: 148 in scope and 10 out of scope.
+
+| Measure | V0 (deployed) | V2 (candidate) |
+|---|---|---|
+| Accuracy, top category | 63.5% (94/148) [55.5–70.8] | 74.3% (110/148) [66.7–80.7] |
+| Macro-F1 [bootstrap 95%] | 0.629 [0.536–0.701] | 0.742 [0.663–0.809] |
+| Routed at 0.65 | 125/148 = 84.5% [77.8–89.4] | 129/148 = 87.2% [80.8–91.6] |
+| Right among routed | 87/125 = 69.6% [61.1–77.0] | 102/129 = 79.1% [71.3–85.2] |
+| Routed and wrong; referred but right | 38; 7 | 27; 8 |
+| Accuracy at confidence ≥ 0.90 | 66/89 = 74.2% (mean confidence 0.975) | 85/101 = 84.2% (mean confidence 0.978) |
+| Out-of-scope items referred | 4/10 [16.8–68.7%] | 2/10 [5.7–51.0%] |
+| Mean out-of-vocabulary share; items with no active word feature | 53.0%; 3 | 41.9%; 0 |
+
+The candidate minus the deployed model:
+- Accuracy difference: **+10.8 points**, paired bootstrap 95% interval
+  **[+4.7, +16.9]** (2,000 resamples, seed 42).
+- Discordant items: the candidate was right where the deployed model was
+  wrong on 19, and the reverse on 3. Exact two-sided McNemar p = **0.0009**.
+
+Per-category recall on the sealed half (14–15 items each, so rough):
+
+| Category | V0 | V2 |
+|---|---|---|
+| Building Maintenance | 11/15 | 13/15 |
+| Graffiti & Vandalism | 4/15 | 5/15 |
+| Noise & Disturbance | 6/15 | 10/15 |
+| Parking & Vehicles | 8/15 | 11/15 |
+| Parks & Grounds | 14/15 | 15/15 |
+| Public Health & Pests | 9/14 | 9/14 |
+| Road Infrastructure | 9/14 | 10/14 |
+| Street Lighting & Signals | 11/15 | 12/15 |
+| Waste & Sanitation | 10/15 | 13/15 |
+| Water & Sewer | 12/15 | 12/15 |
+
+**Reading.**
+- **The improvement is larger than the noise band, and V2 is never worse on
+  a category.** With about 150 sealed items, overall differences smaller than
+  about 7–10 points cannot be told apart from noise, and per-category figures
+  are rougher still. The +10.8-point difference is above that band, and its
+  interval excludes zero.
+- **The development gain shrank on unseen text.** V2's accuracy fell from
+  84.6% on the development half to 74.3% on the sealed half, while the
+  deployed model moved from 61.7% to 63.5%. This is what a vocabulary
+  informed by the development half predicts.
+- **What is still weak.**
+  - V2 still routes 27 of 148 in-scope complaints to the wrong office without
+    review.
+  - Its confidence still overstates accuracy: 84.2% observed in the 0.90+
+    band, at a mean confidence of 0.978.
+  - It refers fewer out-of-scope complaints than the deployed model (2 of 10
+    against 4 of 10).
+  - Graffiti & Vandalism recall stays low (5/15).
+  - Building Maintenance remains an over-inclusive sink (precision 13/27).
+  - Long items are the hardest style (62.0%, against 77.6% short and 83.7%
+    medium).
+- **The limits of the evidence.** The text is synthetic and has one writer.
+  The drafting session knew the deployed model's weak categories (section
+  14). The vocabulary is hand-written and tuned on the development half.
+  The sealed half is the only fair estimate, and it is still not a
+  measurement on real complaints.
+
+### Runtimes (2 December 2026; this machine: 15.3 GB RAM, 4 cores / 8 logical processors)
+
+| Step | Fit (s) | Process wall clock (s) | Note |
+|---|---|---|---|
+| Guard V2 | 42.9 | 52 | uncalibrated, 143,984 rows |
+| Guard V1 | 493.1 | 508 | |
+| Guard V3 | 250.2 | 273 | |
+| Refit V2 | 197.9 | 213 | calibrated (3 fits), 203,000 rows; ran concurrently with V3 |
+| Refit V3 | 672.9 | 687 | calibrated (3 fits), 203,000 rows |
+| Development scoring V2 / V3 | – | 42.7 / 21.7 | `benchmark_evaluation.py --model` |
+| Sealed final comparison | – | 55.5 | V0 and V2 together |
+
+- The guard fits ran one at a time.
+- Every fit ran in its own process under a 60-minute `timeout`, and none came
+  close to it.
+- The September 2026 split-B fit of the deployed configuration was recorded
+  at 123.4 s. Today a word-feature fit on the same split (V2, on augmented
+  text) took 42.9 s, so fit times are not comparable across days.
+
+### Reproduction
+
+```powershell
+& $PY src/candidate_model.py guard --variant V1   # one fit per process; also V2, V3
+& $PY src/candidate_model.py guard --report       # candidate_guard.md / .json
+& $PY src/candidate_model.py refit --variant V2   # passing variants only; also V3
+& $PY src/benchmark_evaluation.py --model models/candidates/V2   # also V3
+& $PY src/candidate_model.py select               # candidate_selection.md / .json
+# done once, cannot be repeated:
+& $PY src/benchmark_evaluation.py --half sealed --final --candidate models/candidates/V2
+```
+
+- No command overwrites an existing output.
+- Tests: `tests/test_candidate_model.py` (30), on small synthetic data only.
+  - Augmentation: row count, labels, groups and types are kept; the exact U8
+    number of rows changes per text; only the row's own type's terms are used;
+    the seed reproduces the output; the input frame is left unchanged.
+  - The vocabulary rules.
+  - For each variant: it fits, is calibrated, has sorted classes and a plain
+    pickle, and the router loads it.
+  - The final statistics: exact McNemar (2, 8) = 0.1094, and a reproducible
+    bootstrap.
+  - The refusal of a second sealed scoring.

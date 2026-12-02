@@ -1,0 +1,121 @@
+{
+  "variant": "V2",
+  "description": "word TF-IDF, trained on text augmented with the hand-written resident vocabulary",
+  "notes": [
+    "Candidate only, NOT deployed.",
+    "Trained on public NYC 311 data. NOT university data."
+  ],
+  "created_at_utc": "2026-12-02T15:02:29+00:00",
+  "artifact": "models/candidates/V2/complaint_pipeline.joblib",
+  "artifact_sha256": "0ed1dbfc3d32cf679b31f0b18ad607ebb7009d02696e433326160899c58c05b2",
+  "selected_model": "linear_svm",
+  "classifier": "train_models.build_models()['linear_svm']: LinearSVC(class_weight='balanced', random_state=42)",
+  "calibrated": true,
+  "calibration_method": "sigmoid (Platt scaling) via CalibratedClassifierCV, cv=3 (as finalize_model.py)",
+  "confidence_type": "calibrated_probability",
+  "low_confidence_threshold": 0.65,
+  "threshold_note": "Copied unchanged from models/primary/model_metadata.json. Not tuned or changed.",
+  "pipeline_steps": [
+    "tfidf",
+    "clf"
+  ],
+  "tfidf_params": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "sublinear_tf": true,
+    "stop_words": "english",
+    "strip_accents": "unicode"
+  },
+  "char_params": null,
+  "augmentation": {
+    "applied": true,
+    "fraction": 0.3,
+    "terms_per_row": [
+      2,
+      4
+    ],
+    "seed": 42,
+    "rule": "per distinct complaint_text with n rows, floor(0.30 * n + 0.5) rows get 2-4 of their complaint type's terms appended; training time only",
+    "vocabulary": "src/resident_vocabulary.py (knowledge added by hand)",
+    "rows": 203000,
+    "rows_augmented": 60931,
+    "share_augmented": 0.300153,
+    "distinct_texts": 1412,
+    "distinct_texts_with_augmented_rows": 1159
+  },
+  "resident_vocabulary_sha256": "74e8cb55725b132dd7c4efcb1520ebf7b5a835e58eefb04a3bbc28b05f64eb75",
+  "seed": 42,
+  "training_rows": 203000,
+  "categories": [
+    "Building Maintenance",
+    "Graffiti & Vandalism",
+    "Noise & Disturbance",
+    "Parking & Vehicles",
+    "Parks & Grounds",
+    "Public Health & Pests",
+    "Road Infrastructure",
+    "Street Lighting & Signals",
+    "Waste & Sanitation",
+    "Water & Sewer"
+  ],
+  "routing_check": {
+    "missing_from_routing_table": [],
+    "unreachable_table_entries": []
+  },
+  "vocabulary_sizes": {
+    "word": 7122,
+    "chars": null
+  },
+  "fit_started_at_utc": "2026-12-02T14:59:11+00:00",
+  "fit_finished_at_utc": "2026-12-02T15:02:29+00:00",
+  "fit_seconds": 197.9,
+  "convergence_warnings": 0,
+  "warning_messages": [],
+  "guard": {
+    "split": "descriptor_disjoint, uncalibrated",
+    "accuracy": 0.7466,
+    "f1_macro": 0.8128,
+    "guard_min_f1": 0.7878,
+    "passes": true,
+    "fit_seconds": 42.9,
+    "optimistic": true
+  },
+  "pickle_check": {
+    "module_roots": [
+      "numpy",
+      "sklearn"
+    ],
+    "outside_sklearn_numpy_scipy": [],
+    "only_sklearn_numpy_scipy": true
+  },
+  "pickle_classes": [
+    "numpy._core.multiarray._reconstruct",
+    "numpy._core.multiarray.scalar",
+    "numpy._core.numeric._frombuffer",
+    "numpy.dtype",
+    "numpy.float64",
+    "numpy.ndarray",
+    "sklearn.calibration.CalibratedClassifierCV",
+    "sklearn.calibration._CalibratedClassifier",
+    "sklearn.calibration._SigmoidCalibration",
+    "sklearn.feature_extraction.text.TfidfTransformer",
+    "sklearn.feature_extraction.text.TfidfVectorizer",
+    "sklearn.pipeline.Pipeline",
+    "sklearn.svm._classes.LinearSVC"
+  ],
+  "scikit_learn": "1.9.1",
+  "python": "3.13.14",
+  "dataset_note": "Trained on public NYC 311 municipal service-request data. NOT university data and NOT confidential institutional complaints.",
+  "load_check": {
+    "loaded_by": "predict.ComplaintRouter(model_path=..., metadata_path=...)",
+    "threshold": 0.65,
+    "confidence_type": "calibrated_probability",
+    "categories_sorted": true,
+    "categories": 10,
+    "has_predict_proba": true,
+    "sample_prediction_confidence_type": "calibrated_probability"
+  }
+}

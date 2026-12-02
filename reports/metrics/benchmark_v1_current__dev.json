@@ -1,0 +1,531 @@
+{
+  "benchmark": "v1",
+  "half": "dev",
+  "created_at_utc": "2026-12-02T10:20:38+00:00",
+  "half_sha256": "dd430b315174847eefc20010c8d97dda021592930899694ec61bdf08f9de3bf6",
+  "model": {
+    "name": "current",
+    "artifact": "models\\primary\\complaint_pipeline.joblib",
+    "artifact_sha256": "eff6b4de528b3dea6b87efc981ce0d76fd83853732a063b0c92b072cd1aede25",
+    "threshold": 0.65,
+    "confidence_type": "calibrated_probability",
+    "categories": [
+      "Building Maintenance",
+      "Graffiti & Vandalism",
+      "Noise & Disturbance",
+      "Parking & Vehicles",
+      "Parks & Grounds",
+      "Public Health & Pests",
+      "Road Infrastructure",
+      "Street Lighting & Signals",
+      "Waste & Sanitation",
+      "Water & Sewer"
+    ]
+  },
+  "scikit_learn": "1.9.1",
+  "n_resamples": 2000,
+  "seed": 42,
+  "measures": {
+    "overall": {
+      "n": 149,
+      "correct": 92,
+      "accuracy": 0.61745,
+      "accuracy_wilson95": [
+        0.537391,
+        0.691604
+      ],
+      "accuracy_bootstrap95": [
+        0.536913,
+        0.691275
+      ],
+      "f1_macro": 0.612704,
+      "f1_macro_bootstrap95": [
+        0.523446,
+        0.684594
+      ],
+      "precision_macro": 0.718871,
+      "recall_macro": 0.62
+    },
+    "per_category": [
+      {
+        "category": "Building Maintenance",
+        "items": 15,
+        "predicted": 30,
+        "correct": 10,
+        "recall": 0.666667,
+        "recall_wilson95": [
+          0.417135,
+          0.848237
+        ],
+        "precision": 0.333333,
+        "precision_wilson95": [
+          0.192305,
+          0.512199
+        ]
+      },
+      {
+        "category": "Graffiti & Vandalism",
+        "items": 15,
+        "predicted": 5,
+        "correct": 5,
+        "recall": 0.333333,
+        "recall_wilson95": [
+          0.151763,
+          0.582865
+        ],
+        "precision": 1.0,
+        "precision_wilson95": [
+          0.565518,
+          1.0
+        ]
+      },
+      {
+        "category": "Noise & Disturbance",
+        "items": 15,
+        "predicted": 8,
+        "correct": 5,
+        "recall": 0.333333,
+        "recall_wilson95": [
+          0.151763,
+          0.582865
+        ],
+        "precision": 0.625,
+        "precision_wilson95": [
+          0.305742,
+          0.863156
+        ]
+      },
+      {
+        "category": "Parking & Vehicles",
+        "items": 15,
+        "predicted": 10,
+        "correct": 9,
+        "recall": 0.6,
+        "recall_wilson95": [
+          0.357468,
+          0.801755
+        ],
+        "precision": 0.9,
+        "precision_wilson95": [
+          0.59585,
+          0.982124
+        ]
+      },
+      {
+        "category": "Parks & Grounds",
+        "items": 15,
+        "predicted": 20,
+        "correct": 14,
+        "recall": 0.933333,
+        "recall_wilson95": [
+          0.701835,
+          0.988133
+        ],
+        "precision": 0.7,
+        "precision_wilson95": [
+          0.481027,
+          0.854523
+        ]
+      },
+      {
+        "category": "Public Health & Pests",
+        "items": 15,
+        "predicted": 20,
+        "correct": 12,
+        "recall": 0.8,
+        "recall_wilson95": [
+          0.548146,
+          0.929525
+        ],
+        "precision": 0.6,
+        "precision_wilson95": [
+          0.386582,
+          0.781193
+        ]
+      },
+      {
+        "category": "Road Infrastructure",
+        "items": 15,
+        "predicted": 12,
+        "correct": 10,
+        "recall": 0.666667,
+        "recall_wilson95": [
+          0.417135,
+          0.848237
+        ],
+        "precision": 0.833333,
+        "precision_wilson95": [
+          0.551969,
+          0.953035
+        ]
+      },
+      {
+        "category": "Street Lighting & Signals",
+        "items": 14,
+        "predicted": 29,
+        "correct": 14,
+        "recall": 1.0,
+        "recall_wilson95": [
+          0.784689,
+          1.0
+        ],
+        "precision": 0.482759,
+        "precision_wilson95": [
+          0.313861,
+          0.65569
+        ]
+      },
+      {
+        "category": "Waste & Sanitation",
+        "items": 15,
+        "predicted": 7,
+        "correct": 5,
+        "recall": 0.333333,
+        "recall_wilson95": [
+          0.151763,
+          0.582865
+        ],
+        "precision": 0.714286,
+        "precision_wilson95": [
+          0.358934,
+          0.917781
+        ]
+      },
+      {
+        "category": "Water & Sewer",
+        "items": 15,
+        "predicted": 8,
+        "correct": 8,
+        "recall": 0.533333,
+        "recall_wilson95": [
+          0.30117,
+          0.751905
+        ],
+        "precision": 1.0,
+        "precision_wilson95": [
+          0.675592,
+          1.0
+        ]
+      }
+    ],
+    "at_threshold": {
+      "threshold": 0.65,
+      "n": 149,
+      "routed": 116,
+      "routed_share": 0.778523,
+      "routed_share_wilson95": [
+        0.705322,
+        0.837725
+      ],
+      "routed_correct": 82,
+      "routed_accuracy": 0.706897,
+      "routed_accuracy_wilson95": [
+        0.6185,
+        0.782029
+      ],
+      "routed_wrong": 34,
+      "referred": 33,
+      "referred_right": 10,
+      "referred_wrong": 23
+    },
+    "reliability": [
+      {
+        "band": "0.00-0.50",
+        "items": 16,
+        "mean_confidence": 0.409974,
+        "accuracy": 0.25,
+        "correct": 4,
+        "accuracy_wilson95": [
+          0.101821,
+          0.494983
+        ]
+      },
+      {
+        "band": "0.50-0.65",
+        "items": 17,
+        "mean_confidence": 0.574139,
+        "accuracy": 0.352941,
+        "correct": 6,
+        "accuracy_wilson95": [
+          0.173097,
+          0.586996
+        ]
+      },
+      {
+        "band": "0.65-0.80",
+        "items": 21,
+        "mean_confidence": 0.717337,
+        "accuracy": 0.666667,
+        "correct": 14,
+        "accuracy_wilson95": [
+          0.453735,
+          0.828052
+        ]
+      },
+      {
+        "band": "0.80-0.90",
+        "items": 13,
+        "mean_confidence": 0.868481,
+        "accuracy": 0.384615,
+        "correct": 5,
+        "accuracy_wilson95": [
+          0.177097,
+          0.644771
+        ]
+      },
+      {
+        "band": "0.90-1.00",
+        "items": 82,
+        "mean_confidence": 0.984428,
+        "accuracy": 0.768293,
+        "correct": 63,
+        "accuracy_wilson95": [
+          0.666227,
+          0.846345
+        ]
+      }
+    ],
+    "out_of_scope": {
+      "n": 9,
+      "referred": 2,
+      "referred_share": 0.222222,
+      "referred_share_wilson95": [
+        0.063225,
+        0.547411
+      ],
+      "routed_to": {
+        "Building Maintenance": 2,
+        "Parks & Grounds": 2,
+        "Noise & Disturbance": 1,
+        "Public Health & Pests": 1,
+        "Road Infrastructure": 1
+      },
+      "top_category_counts": {
+        "Building Maintenance": 2,
+        "Parks & Grounds": 2,
+        "Waste & Sanitation": 1,
+        "Noise & Disturbance": 1,
+        "Public Health & Pests": 1,
+        "Street Lighting & Signals": 1,
+        "Road Infrastructure": 1
+      }
+    },
+    "top_confusions": [
+      {
+        "actual": "Noise & Disturbance",
+        "predicted": "Building Maintenance",
+        "count": 5,
+        "pct_of_actual_class": 33.3
+      },
+      {
+        "actual": "Water & Sewer",
+        "predicted": "Building Maintenance",
+        "count": 4,
+        "pct_of_actual_class": 26.7
+      },
+      {
+        "actual": "Waste & Sanitation",
+        "predicted": "Public Health & Pests",
+        "count": 4,
+        "pct_of_actual_class": 26.7
+      },
+      {
+        "actual": "Noise & Disturbance",
+        "predicted": "Street Lighting & Signals",
+        "count": 3,
+        "pct_of_actual_class": 20.0
+      },
+      {
+        "actual": "Graffiti & Vandalism",
+        "predicted": "Street Lighting & Signals",
+        "count": 3,
+        "pct_of_actual_class": 20.0
+      },
+      {
+        "actual": "Graffiti & Vandalism",
+        "predicted": "Building Maintenance",
+        "count": 3,
+        "pct_of_actual_class": 20.0
+      },
+      {
+        "actual": "Building Maintenance",
+        "predicted": "Public Health & Pests",
+        "count": 3,
+        "pct_of_actual_class": 20.0
+      },
+      {
+        "actual": "Waste & Sanitation",
+        "predicted": "Building Maintenance",
+        "count": 3,
+        "pct_of_actual_class": 20.0
+      },
+      {
+        "actual": "Water & Sewer",
+        "predicted": "Street Lighting & Signals",
+        "count": 3,
+        "pct_of_actual_class": 20.0
+      },
+      {
+        "actual": "Waste & Sanitation",
+        "predicted": "Noise & Disturbance",
+        "count": 2,
+        "pct_of_actual_class": 13.3
+      }
+    ],
+    "by_style": [
+      {
+        "style": "short",
+        "items": 50,
+        "correct": 28,
+        "accuracy": 0.56,
+        "accuracy_wilson95": [
+          0.42306,
+          0.688378
+        ]
+      },
+      {
+        "style": "medium",
+        "items": 49,
+        "correct": 36,
+        "accuracy": 0.734694,
+        "accuracy_wilson95": [
+          0.597377,
+          0.837887
+        ]
+      },
+      {
+        "style": "long",
+        "items": 50,
+        "correct": 28,
+        "accuracy": 0.56,
+        "accuracy_wilson95": [
+          0.42306,
+          0.688378
+        ]
+      }
+    ],
+    "vocabulary": {
+      "mean_oov_share_in_scope": 0.564386,
+      "mean_oov_share_out_of_scope": 0.592009,
+      "items_with_no_active_feature": 7,
+      "ids_with_no_active_feature": [
+        "NLB1-079",
+        "NLB1-103",
+        "NLB1-139",
+        "NLB1-211",
+        "NLB1-277",
+        "NLB1-284",
+        "NLB1-285"
+      ],
+      "items_with_any_oov_word": 155,
+      "most_common_oov_words": [
+        [
+          "night",
+          25
+        ],
+        [
+          "block",
+          20
+        ],
+        [
+          "people",
+          13
+        ],
+        [
+          "cars",
+          12
+        ],
+        [
+          "morning",
+          12
+        ],
+        [
+          "like",
+          11
+        ],
+        [
+          "corner",
+          11
+        ],
+        [
+          "big",
+          10
+        ],
+        [
+          "week",
+          10
+        ],
+        [
+          "near",
+          9
+        ],
+        [
+          "keeps",
+          8
+        ],
+        [
+          "storm",
+          7
+        ],
+        [
+          "days",
+          7
+        ],
+        [
+          "windows",
+          7
+        ],
+        [
+          "kids",
+          7
+        ],
+        [
+          "road",
+          7
+        ],
+        [
+          "old",
+          6
+        ],
+        [
+          "bags",
+          6
+        ],
+        [
+          "walk",
+          6
+        ],
+        [
+          "coming",
+          5
+        ],
+        [
+          "hit",
+          5
+        ],
+        [
+          "come",
+          5
+        ],
+        [
+          "black",
+          5
+        ],
+        [
+          "right",
+          5
+        ],
+        [
+          "just",
+          5
+        ]
+      ]
+    }
+  },
+  "split_b_reference": {
+    "accuracy": 0.7232,
+    "routed_share": 0.8707,
+    "routed_accuracy": 0.8072
+  },
+  "split_b_note": "Split B scores held-out NYC 311 picklist text (descriptor + descriptor_2 + location_type) whose descriptors were never seen in training; this benchmark scores hand-written resident sentences. The text, the size (59,016 rows in 88 descriptor groups versus about 150 items) and the label source differ, so the comparison is only indicative. The split-B accuracy is the uncalibrated Linear SVM's (model_comparison.csv); the routing figures are the calibrated split-B model's at 0.65 (confidence_threshold_curve.csv)."
+}
