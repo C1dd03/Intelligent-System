@@ -2,114 +2,127 @@
   The complaint screen: the complaint as typed, its location, the model's suggestion, and the office's decision
   (approve, forward to another office, or reject). Only a reviewer or department admin of the office the complaint is with now
   decides; the super administrator views everything read-only.
+  From 960px the decision sits in a sticky column beside the complaint, so both are on screen together. The DOM order
+  (complaint, decision, reviews) is the keyboard order at every width.
 -->
 <template>
-  <div>
-    <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-4">
-      <h1 class="text-h5">Review complaint</h1>
-      <v-btn variant="text" to="/review" :prepend-icon="mdiArrowLeft">Back to queue</v-btn>
+  <div class="review-module">
+    <div class="review-page-head">
+      <h1 class="review-title">Review complaint</h1>
+      <v-btn variant="text" :to="back.to" :prepend-icon="mdiArrowLeft" data-testid="back-link">{{ back.label }}</v-btn>
     </div>
 
     <ApiErrorAlert :error="loadError" />
     <v-progress-linear v-if="loading" indeterminate class="mb-4" aria-label="Loading" />
 
-    <template v-if="record">
-      <v-card variant="outlined" class="mb-4">
-        <v-card-title class="text-subtitle-1">Complaint</v-card-title>
-        <v-card-text>
-          <p class="pre-wrap mb-3" data-testid="raw-text">{{ record.complaint.raw_text }}</p>
-          <p class="text-caption text-medium-emphasis mb-0">
-            Channel {{ record.complaint.channel }} · submitted <LocalTime :iso="record.complaint.submitted_at_utc" /> · reference
-            <span class="mono">{{ record.complaint.complaint_id }}</span>
-            <v-chip v-if="record.blind" size="x-small" color="info" variant="tonal" class="ml-1" data-testid="blind-chip">Blind labelling</v-chip>
-          </p>
-        </v-card-text>
-      </v-card>
+    <div v-if="record" class="review-screen">
+      <div class="review-screen__main">
+        <section class="review-panel" aria-labelledby="complaint-heading">
+          <div class="review-panel__head">
+            <h2 id="complaint-heading" class="review-section-title">Complaint</h2>
+            <v-chip v-if="record.blind" size="small" color="primary" variant="tonal" data-testid="blind-chip">Blind labelling</v-chip>
+          </div>
+          <p class="pre-wrap review-text" data-testid="raw-text">{{ record.complaint.raw_text }}</p>
+          <dl class="review-details">
+            <dt>Reference</dt>
+            <dd class="mono">{{ record.complaint.complaint_id }}</dd>
+            <dt>Submitted</dt>
+            <dd><LocalTime :iso="record.complaint.submitted_at_utc" /></dd>
+            <dt>Channel</dt>
+            <dd>{{ record.complaint.channel }}</dd>
+          </dl>
+        </section>
 
-      <LocationDetails :location="record.complaint.location" />
-
-      <SuggestionPanel :prediction="record.prediction" :withheld="record.prediction_withheld" />
-
-      <v-alert v-if="!record.prediction && !record.prediction_withheld" type="warning" variant="tonal" class="mb-4">
-        <div class="d-flex flex-wrap align-center ga-2 justify-space-between">
-          <span>This complaint has no stored prediction. You can retry the classification; the complaint itself is saved.</span>
-          <v-btn color="warning" variant="flat" :loading="busy" :disabled="busy" data-testid="retry" @click="retry">Retry classification</v-btn>
-        </div>
-      </v-alert>
-      <v-alert v-if="forwardedHere" type="info" variant="tonal" class="mb-4" data-testid="forwarded-note">
-        Forwarded to <strong>{{ forwardedHere.final_department }}</strong> on <LocalTime :iso="forwardedHere.reviewed_at_utc" />.
-        <template v-if="forwardedHere.correction_note"><br>Note: {{ forwardedHere.correction_note }}</template>
-      </v-alert>
-      <v-alert v-if="rejected" type="error" variant="tonal" class="mb-4" data-testid="rejected-note">
-        <strong>Rejected</strong> by {{ rejected.final_department }} as not a valid complaint
-        (<LocalTime :iso="rejected.reviewed_at_utc" />). Reason: {{ rejected.correction_note }}
-      </v-alert>
-
-      <div v-if="isSuper" class="d-flex flex-wrap ga-2 mb-4">
-        <v-btn v-if="record.prediction_withheld" variant="outlined" :loading="busy" :disabled="busy" data-testid="reveal" @click="reveal">
-          Reveal suggestion
-        </v-btn>
-        <v-btn v-if="canAssignBlind" variant="outlined" color="info" :disabled="busy" data-testid="open-assign-blind" @click="assignOpen = true">
-          Assign to blind labelling
-        </v-btn>
+        <LocationDetails :location="record.complaint.location" />
       </div>
-      <v-alert v-if="isSuper" type="info" variant="tonal" density="compact" class="mb-4" data-testid="admin-readonly">
-        The super administrator views complaints and decisions; the reviewers and department admins decide. You can reveal a hidden suggestion, assign blind
-        labelling and set label quality or exclusions below.
-      </v-alert>
-      <v-alert v-else-if="otherOffice" type="info" variant="tonal" density="compact" class="mb-4" data-testid="not-your-queue">
-        This complaint is now with <strong>{{ currentOffice }}</strong>; only that office can decide it.
-      </v-alert>
 
-      <ApiErrorAlert :error="actionError" />
-
-      <v-card v-if="justSaved" variant="tonal" color="success" class="pa-4 mb-4" role="status" data-testid="saved">
-        <h2 class="text-h6 mb-2">{{ savedTitle }}</h2>
-        <p v-if="isBlindLabel(justSaved)" class="mb-1" data-testid="blind-outcome">
-          {{ justSaved.decision === 'confirmed' ? "Your label matched the model's suggestion." : "Your label differed from the model's suggestion." }}
-        </p>
-        <p class="mb-1"><strong>{{ reviewLabel(justSaved) }}</strong> · category: {{ justSaved.final_category ?? 'none' }} · office: {{ justSaved.final_department }}
-          <v-chip v-if="justSaved.override && (justSaved.decision === 'confirmed' || justSaved.decision === 'corrected')" size="small" color="warning" variant="flat" class="ml-2">Override</v-chip>
-        </p>
-        <v-btn color="primary" variant="flat" to="/review" class="mt-2">Back to queue</v-btn>
-      </v-card>
-
-      <template v-else-if="canDecide">
-        <v-alert v-if="decisions.length" type="warning" variant="tonal" class="mb-4" data-testid="repeat-warning">
-          <p class="mb-1">
-            <strong>This complaint already has {{ decisions.length }} {{ decisions.length === 1 ? 'decision' : 'decisions' }}.</strong>
-            The current outcome is the latest one:
-            <span data-testid="current-outcome-summary">{{ latestSummary }}</span>.
-          </p>
-          <p class="mb-0">
-            Saving another decision adds a new review record. Earlier reviews are kept unchanged in the history below, and the newest
-            review becomes the current outcome.
-          </p>
+      <div class="review-screen__side">
+        <v-alert v-if="rejected" type="error" variant="tonal" data-testid="rejected-note">
+          <strong>Rejected</strong> by {{ rejected.final_department }} as not a valid complaint
+          (<LocalTime :iso="rejected.reviewed_at_utc" />). Reason: {{ rejected.correction_note }}
         </v-alert>
-        <DecisionForm
-          class="mb-4"
-          :prediction="record.prediction"
-          :withheld="record.prediction_withheld"
-          :categories="categories"
-          :departments="departments.map((d) => d.name)"
-          :office="auth.user?.department_name ?? null"
-          :current-office="currentOffice"
+        <v-alert v-if="forwardedHere" type="info" color="primary" variant="tonal" data-testid="forwarded-note">
+          Forwarded to <strong>{{ forwardedHere.final_department }}</strong> on <LocalTime :iso="forwardedHere.reviewed_at_utc" />.
+          <template v-if="forwardedHere.correction_note"><br>Note: {{ forwardedHere.correction_note }}</template>
+        </v-alert>
+
+        <v-alert v-if="isSuper" type="info" color="primary" variant="tonal" density="compact" data-testid="admin-readonly">
+          The super administrator views complaints and decisions; the reviewers and department admins decide. You can reveal a hidden suggestion, assign blind
+          labelling and set label quality or exclusions below.
+        </v-alert>
+        <v-alert v-else-if="otherOffice" type="info" color="primary" variant="tonal" density="compact" data-testid="not-your-queue">
+          This complaint is now with <strong>{{ currentOffice }}</strong>; only that office can decide it.
+        </v-alert>
+
+        <SuggestionPanel :prediction="record.prediction" :withheld="record.prediction_withheld" />
+
+        <v-alert v-if="!record.prediction && !record.prediction_withheld" type="warning" variant="tonal">
+          <div class="review-retry">
+            <span>This complaint has no stored prediction. You can retry the classification; the complaint itself is saved.</span>
+            <v-btn color="warning" variant="flat" :loading="busy" :disabled="busy" data-testid="retry" @click="retry">Retry classification</v-btn>
+          </div>
+        </v-alert>
+
+        <div v-if="isSuper && (record.prediction_withheld || canAssignBlind)" class="review-actions-row">
+          <v-btn v-if="record.prediction_withheld" variant="outlined" :loading="busy" :disabled="busy" data-testid="reveal" @click="reveal">
+            Reveal suggestion
+          </v-btn>
+          <v-btn v-if="canAssignBlind" variant="outlined" color="primary" :disabled="busy" data-testid="open-assign-blind" @click="assignOpen = true">
+            Assign to blind labelling
+          </v-btn>
+        </div>
+
+        <ApiErrorAlert :error="actionError" />
+
+        <section v-if="justSaved" class="review-panel review-panel--saved" role="status" data-testid="saved">
+          <h2 ref="savedHeading" class="review-section-title" tabindex="-1">{{ savedTitle }}</h2>
+          <p v-if="isBlindLabel(justSaved)" class="mb-2" data-testid="blind-outcome">
+            {{ justSaved.decision === 'confirmed' ? "Your label matched the model's suggestion." : "Your label differed from the model's suggestion." }}
+          </p>
+          <p class="mb-2"><strong>{{ reviewLabel(justSaved) }}</strong> · category: {{ justSaved.final_category ?? 'none' }} · office: {{ justSaved.final_department }}
+            <v-chip v-if="justSaved.override && (justSaved.decision === 'confirmed' || justSaved.decision === 'corrected')" size="small" color="warning" variant="flat" class="ml-2">Override</v-chip>
+          </p>
+          <v-btn color="primary" variant="flat" :to="back.to" class="mt-2">{{ back.label }}</v-btn>
+        </section>
+
+        <template v-else-if="canDecide">
+          <v-alert v-if="decisions.length" type="warning" variant="tonal" data-testid="repeat-warning">
+            <p class="mb-2">
+              <strong>This complaint already has {{ decisions.length }} {{ decisions.length === 1 ? 'decision' : 'decisions' }}.</strong>
+              The current outcome is the latest one:
+              <span data-testid="current-outcome-summary">{{ latestSummary }}</span>.
+            </p>
+            <p class="mb-0">
+              Saving another decision adds a new review record. Earlier reviews are kept unchanged in the history below, and the newest
+              review becomes the current outcome.
+            </p>
+          </v-alert>
+          <DecisionForm
+            :prediction="record.prediction"
+            :withheld="record.prediction_withheld"
+            :categories="categories"
+            :departments="departments.map((d) => d.name)"
+            :office="auth.user?.department_name ?? null"
+            :current-office="currentOffice"
+            :busy="busy"
+            :existing-reviews="decisions.length"
+            @submit="decide"
+          />
+        </template>
+      </div>
+
+      <div class="review-screen__history">
+        <ReviewHistoryList
+          :reviews="record.reviews"
+          :current-user-id="auth.user?.user_id"
+          :can-edit="isSuper"
           :busy="busy"
-          :existing-reviews="decisions.length"
-          @submit="decide"
+          @set-quality="setQuality"
+          @exclude="exclude"
         />
-      </template>
+      </div>
 
-      <ReviewHistoryList
-        :reviews="record.reviews"
-        :current-user-id="auth.user?.user_id"
-        :can-edit="isSuper"
-        :busy="busy"
-        @set-quality="setQuality"
-        @exclude="exclude"
-      />
-
-      <v-dialog v-model="assignOpen" max-width="480">
+      <v-dialog v-model="assignOpen" max-width="480" content-class="review-module">
         <v-card>
           <v-card-title>Assign to blind labelling?</v-card-title>
           <v-card-text>
@@ -119,16 +132,17 @@
           <v-card-actions>
             <v-spacer />
             <v-btn variant="text" @click="assignOpen = false">Cancel</v-btn>
-            <v-btn color="info" variant="flat" :disabled="busy" data-testid="send-assign-blind" @click="assignBlind">Assign</v-btn>
+            <v-btn color="primary" variant="flat" :disabled="busy" data-testid="send-assign-blind" @click="assignBlind">Assign</v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
-    </template>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { mdiArrowLeft } from '@mdi/js';
+import '~/assets/styles/review-module.css';
 
 import type { ComplaintRecord, LabelQuality, ReviewRecord, ReviewRequest } from '~/types';
 import { isApiError, type ApiError } from '~/utils/errors';
@@ -150,6 +164,16 @@ const loadError = ref<ApiError | null>(null);
 const actionError = ref<ApiError | null>(null);
 const justSaved = ref<ReviewRecord | null>(null);
 const assignOpen = ref(false);
+const savedHeading = ref<HTMLElement | null>(null);
+const back = computed(() => (route.query.from === 'history' ? { to: '/history', label: 'Back to history' } : { to: '/review', label: 'Back to queue' }));
+
+// saving closes the dialog and removes the form that had focus: move it to the result
+watch(justSaved, (saved) => {
+  if (!saved) return;
+  savedHeading.value?.focus({ preventScroll: true });
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  savedHeading.value?.scrollIntoView?.({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+}, { flush: 'post' });
 
 // the super administrator views; office staff (reviewers, department admins) decide
 const isSuper = computed(() => isSuperadmin(auth.role));

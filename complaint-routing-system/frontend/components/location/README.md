@@ -11,7 +11,7 @@
   when a map is first shown, as its own chunk; the pin is an inline SVG (no
   image files).
 - `LocationDetails.vue` — the staff view of a submitted location: read-only
-  map, how it was given, the confirmed address (not verified), coordinates,
-  device accuracy for GPS, and a link to open the point in OpenStreetMap.
+  map, the confirmed address (not verified), how it was given, device accuracy
+  for GPS, coordinates, and a link to open the point in OpenStreetMap.
 
 The tests replace Leaflet with `tests/leaflet-fake.ts`; no test loads tiles.

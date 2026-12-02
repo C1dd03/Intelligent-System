@@ -2,59 +2,60 @@
   Every review of a complaint, oldest first, as stored; the latest is marked
   as the current outcome. Blind labels are shown as such, never as
   "Confirmed". A forward shows the office it went to, a rejection its reason.
+  Notes and titles wrap and are always shown in full.
   The super administrator also gets the data-quality controls (label quality,
   and a one-way exclusion with a required reason); everyone sees their state.
 -->
 <template>
-  <v-card variant="outlined" data-testid="review-history">
-    <v-card-title class="text-subtitle-1">Reviews ({{ reviews.length }})</v-card-title>
-    <v-card-text v-if="!reviews.length" class="text-medium-emphasis">No review yet.</v-card-text>
-    <v-list v-else density="compact" lines="three">
-      <v-list-item v-for="(r, i) in reviews" :key="r.review_id" :data-testid="`review-${r.review_id}`">
-        <template #prepend>
-          <v-chip size="small" :color="chipColor(r)" variant="flat" class="mr-2" data-testid="review-label">{{ reviewLabel(r) }}</v-chip>
-        </template>
-        <v-list-item-title>
-          <template v-if="r.decision === 'forwarded'">Sent to {{ r.final_department }}</template>
-          <template v-else-if="r.decision === 'rejected'">Not a valid complaint ({{ r.final_department }})</template>
-          <template v-else>{{ r.final_category ?? 'No category' }} → {{ r.final_department }}</template>
-          <v-chip v-if="r.override && (r.decision === 'confirmed' || r.decision === 'corrected')" size="x-small" color="warning" variant="outlined" class="ml-1">Override</v-chip>
-          <v-chip v-if="i === reviews.length - 1" size="x-small" color="primary" variant="outlined" class="ml-1" data-testid="current-outcome">Current outcome</v-chip>
-        </v-list-item-title>
-        <v-list-item-subtitle>
+  <section class="review-panel" aria-labelledby="reviews-heading" data-testid="review-history">
+    <h2 id="reviews-heading" class="review-section-title">Reviews ({{ reviews.length }})</h2>
+    <p v-if="!reviews.length" class="review-quiet">No review yet.</p>
+    <ol v-else class="review-route">
+      <li v-for="(r, i) in reviews" :key="r.review_id" class="review-route__item" :data-testid="`review-${r.review_id}`">
+        <div class="review-route__head">
+          <v-chip size="small" :color="chipColor(r)" variant="flat" data-testid="review-label">{{ reviewLabel(r) }}</v-chip>
+          <span>
+            <template v-if="r.decision === 'forwarded'">Sent to {{ r.final_department }}</template>
+            <template v-else-if="r.decision === 'rejected'">Not a valid complaint ({{ r.final_department }})</template>
+            <template v-else>{{ r.final_category ?? 'No category' }} → {{ r.final_department }}</template>
+          </span>
+          <v-chip v-if="r.override && (r.decision === 'confirmed' || r.decision === 'corrected')" size="small" color="warning" variant="outlined">Override</v-chip>
+          <v-chip v-if="i === reviews.length - 1" size="small" color="primary" variant="outlined" data-testid="current-outcome">Current outcome</v-chip>
+        </div>
+        <p class="review-quiet mt-2">
           <LocalTime :iso="r.reviewed_at_utc" /> · by <span :title="r.reviewer_id">{{ reviewerLabel(r.reviewer_id, currentUserId) }}</span>
-          <span v-if="r.correction_note"> · “{{ r.correction_note }}”</span>
-        </v-list-item-subtitle>
-        <div class="d-flex flex-wrap align-center ga-2 mt-1">
-          <v-chip size="x-small" variant="tonal" data-testid="label-quality-chip">{{ labelQualityLabel(r.label_quality) }}</v-chip>
-          <v-chip v-if="r.excluded" size="x-small" color="error" variant="flat" data-testid="excluded-chip">Excluded: {{ r.exclusion_reason }}</v-chip>
+        </p>
+        <p v-if="r.correction_note" class="review-route__note" data-testid="review-note"><strong>{{ r.decision === 'rejected' ? 'Reason:' : 'Note:' }}</strong> {{ r.correction_note }}</p>
+        <div class="review-route__meta">
+          <v-chip size="small" variant="tonal" data-testid="label-quality-chip">{{ labelQualityLabel(r.label_quality) }}</v-chip>
+          <v-chip v-if="r.excluded" size="small" color="error" variant="flat" data-testid="excluded-chip">Excluded: {{ r.exclusion_reason }}</v-chip>
           <template v-if="canEdit">
             <v-select
+              class="review-route__quality"
               :model-value="r.label_quality"
               :items="LABEL_QUALITIES"
               item-title="title"
               item-value="value"
               label="Label quality"
-              density="compact"
               hide-details
-              style="max-width: 320px"
+              :menu-props="{ contentClass: 'review-module' }"
               :disabled="busy"
               :data-testid="`label-quality-${r.review_id}`"
               @update:model-value="(q: LabelQuality) => q !== r.label_quality && emit('setQuality', r.review_id, q)"
             />
-            <v-btn v-if="!r.excluded" size="small" variant="text" color="error" :disabled="busy" :data-testid="`open-exclude-${r.review_id}`" @click="openExclude(r)">
+            <v-btn v-if="!r.excluded" variant="text" color="error" :disabled="busy" :data-testid="`open-exclude-${r.review_id}`" @click="openExclude(r)">
               Exclude from datasets
             </v-btn>
           </template>
         </div>
-      </v-list-item>
-    </v-list>
+      </li>
+    </ol>
 
-    <v-dialog v-model="excludeOpen" max-width="480">
+    <v-dialog v-model="excludeOpen" max-width="480" content-class="review-module">
       <v-card v-if="excluding">
         <v-card-title>Exclude this review from datasets</v-card-title>
         <v-card-text>
-          <v-alert type="warning" variant="tonal" density="compact" class="mb-3" data-testid="exclude-warning">Exclusion cannot be undone.</v-alert>
+          <v-alert type="warning" variant="tonal" density="compact" class="mb-4" data-testid="exclude-warning">Exclusion cannot be undone.</v-alert>
           <v-textarea
             v-model="reason"
             label="Reason (required)"
@@ -74,7 +75,7 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-  </v-card>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -87,8 +88,8 @@ withDefaults(defineProps<{ reviews: ReviewRecord[]; currentUserId: string | null
 const emit = defineEmits<{ setQuality: [reviewId: string, quality: LabelQuality]; exclude: [reviewId: string, reason: string] }>();
 
 const chipColor = (r: ReviewRecord): string => {
-  if (!r.suggestion_shown) return 'info';
-  return ({ confirmed: 'success', corrected: 'primary', referred: 'secondary', forwarded: 'info', rejected: 'error' } as Record<string, string>)[r.decision] ?? 'default';
+  if (!r.suggestion_shown) return 'primary';
+  return ({ confirmed: 'success', corrected: 'primary', referred: 'secondary', forwarded: 'primary', rejected: 'error' } as Record<string, string>)[r.decision] ?? 'default';
 };
 
 const excludeOpen = ref(false);

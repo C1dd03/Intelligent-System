@@ -1,0 +1,664 @@
+/*
+  The review module (queue, complaint screen, History, their dialogs and menus).
+  Every selector starts with .review-module; every colour is a theme variable.
+  Vuetify's defaults are measured against 4.5:1 (text) and 3:1 (boundaries) in
+  both themes; the fixes are at the end of this file.
+*/
+.review-module {
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ---- type */
+.review-module .review-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.review-module .review-section-title {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.review-module .review-section-title:focus,
+.review-module .review-section-title:focus-visible {
+  outline: none;
+}
+
+.review-module .review-lead {
+  margin: 0;
+}
+
+.review-module .review-quiet {
+  margin: 0;
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 0.875rem;
+}
+
+.review-module .mono {
+  font-size: 0.875rem;
+}
+
+.review-module .review-link {
+  color: rgb(var(--v-theme-primary));
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.review-module .review-link:focus-visible {
+  outline: 3px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.review-module .review-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* ---- panels */
+.review-module .review-panel {
+  padding: 24px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 8px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.review-module .review-panel--saved {
+  border-left: 3px solid rgb(var(--v-theme-success));
+}
+
+.review-module .review-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.review-module .review-panel__head .review-section-title {
+  margin: 0;
+}
+
+.review-module .review-text {
+  margin: 0 0 16px;
+  font-size: 1rem;
+}
+
+.review-module .review-details {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.review-module .review-details dt {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 0.875rem;
+}
+
+.review-module .review-details dd {
+  margin: 0;
+}
+
+.review-module .review-details .review-details__strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.review-module .review-details .review-details__quiet {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 0.875rem;
+}
+
+.review-module .review-panel__head + .review-details,
+.review-module .review-section-title + .review-details {
+  margin-top: 8px;
+}
+
+/* ---- the queue and History */
+.review-module .review-count {
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+
+.review-module .review-filter {
+  margin-bottom: 16px;
+}
+
+.review-module .review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.review-module .review-filters__select {
+  flex: 0 1 240px;
+  min-width: 200px;
+}
+
+.review-module .review-filters__check {
+  flex: 0 0 auto;
+}
+
+.review-module .review-table-wrap {
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 8px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.review-module .review-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.review-module .review-table th {
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.review-module .review-table td {
+  padding: 16px;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  vertical-align: top;
+}
+
+.review-module .review-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.review-module .review-table__row {
+  cursor: pointer;
+}
+
+.review-module .review-table__row:hover {
+  background: rgba(var(--v-theme-on-surface), 0.04);
+}
+
+.review-module .review-table__sub {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 0.875rem;
+}
+
+.review-module .review-table__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* the queue: four columns; the complaint cell also holds the submitted time, the reference and the location */
+.review-module .review-table--queue th:nth-child(1) { width: 40%; }
+.review-module .review-table--queue th:nth-child(2) { width: 22%; }
+.review-module .review-table--queue th:nth-child(3) { width: 20%; }
+.review-module .review-table--queue th:nth-child(4) { width: 18%; }
+
+/* History: four columns; the decision cell also holds the decided time, the reviewer and the label quality */
+.review-module .review-table--history th:nth-child(1) { width: 34%; }
+.review-module .review-table--history th:nth-child(2) { width: 22%; }
+.review-module .review-table--history th:nth-child(3) { width: 24%; }
+.review-module .review-table--history th:nth-child(4) { width: 20%; }
+
+.review-module .review-caption {
+  margin: 8px 0 0;
+}
+
+/* below 960px each row is a stacked block; the roles in the markup keep the table semantics */
+@media (max-width: 959.98px) {
+  .review-module .review-table,
+  .review-module .review-table tbody,
+  .review-module .review-table tr,
+  .review-module .review-table td {
+    display: block;
+  }
+
+  .review-module .review-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .review-module .review-table tr {
+    padding: 16px;
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  }
+
+  .review-module .review-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .review-module .review-table td,
+  .review-module .review-table tbody tr:last-child td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .review-module .review-table td + td {
+    margin-top: 8px;
+  }
+
+  .review-module .review-table td[data-label] {
+    position: relative;
+    padding-left: 112px;
+  }
+
+  .review-module .review-table td[data-label]::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 104px;
+    color: rgba(var(--v-theme-on-surface), 0.72);
+    content: attr(data-label);
+    font-size: 0.875rem;
+  }
+
+  /* History only: a narrower label column, so an office name fits on one line at 390px */
+  .review-module .review-table--history td[data-label] {
+    padding-left: 88px;
+  }
+
+  .review-module .review-table--history td[data-label]::before {
+    width: 80px;
+  }
+
+  /* the queue: the same narrower label column */
+  .review-module .review-table--queue td[data-label] {
+    padding-left: 88px;
+  }
+
+  .review-module .review-table--queue td[data-label]::before {
+    width: 80px;
+  }
+}
+
+/* ---- the complaint screen: complaint, then decision, then reviews */
+.review-module .review-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.review-module .review-screen__main,
+.review-module .review-screen__side,
+.review-module .review-screen__history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ApiErrorAlert carries its own margin; the column's gap already spaces it */
+.review-module .review-screen__side > .v-alert.mb-4 {
+  margin-bottom: 0 !important;
+}
+
+.review-module .review-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.review-module .review-retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (min-width: 960px) {
+  .review-module .review-screen {
+    grid-template-areas:
+      "main side"
+      "history side";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 16px 24px;
+  }
+
+  .review-module .review-screen__main {
+    grid-area: main;
+  }
+
+  .review-module .review-screen__history {
+    grid-area: history;
+  }
+
+  /* the padding leaves room for focus outlines; the negative margin keeps the column aligned */
+  .review-module .review-screen__side {
+    position: sticky;
+    top: calc(var(--v-layout-top, 56px) + 16px);
+    grid-area: side;
+    align-self: start;
+    max-height: calc(100vh - var(--v-layout-top, 56px) - 32px);
+    margin: -8px;
+    padding: 8px;
+    overflow-y: auto;
+  }
+}
+
+/* ---- the decision form */
+.review-module .decision-options .v-input__control > .v-label {
+  margin-inline-start: 0;
+  margin-bottom: 8px;
+  opacity: 1;
+}
+
+.review-module .decision-options .v-selection-control-group {
+  gap: 8px;
+}
+
+/* one pixel of padding gives way to the thicker border, so the row's content does not move */
+.review-module .decision-options .v-radio {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 48px;
+  padding: 1px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.5);
+  border-radius: 8px;
+}
+
+.review-module .decision-options .v-radio .v-label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  padding: 8px 16px 8px 0;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.review-module .decision-options .v-radio:hover:not(.v-selection-control--disabled) {
+  background: rgba(var(--v-theme-on-surface), 0.04);
+}
+
+.review-module .decision-options .v-radio.v-selection-control--dirty {
+  padding: 0;
+  border: 2px solid rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.12);
+}
+
+.review-module .decision-options .v-radio.v-selection-control--disabled {
+  border-style: dashed;
+  opacity: 1;
+}
+
+.review-module .decision-options .v-radio.v-selection-control--disabled .v-label {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+}
+
+.review-module .decision-field {
+  margin-top: 16px;
+}
+
+.review-module .decision-result {
+  margin: 16px 0;
+  padding: 8px 16px;
+  border-left: 3px solid rgb(var(--v-theme-primary));
+}
+
+.review-module .decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+
+.review-module .decision-actions .v-btn {
+  min-height: 48px;
+}
+
+/* ---- the reviews, drawn as a route */
+.review-module .review-route {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-module .review-route__item {
+  position: relative;
+  padding: 0 0 24px 24px;
+}
+
+.review-module .review-route__item:last-child {
+  padding-bottom: 0;
+}
+
+.review-module .review-route__item::before {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+  opacity: 0.8;
+}
+
+.review-module .review-route__item:not(:last-child)::after {
+  position: absolute;
+  top: 18px;
+  bottom: -10px;
+  left: 3px;
+  width: 2px;
+  background: currentColor;
+  content: '';
+  opacity: 0.4;
+}
+
+.review-module .review-route__head,
+.review-module .review-route__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-module .review-route__meta {
+  margin-top: 8px;
+}
+
+.review-module .review-route__note {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+
+.review-module .review-route__quality {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+
+/* ---- Vuetify's defaults */
+.review-module .v-btn {
+  min-height: 44px;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-indent: 0;
+  text-transform: none;
+}
+
+/* .v-btn sets outline: none, so the global :focus-visible rule never reaches a button */
+.review-module .v-btn:focus-visible {
+  outline: 3px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+/* the outline shows the focus; the overlay would take the text below 4.5:1 */
+.review-module .v-btn:focus-visible > .v-btn__overlay {
+  opacity: 0;
+}
+
+/* the tab bar clips anything outside it */
+.review-module .v-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+/*
+  Vuetify's on-* colour is white on every one of these, about 2.5:1 on the dark
+  theme's light primary. The surface colour is white in light and near black in
+  dark. !important: the bg-* classes set their colours with !important.
+*/
+.review-module .bg-primary:not(.v-btn--disabled),
+.review-module .bg-secondary:not(.v-btn--disabled),
+.review-module .bg-error:not(.v-btn--disabled),
+.review-module .bg-warning:not(.v-btn--disabled),
+.review-module .bg-success:not(.v-btn--disabled) {
+  color: rgb(var(--v-theme-surface)) !important;
+}
+
+.review-module .v-btn--disabled {
+  color: rgba(var(--v-theme-on-surface), 0.72) !important;
+  opacity: 1;
+}
+
+.review-module .v-btn--disabled > .v-btn__overlay {
+  opacity: 0;
+}
+
+.review-module .v-btn--disabled.v-btn--variant-flat {
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.5);
+  background-color: rgba(var(--v-theme-on-surface), 0.12) !important;
+}
+
+.review-module .v-alert--variant-tonal .v-alert__content {
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.review-module .v-field:not(.v-field--focused, .v-field--error) .v-label.v-field-label {
+  opacity: 0.8;
+}
+
+.review-module .v-label.v-field-label--floating {
+  --v-field-label-scale: 0.875em;
+}
+
+.review-module .v-field:not(:hover, .v-field--focused, .v-field--error) .v-field__outline {
+  --v-field-border-opacity: 0.6;
+}
+
+.review-module .v-input__details {
+  font-size: 0.875rem;
+  letter-spacing: normal;
+}
+
+.review-module .v-messages {
+  font-size: 0.875rem;
+  opacity: 1;
+}
+
+.review-module .v-messages__message {
+  line-height: 1.25;
+}
+
+.review-module .v-counter {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 0.875rem;
+}
+
+.review-module .v-select .v-select__selection-text {
+  white-space: normal;
+}
+
+.review-module .v-selection-control__input > .v-icon {
+  opacity: 1;
+}
+
+.review-module .v-selection-control--focus-visible {
+  border-radius: 8px;
+  outline: 3px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.review-module .v-chip.v-chip--size-small {
+  height: auto;
+  min-height: 28px;
+  padding-block: 2px;
+  font-size: 0.875rem;
+  white-space: normal;
+}
+
+.review-module .v-card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  white-space: normal;
+}
+
+.review-module .v-card-text {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.review-module .v-list-item {
+  min-height: 48px;
+}
+
+.review-module .v-list-item:focus-visible {
+  outline: 3px solid rgb(var(--v-theme-primary));
+  outline-offset: -3px;
+}
+
+.review-module .v-list-item-title {
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+/* the map's own controls: Leaflet's text is 12px in another font and its zoom buttons 26px */
+.review-module .leaflet-container {
+  font-family: inherit;
+}
+
+.review-module .leaflet-control-attribution {
+  font-size: 0.875rem;
+}
+
+.review-module .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+
+@media (max-width: 599.98px) {
+  .review-module .review-panel {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .review-module .review-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .review-module .review-details dd {
+    margin-bottom: 8px;
+  }
+}

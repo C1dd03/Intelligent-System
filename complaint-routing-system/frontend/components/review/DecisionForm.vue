@@ -15,86 +15,91 @@
   buttons stay disabled from the click until the parent's save has finished.
 -->
 <template>
-  <v-card variant="outlined" data-testid="decision-form">
-    <v-card-title class="text-subtitle-1">Your decision</v-card-title>
-    <v-card-text>
-      <v-radio-group v-model="action" label="What should happen with this complaint?" hide-details class="mb-3">
-        <v-radio :value="approveValue" :disabled="!ownCategories.length" :data-testid="`radio-${approveValue}`">
-          <template #label>
-            <span>{{ withheld ? 'Approve: choose the category yourself' : `Approve: it is for ${office ?? 'this office'}` }}</span>
-          </template>
-        </v-radio>
-        <v-radio value="forwarded" label="Forward to another office" data-testid="radio-forwarded" />
-        <v-radio value="rejected" label="Reject: not a valid complaint (false, a joke, spam)" data-testid="radio-rejected" />
-      </v-radio-group>
-      <p v-if="!ownCategories.length" class="text-caption text-medium-emphasis mb-3" data-testid="no-own-categories">
-        No category belongs to {{ office }}: forward the complaint to the office it belongs to, or reject it.
-      </p>
+  <section class="review-panel" aria-labelledby="decision-heading" data-testid="decision-form">
+    <h2 id="decision-heading" class="review-section-title">Your decision</h2>
+    <p v-if="!ownCategories.length" class="review-quiet mb-2" data-testid="no-own-categories">
+      No category belongs to {{ office }}: forward the complaint to the office it belongs to, or reject it.
+    </p>
+    <v-radio-group v-model="action" label="What should happen with this complaint?" hide-details class="decision-options">
+      <v-radio :value="approveValue" :disabled="!ownCategories.length" :data-testid="`radio-${approveValue}`">
+        <template #label>
+          <span>{{ withheld ? 'Approve: choose the category yourself' : `Approve: it is for ${office ?? 'this office'}` }}</span>
+        </template>
+      </v-radio>
+      <v-radio value="forwarded" label="Forward to another office" data-testid="radio-forwarded" />
+      <v-radio value="rejected" label="Reject: not a valid complaint (false, a joke, spam)" data-testid="radio-rejected" />
+    </v-radio-group>
 
-      <v-select
-        v-if="action === approveValue"
-        v-model="category"
-        :items="ownCategories"
-        label="Category"
-        :hint="withheld ? BLIND_HINT : categoryHint"
-        persistent-hint
-        data-testid="category-select"
-      />
-      <v-select
-        v-if="action === 'forwarded'"
-        v-model="target"
-        :items="forwardTargets"
-        label="Office to send it to"
-        hint="That office decides the category when it approves the complaint."
-        persistent-hint
-        data-testid="office-select"
-      />
+    <v-select
+      v-if="action === approveValue"
+      v-model="category"
+      class="decision-field"
+      :items="ownCategories"
+      label="Category"
+      :hint="withheld ? BLIND_HINT : categoryHint"
+      persistent-hint
+      :menu-props="{ contentClass: 'review-module' }"
+      data-testid="category-select"
+    />
+    <v-select
+      v-if="action === 'forwarded'"
+      v-model="target"
+      class="decision-field"
+      :items="forwardTargets"
+      label="Office to send it to"
+      hint="That office decides the category when it approves the complaint."
+      persistent-hint
+      :menu-props="{ contentClass: 'review-module' }"
+      data-testid="office-select"
+    />
 
-      <p v-if="outcome" class="mb-3 mt-3" data-testid="will-go-to">
-        <strong>Result:</strong> {{ outcome }}
-      </p>
+    <p v-if="outcome" class="decision-result" data-testid="will-go-to">
+      <strong>Result:</strong> {{ outcome }}
+    </p>
 
-      <v-textarea
-        v-model="note"
-        :label="noteLabel"
-        rows="2"
-        auto-grow
-        counter="1000"
-        maxlength="1000"
-        :error-messages="action === 'rejected' && noteTouched && !note.trim() ? ['A reason is required to reject a complaint.'] : []"
-        data-testid="note"
-        @blur="noteTouched = true"
-      />
+    <v-textarea
+      v-if="action"
+      v-model="note"
+      class="decision-field"
+      :label="noteLabel"
+      rows="2"
+      auto-grow
+      counter="1000"
+      maxlength="1000"
+      :error-messages="action === 'rejected' && noteTouched && !note.trim() ? ['A reason is required to reject a complaint.'] : []"
+      data-testid="note"
+      @blur="noteTouched = true"
+    />
 
-      <div class="d-flex flex-wrap ga-2">
-        <v-btn color="primary" variant="flat" :disabled="!canSubmit || locked" :loading="locked" data-testid="open-confirm" @click="dialog = true">
-          {{ buttonLabel }}
-        </v-btn>
-      </div>
-    </v-card-text>
+    <div class="decision-actions">
+      <p v-if="!action" class="review-quiet" data-testid="decision-help">Choose what should happen to continue.</p>
+      <v-btn :color="actionColor" variant="flat" :disabled="!canSubmit || locked" :loading="locked" data-testid="open-confirm" @click="dialog = true">
+        {{ buttonLabel }}
+      </v-btn>
+    </div>
 
-    <v-dialog v-model="dialog" max-width="520">
+    <v-dialog v-model="dialog" max-width="520" content-class="review-module">
       <v-card>
         <v-card-title>Confirm your decision</v-card-title>
         <v-card-text>
-          <v-alert v-if="existingReviews > 0" type="warning" variant="tonal" density="compact" class="mb-3" data-testid="dialog-repeat-warning">
+          <v-alert v-if="existingReviews > 0" type="warning" variant="tonal" density="compact" class="mb-4" data-testid="dialog-repeat-warning">
             This complaint already has {{ existingReviews }} {{ existingReviews === 1 ? 'review' : 'reviews' }}. Saving adds another review
             record; earlier reviews stay unchanged, and this one becomes the current outcome.
           </v-alert>
-          <p class="mb-1"><strong>Decision:</strong> {{ actionLabel }}</p>
-          <p v-if="action === approveValue" class="mb-1"><strong>Category:</strong> {{ category ?? '—' }}</p>
-          <p v-if="action === 'forwarded'" class="mb-1"><strong>To:</strong> {{ target ?? '—' }}</p>
-          <p class="mb-1"><strong>Result:</strong> {{ outcome ?? '—' }}</p>
+          <p class="mb-2"><strong>Decision:</strong> {{ actionLabel }}</p>
+          <p v-if="action === approveValue" class="mb-2"><strong>Category:</strong> {{ category ?? '—' }}</p>
+          <p v-if="action === 'forwarded'" class="mb-2"><strong>To:</strong> {{ target ?? '—' }}</p>
+          <p class="mb-2"><strong>Result:</strong> {{ outcome ?? '—' }}</p>
           <p v-if="note.trim()" class="mb-0"><strong>{{ action === 'rejected' ? 'Reason' : 'Note' }}:</strong> {{ note }}</p>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn variant="text" @click="dialog = false">Back</v-btn>
-          <v-btn color="primary" variant="flat" :disabled="locked" data-testid="send-decision" @click="send">Save</v-btn>
+          <v-btn :color="actionColor" variant="flat" :disabled="locked" data-testid="send-decision" @click="send">{{ buttonLabel }}</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
-  </v-card>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -157,8 +162,9 @@ const actionLabel = computed(() => ({
   approve: 'Approve', blind_label: 'Approve (your own category)', forwarded: 'Forward to another office', rejected: 'Reject',
 }[action.value as string] ?? '—'));
 const buttonLabel = computed(() => ({
-  forwarded: 'Forward', rejected: 'Reject complaint', blind_label: 'Save label',
-}[action.value as string] ?? 'Approve'));
+  approve: 'Approve', forwarded: 'Forward', rejected: 'Reject complaint', blind_label: 'Save label',
+}[action.value as string] ?? 'Save decision'));
+const actionColor = computed(() => (action.value === 'rejected' ? 'error' : 'primary'));
 const outcome = computed(() => {
   if ((action.value === 'approve' || action.value === 'blind_label') && category.value) {
     return `Approved for ${departmentOf(category.value) ?? props.office}, category ${category.value}.`;

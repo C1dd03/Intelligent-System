@@ -4,40 +4,36 @@
   comes from the prediction itself, and the manual-review reason is verbatim.
 -->
 <template>
-  <v-card variant="outlined" class="mb-4" data-testid="suggestion-panel">
-    <v-card-title class="text-subtitle-1 d-flex align-center ga-2">
-      <v-icon :icon="mdiRobotOutline" aria-hidden="true" />
+  <section class="review-panel" aria-labelledby="suggestion-heading" data-testid="suggestion-panel">
+    <h2 id="suggestion-heading" class="review-section-title">
+      <v-icon :icon="mdiRobotOutline" aria-hidden="true" class="mr-2" />
       Model suggestion (not yet routed)
-    </v-card-title>
-    <v-card-text v-if="withheld">
-      <v-alert type="info" variant="tonal" density="compact" data-testid="blind-notice">
-        The suggestion is hidden for blind labelling, so your label stays independent of the model. Choose the category
-        yourself below; the suggestion is shown once a decision is saved.
-      </v-alert>
-    </v-card-text>
-    <v-card-text v-else-if="!prediction">
-      <v-alert type="warning" variant="tonal" density="compact">No prediction has been stored for this complaint.</v-alert>
-    </v-card-text>
-    <v-card-text v-else>
-      <dl class="suggestion-grid">
+    </h2>
+    <v-alert v-if="withheld" type="info" color="primary" variant="tonal" density="compact" data-testid="blind-notice">
+      The suggestion is hidden for blind labelling, so your label stays independent of the model. Choose the category
+      yourself below; the suggestion is shown once a decision is saved.
+    </v-alert>
+    <v-alert v-else-if="!prediction" type="warning" variant="tonal" density="compact">No prediction has been stored for this complaint.</v-alert>
+    <template v-else>
+      <dl class="review-details">
         <dt>Suggested category</dt>
         <dd data-testid="suggested-category">{{ prediction.predicted_category ?? 'No category suggested' }}</dd>
         <dt>{{ confidence.label }}</dt>
         <dd data-testid="confidence-value">{{ confidence.value }}</dd>
-        <dt>Suggested department</dt>
+        <dt>Suggested office</dt>
         <dd data-testid="suggested-department">{{ prediction.predicted_department }}</dd>
         <dt>Manual review</dt>
         <dd>
           <template v-if="prediction.needs_manual_review">
             <v-chip color="warning" size="small" variant="flat" :prepend-icon="mdiAlertOutline" data-testid="manual-review-chip">Needs manual review</v-chip>
-            <div v-if="prediction.review_reason" class="mt-1" data-testid="review-reason">{{ prediction.review_reason }}</div>
+            <div v-if="prediction.review_reason" class="mt-2" data-testid="review-reason">{{ prediction.review_reason }}</div>
           </template>
           <span v-else data-testid="confident-text">Confident suggestion (at or above the {{ prediction.threshold_used }} threshold)</span>
         </dd>
       </dl>
-      <p class="text-caption text-medium-emphasis mt-3 mb-0" data-testid="model-version">Model {{ prediction.model_version }}</p>
-    </v-card-text>
-  </v-card>
+      <p class="review-quiet mt-2" data-testid="model-version">Model {{ prediction.model_version }}</p>
+    </template>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -49,17 +45,3 @@ import { describeConfidence } from '~/utils/confidence';
 const props = defineProps<{ prediction: PredictionRecord | null; withheld: boolean }>();
 const confidence = computed(() => describeConfidence(props.prediction));
 </script>
-
-<style scoped>
-.suggestion-grid {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.35rem 1rem;
-  margin: 0;
-}
-.suggestion-grid dt { font-weight: 600; }
-.suggestion-grid dd { margin: 0; }
-@media (max-width: 480px) {
-  .suggestion-grid { grid-template-columns: 1fr; }
-}
-</style>
