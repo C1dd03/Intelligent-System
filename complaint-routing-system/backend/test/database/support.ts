@@ -12,6 +12,7 @@ import { join } from 'node:path';
 
 import { Client } from 'pg';
 
+import { manifestPath } from '../../src/common/paths';
 import configuration, { buildDatabaseUrl } from '../../src/config/configuration';
 import { describeMigrationTarget, explainConnectionError, loadBackendEnv, migrationConfig, MigrationConnection } from '../../src/database/migration-config';
 import { findDatabaseDir, migrate, seed } from '../../src/database/migrator';
@@ -27,8 +28,8 @@ export const TEST_DB = (process.env.DATABASE_TEST_NAME ?? '').trim() || 'complai
 if (!TEST_DB.endsWith('_test')) throw new Error(`refusing to run: test database name "${TEST_DB}" must end in _test`);
 if (TEST_DB === runtime.name) throw new Error(`refusing to run: test database "${TEST_DB}" equals DATABASE_NAME`);
 
-/** The audited artifact hash (models/primary/complaint_pipeline.joblib). */
-export const ARTIFACT_SHA256 = 'eff6b4de528b3dea6b87efc981ce0d76fd83853732a063b0c92b072cd1aede25';
+/** The deployed artifact hash, read from ml/model/MODEL_MANIFEST.json so the stub ML service matches what /api/ready expects. */
+export const ARTIFACT_SHA256: string = (JSON.parse(readFileSync(manifestPath(), 'utf8')) as { artifact: { sha256: string } }).artifact.sha256;
 export const FALLBACK_DEPARTMENT = 'Needs Manual Review';
 
 export interface RoutingSnapshot {
