@@ -6,8 +6,13 @@ from a checkout with no configuration at all:
 
     <repo>/complaint-routing-system/ml/app/config.py
     <repo>/complaint-routing-system/ml/model/MODEL_MANIFEST.json
-    <repo>/models/primary/complaint_pipeline.joblib
+    <repo>/models/candidates/V2/complaint_pipeline.joblib
     <repo>/src/predict.py
+
+Since 2 December 2026 the deployed model is candidate V2 (ADR 0004). The
+previous model stays unchanged at models/primary/ for rollback; the defaults
+below and the manifest must name the same files, or the service refuses to
+start.
 
 The service binds to 127.0.0.1 by default: it is internal, and the NestJS
 backend on the same machine is its only client.
@@ -29,8 +34,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]     # repository root
 
 @dataclass(frozen=True)
 class Settings:
-    model_path: Path = Path(os.environ.get("MODEL_PATH", _REPO_ROOT / "models" / "primary" / "complaint_pipeline.joblib"))
-    metadata_path: Path = Path(os.environ.get("METADATA_PATH", _REPO_ROOT / "models" / "primary" / "model_metadata.json"))
+    model_path: Path = Path(os.environ.get("MODEL_PATH", _REPO_ROOT / "models" / "candidates" / "V2" / "complaint_pipeline.joblib"))
+    metadata_path: Path = Path(os.environ.get("METADATA_PATH", _REPO_ROOT / "models" / "candidates" / "V2" / "model_metadata.json"))
     manifest_path: Path = Path(os.environ.get("MODEL_MANIFEST_PATH", _ML_ROOT / "model" / "MODEL_MANIFEST.json"))
     src_path: Path = Path(os.environ.get("ML_SRC_PATH", _REPO_ROOT / "src"))
     host: str = os.environ.get("ML_SERVICE_HOST", "127.0.0.1")

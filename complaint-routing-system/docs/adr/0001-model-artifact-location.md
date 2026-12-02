@@ -1,6 +1,6 @@
 # ADR 0001 — Location and integration of the model artifact
 
-**Status:** Accepted (2026-09-27) — single artifact at `models/primary/`, read in place, hash verification mandatory. Amended the same day when containers were removed: the "build from the repository root" mechanism no longer applies; the decision (one copy, in place, verified) is unchanged.
+**Status:** Accepted (2026-09-27) — single artifact at `models/primary/`, read in place, hash verification mandatory. Amended the same day when containers were removed: the "build from the repository root" mechanism no longer applies; the decision (one copy, in place, verified) is unchanged. Amended 2026-12-02 by ADR 0004: the deployed artifact is now `models/candidates/V2/complaint_pipeline.joblib`, read in place and hash-verified in the same way. `models/primary/` stays unchanged as the rollback and research baseline.
 
 ## Context
 

@@ -1006,6 +1006,21 @@ wording, not a measurement on real complaints. Report:
 [`reports/metrics/benchmark_v1_current__dev.md`](reports/metrics/benchmark_v1_current__dev.md);
 method and limits: `EXPERIMENT_CONFIG.md` §14.
 
+**The application now uses candidate V2 (since 2 December 2026).**
+- **What V2 is:** the same pipeline, threshold and categories, trained with
+  everyday resident words added from a hand-written list
+  (`src/resident_vocabulary.py`).
+- **Sealed result:** on the benchmark's sealed half V2 chose the right category
+  for 74.3% of complaints, against 63.5% for the model above. That is +10.8
+  points, with a 95% interval of +4.7 to +16.9. It also sent 27 complaints to
+  the wrong office, against 38.
+- **What stays the same:** this README's results and `src/predict.py` still
+  describe and use the previous model, which stays unchanged in
+  `models/primary/` as the research baseline.
+
+Details: `EXPERIMENT_CONFIG.md` §§15–16 and
+`complaint-routing-system/docs/adr/0004-deploy-candidate-v2.md`.
+
 **Department names are invented.** They illustrate a plausible structure. No
 claim is made about NYC's internal organisation.
 

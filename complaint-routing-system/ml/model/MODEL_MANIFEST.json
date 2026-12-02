@@ -1,21 +1,43 @@
 {
-  "description": "Identity of the deployed model the ML service must load. The files are NOT in this folder; they stay at their audited location in the repository root. The service must refuse to start if the hashes below do not match the files it is given.",
+  "description": "Identity of the deployed model the ML service must load. The files are NOT in this folder; they are read in place from the repository root. The service must refuse to start if the hashes below do not match the files it is given. Since 2 December 2026 the deployed model is candidate V2 (EXPERIMENT_CONFIG.md section 16, docs/adr/0004-deploy-candidate-v2.md); the previous model is recorded under 'previous' for rollback.",
   "artifact": {
     "required_layout_path": "ml/model/complaint_pipeline.joblib",
-    "actual_path_from_repository_root": "models/primary/complaint_pipeline.joblib",
-    "sha256": "eff6b4de528b3dea6b87efc981ce0d76fd83853732a063b0c92b072cd1aede25",
-    "size_bytes": 800225
+    "actual_path_from_repository_root": "models/candidates/V2/complaint_pipeline.joblib",
+    "sha256": "0ed1dbfc3d32cf679b31f0b18ad607ebb7009d02696e433326160899c58c05b2",
+    "size_bytes": 1905360
   },
   "metadata": {
     "required_layout_path": "ml/model/metadata.json",
-    "actual_path_from_repository_root": "models/primary/model_metadata.json",
-    "sha256": "c2e4c3d82396cb1c05fd83e28f05f650557b0e5868c7638d6d5da75baacfae28",
+    "actual_path_from_repository_root": "models/candidates/V2/model_metadata.json",
+    "sha256": "057a8fb15afe696ed2bb9e4bcd4087be7c7e8179893a8b604c01923653da5f42",
     "selected_model": "linear_svm",
-    "created_at_utc": "2026-09-20T22:50:32+00:00",
+    "variant": "V2",
+    "created_at_utc": "2026-12-02T15:02:29+00:00",
     "low_confidence_threshold": 0.65,
     "confidence_type": "calibrated_probability",
     "categories": 10
   },
-  "produced_by": "src/finalize_model.py (repository root); audited in EXPERIMENT_CONFIG.md",
-  "verify_with": "python complaint-routing-system/scripts/verify_model_artifact.py"
+  "produced_by": "src/candidate_model.py refit --variant V2 (repository root); evaluated in EXPERIMENT_CONFIG.md sections 14-15; deployed in section 16",
+  "verify_with": "python complaint-routing-system/scripts/verify_model_artifact.py",
+  "previous": {
+    "deployed_until": "2026-12-02",
+    "artifact": {
+      "required_layout_path": "ml/model/complaint_pipeline.joblib",
+      "actual_path_from_repository_root": "models/primary/complaint_pipeline.joblib",
+      "sha256": "eff6b4de528b3dea6b87efc981ce0d76fd83853732a063b0c92b072cd1aede25",
+      "size_bytes": 800225
+    },
+    "metadata": {
+      "required_layout_path": "ml/model/metadata.json",
+      "actual_path_from_repository_root": "models/primary/model_metadata.json",
+      "sha256": "c2e4c3d82396cb1c05fd83e28f05f650557b0e5868c7638d6d5da75baacfae28",
+      "selected_model": "linear_svm",
+      "created_at_utc": "2026-09-20T22:50:32+00:00",
+      "low_confidence_threshold": 0.65,
+      "confidence_type": "calibrated_probability",
+      "categories": 10
+    },
+    "produced_by": "src/finalize_model.py (repository root); audited in EXPERIMENT_CONFIG.md",
+    "note": "Unchanged on disk; to roll back, restore this manifest and ml/app/config.py from commit a2697e6."
+  }
 }

@@ -26,11 +26,14 @@ ml/
 ## The model artifact
 
 The required layout lists `ml/model/complaint_pipeline.joblib` and
-`ml/model/metadata.json`. The real files are
-`models/primary/complaint_pipeline.joblib` and
-`models/primary/model_metadata.json` at the repository root, produced by
-`src/finalize_model.py` and audited in `EXPERIMENT_CONFIG.md`. **They were not
-copied or moved** (ADR 0001, accepted). The service reads them in place:
+`ml/model/metadata.json`. Since 2 December 2026 the real files are
+`models/candidates/V2/complaint_pipeline.joblib` and
+`models/candidates/V2/model_metadata.json` at the repository root, produced by
+`src/candidate_model.py refit --variant V2` and evaluated in
+`EXPERIMENT_CONFIG.md` sections 14–16 (ADR 0004). The previous model,
+`models/primary/` (from `src/finalize_model.py`), is unchanged on disk for
+rollback; see `model/README.md`. **No file was copied or moved** (ADR 0001,
+accepted). The service reads the files in place:
 `app/config.py` resolves them from `MODEL_PATH` / `METADATA_PATH` when set
 and from the repository layout otherwise.
 
@@ -48,7 +51,9 @@ being changed on purpose.
 | GET | `/model` | identity, both hashes, `created_at_utc`, the class list of the loaded pipeline, `verified_against_manifest` |
 | POST | `/predict` | `{ "text": "<complaint as typed>" }` → one prediction record |
 
-`POST /predict` response (field names are those of
+`POST /predict` response, an example recorded with the previous model (V2 reports
+`model_version` `linear_svm@2026-12-02T15:02:29+00:00` and its own artifact hash;
+the field names are those of
 `contracts/prediction-record.schema.json`; the machine-readable API document
 is `contracts/openapi/ml-service.openapi.json`):
 
@@ -90,8 +95,8 @@ null category, as the router does.
 |---|---|---|
 | `ML_SERVICE_HOST` / `ML_SERVICE_PORT` | `127.0.0.1` / `8000` | bind address; localhost only, the backend is the sole client |
 | `ML_MAX_TEXT_CHARS` | `5000` | request size guard |
-| `MODEL_PATH` | `<repo>/models/primary/complaint_pipeline.joblib` | deployed pipeline |
-| `METADATA_PATH` | `<repo>/models/primary/model_metadata.json` | its metadata (threshold, confidence type, selected model) |
+| `MODEL_PATH` | `<repo>/models/candidates/V2/complaint_pipeline.joblib` | deployed pipeline |
+| `METADATA_PATH` | `<repo>/models/candidates/V2/model_metadata.json` | its metadata (threshold, confidence type, selected model) |
 | `MODEL_MANIFEST_PATH` | `ml/model/MODEL_MANIFEST.json` | expected hashes |
 | `ML_SRC_PATH` | `<repo>/src` | location of the unchanged ML code |
 

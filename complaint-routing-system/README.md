@@ -52,8 +52,9 @@ are **not** in this folder and were **not** copied or moved:
 
 | Asset | Location (repository root) |
 |---|---|
-| Deployed pipeline | `models/primary/complaint_pipeline.joblib` |
-| Metadata (threshold 0.65, categories, calibration) | `models/primary/model_metadata.json` |
+| Deployed pipeline (since 2026-12-02: candidate V2, ADR 0004) | `models/candidates/V2/complaint_pipeline.joblib` |
+| Metadata (threshold 0.65, categories, calibration) | `models/candidates/V2/model_metadata.json` |
+| Previous model, kept for rollback and as the research baseline | `models/primary/complaint_pipeline.joblib`, `models/primary/model_metadata.json` |
 | Prediction entry point | `src/predict.py` (`ComplaintRouter.predict`) |
 | Routing table | `src/routing.py` |
 | Preprocessing, configuration, category mapping | `src/preprocessing.py`, `src/config.py`, `src/category_mapping.py` |
@@ -75,7 +76,7 @@ NestJS backend     http://localhost:3001/api
       ↓                     ↓
 Python ML service  http://localhost:8000        PostgreSQL  localhost:5432
       ↓
-existing model     models/primary/complaint_pipeline.joblib
+deployed model     models/candidates/V2/complaint_pipeline.joblib
 ```
 
 The frontend calls only the backend. The backend calls the ML service and

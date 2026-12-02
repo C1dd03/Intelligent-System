@@ -2110,3 +2110,69 @@ Per-category recall on the sealed half (14–15 items each, so rough):
   - The final statistics: exact McNemar (2, 8) = 0.1094, and a reproducible
     bootstrap.
   - The refusal of a second sealed scoring.
+
+## 16. Deployment of candidate V2 (2 December 2026)
+
+The owner approved deploying candidate V2 (section 15) in the application on 2
+December 2026. The decision rule was agreed before the sealed result was seen:
+switch only if, on the sealed half, all four hold:
+1. the accuracy gain's 95% interval is above zero;
+2. fewer complaints are routed to the wrong office at 0.65;
+3. no category gets clearly worse;
+4. the candidate passed the split-B guard.
+
+All four held: +10.8 points [+4.7, +16.9]; 27 against 38 routed wrongly; no
+category worse on recall or precision; guard macro-F1 0.8128. The decision is
+recorded in `complaint-routing-system/docs/adr/0004-deploy-candidate-v2.md`.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `models/candidates/V2/model_metadata.json` | new deployment record. It holds V2's identity (`selected_model` `linear_svm`, `created_at_utc` 2026-12-02T15:02:29+00:00), the threshold 0.65 unchanged, the evidence, the known limitations, the replaced model's hashes and the rollback instructions. SHA-256 `057a8fb15afe696ed2bb9e4bcd4087be7c7e8179893a8b604c01923653da5f42`. `candidate_metadata.json` is unchanged |
+| `complaint-routing-system/ml/model/MODEL_MANIFEST.json` | now names `models/candidates/V2/complaint_pipeline.joblib` (SHA-256 `0ed1dbfc3d32cf679b31f0b18ad607ebb7009d02696e433326160899c58c05b2`) and the metadata above; the previous model's entry is kept under `previous` |
+| `complaint-routing-system/ml/app/config.py` | the default `MODEL_PATH` / `METADATA_PATH` point at the V2 files |
+| Documentation | the ML service's and the application's READMEs, ARCHITECTURE.md, ADR 0001 (amended) and ADR 0004 (new), ROADMAP.md (step 8 done; step 7 still pending), and the root README's Limitations paragraph |
+
+### What did not change
+
+- `models/primary/` (every file); the model hashes in sections 9–13 still
+  describe it.
+- `src/predict.py`, whose command line and evaluation scripts keep using the
+  previous model as the research baseline.
+- The 0.65 threshold, the 10 categories, `src/routing.py`, preprocessing, the
+  prepared data, the backend, the frontend and the database.
+- The API contract.
+- Human review of every complaint: automatic routing stays off.
+
+### Checks at deployment
+
+- `scripts/verify_model_artifact.py` verifies the V2 files against the new
+  manifest.
+- The ML service tests read their expectations from the manifest and metadata,
+  and pass against V2.
+- Before the switch, V2 was checked to refer text with no known words, such as
+  "asdfgh qwerty zxcvb", at confidence 0.304. The previous model gave 0.419;
+  both are below 0.65.
+- On the ten demonstration sentences:
+  - "garbage has not been collected…", routed wrongly at 0.936 before, is now
+    referred (0.55);
+  - "someone spray painted the wall…" is still routed to Building Maintenance,
+    now at 0.94.
+
+### Consequences and rollback
+
+- New predictions carry V2's `model_version` and artifact hash. Earlier
+  prediction rows are immutable and keep the previous model's identity.
+  Dashboard figures that span 2 December mix both models.
+- Roll back by restoring `MODEL_MANIFEST.json` and
+  `complaint-routing-system/ml/app/config.py` from commit `a2697e6` and
+  restarting the ML service.
+- The limits in section 15 carry over:
+  - the training vocabulary was written by hand;
+  - the evidence is synthetic text from one writer;
+  - confidence still overstates accuracy;
+  - out-of-scope complaints are referred less often;
+  - Graffiti remains weak.
+- V2 must be re-checked on real reviewed complaints, ideally blind-labelled,
+  as they accumulate (roadmap step 7).

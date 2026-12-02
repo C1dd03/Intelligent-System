@@ -99,7 +99,9 @@ coordinates, or no location).
 
 1. The required tree places the artifact at `ml/model/`; the real artifact is
    at `models/primary/`. Resolved (ADR 0001): one copy at `models/primary/`,
-   read in place by the ML service and hash-verified at start-up.
+   read in place by the ML service and hash-verified at start-up. Since
+   2026-12-02 the deployed copy is `models/candidates/V2/` (ADR 0004), read and
+   verified the same way; `models/primary/` is kept for rollback.
 2. The existing SQLite feedback prototype and the planned NestJS + PostgreSQL
    backend both store complaints and reviews. Resolved (ADR 0002): PostgreSQL
    is the system of record; the Python store remains the reference
