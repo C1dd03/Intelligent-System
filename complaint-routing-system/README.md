@@ -82,6 +82,11 @@ deployed model     models/candidates/V2/complaint_pipeline.joblib
 The frontend calls only the backend. The backend calls the ML service and
 PostgreSQL. The ML service never touches the database.
 
+Whoever runs the services on this machine should read
+[docs/OPERATIONS.md](docs/OPERATIONS.md) (ports, start order, readiness
+checks, accounts, the deployed model and read-only tests). Office staff who
+review complaints have their own guide, [docs/STAFF_GUIDE.md](docs/STAFF_GUIDE.md).
+
 ### Prerequisites
 
 | Requirement | Used by | Notes |
