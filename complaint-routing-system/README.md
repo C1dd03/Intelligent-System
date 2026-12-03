@@ -121,6 +121,18 @@ code that has no cloud reputation, file by file, with `os error 4551` /
     and `tslib`, all MIT/0BSD with no install scripts;
   - it is build-time only: nothing from it reaches `.output`; parsing is
     slower than native but not noticeably for this project.
+- **Frontend: rollup.** Rollup's native binary
+  (`@rollup/rollup-win32-x64-msvc`, first seen blocked at 4.69.3) is blocked
+  too, which stops `nuxt prepare`, `nuxt typecheck` and the tests.
+  `frontend/package.json` therefore overrides `rollup` with the official
+  WebAssembly build, `"rollup": "npm:@rollup/wasm-node@<version>"`, pinned to
+  the same version as the rollup it replaces. Unlike the oxc parser there is no
+  native fallback: the override applies on every machine, and builds can be
+  somewhat slower than with the native binary. When an update moves rollup,
+  set the override to the new version and delete the locked
+  `node_modules/rollup` and `node_modules/@rollup/rollup-*` entries from
+  `package-lock.json` before `npm install`: npm keeps a locked package and
+  ignores a new override for it.
 
 ### Configuration
 

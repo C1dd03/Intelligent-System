@@ -36,5 +36,8 @@
     "vitest": "^5.0.2",
     "vue-tsc": "^3.3.11"
   },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.69.3"
+  },
   "x-note": "Exact versions are pinned by package-lock.json. The service settings are NUXT_PUBLIC_API_BASE and the map tile URL NUXT_PUBLIC_MAP_TILE_URL (see .env.example); the frontend never calls the ML service or the database, and address lookups go through the backend. types/api.d.ts is generated from contracts/openapi/backend.openapi.json (types:generate / types:check)."
 }
