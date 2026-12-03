@@ -91,7 +91,7 @@ describe('authentication and access (roadmap step 4)', () => {
       bodies.push(JSON.stringify(res.body));
       expect(res.body.message).toBe('invalid username or password');
       const failures = await loginFailures(username);
-      expect(failures.rows.at(-1)?.details).toEqual({ username, reason });
+      expect(failures.rows[failures.rows.length - 1]?.details).toEqual({ username, reason });
     }
     expect(new Set(bodies).size).toBe(1);
     const all = await runtime.query('SELECT details::text AS d FROM audit_log');

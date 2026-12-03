@@ -4,7 +4,6 @@
     "/api/categories": {
       "get": {
         "operationId": "CategoriesController_list",
-        "summary": "The 10 categories and the department each routes to (read-only; seeded from src/routing.py)",
         "parameters": [],
         "responses": {
           "200": {
@@ -21,6 +20,7 @@
             }
           }
         },
+        "summary": "The 10 categories and the department each routes to (read-only; seeded from src/routing.py)",
         "tags": [
           "reference"
         ]
@@ -29,7 +29,6 @@
     "/api/departments": {
       "get": {
         "operationId": "DepartmentsController_list",
-        "summary": "Departments with contacts (read-only; seeded from src/routing.py), sorted by name",
         "parameters": [],
         "responses": {
           "200": {
@@ -46,6 +45,7 @@
             }
           }
         },
+        "summary": "Departments with contacts (read-only; seeded from src/routing.py), sorted by name",
         "tags": [
           "reference"
         ]
@@ -54,7 +54,6 @@
     "/api/audit": {
       "get": {
         "operationId": "AuditTrailController_list",
-        "summary": "The audit trail, newest first (superadmin only): who did what, when; read-only",
         "parameters": [
           {
             "name": "limit",
@@ -128,20 +127,20 @@
             "description": "superadmin only"
           }
         },
-        "tags": [
-          "audit"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "The audit trail, newest first (superadmin only): who did what, when; read-only",
+        "tags": [
+          "audit"
         ]
       }
     },
     "/api/users": {
       "get": {
         "operationId": "UsersController_list",
-        "summary": "List accounts: every account for the super administrator, the accounts of their own office for a department admin",
         "parameters": [],
         "responses": {
           "200": {
@@ -164,18 +163,18 @@
             "description": "the super administrator, or a department admin for the existing reviewers of their own office (no creating or reactivating accounts); nobody changes a super administrator account here (command-line only)"
           }
         },
-        "tags": [
-          "users"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "List accounts: every account for the super administrator, the accounts of their own office for a department admin",
+        "tags": [
+          "users"
         ]
       },
       "post": {
         "operationId": "UsersController_create",
-        "summary": "Create a department admin or reviewer with an initial password (super administrator only); there is no self-registration, and complainants need no account",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -211,20 +210,20 @@
             "description": "username already exists"
           }
         },
-        "tags": [
-          "users"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Create a department admin or reviewer with an initial password (super administrator only); there is no self-registration, and complainants need no account",
+        "tags": [
+          "users"
         ]
       }
     },
     "/api/users/{id}": {
       "patch": {
         "operationId": "UsersController_update",
-        "summary": "Change display name, role, active flag or office (super administrator), or the display name of a reviewer of their own office and deactivating it (department admin; reactivating is for the super administrator); users are never deleted",
         "parameters": [
           {
             "name": "id",
@@ -269,20 +268,20 @@
             "description": ""
           }
         },
-        "tags": [
-          "users"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Change display name, role, active flag or office (super administrator), or the display name of a reviewer of their own office and deactivating it (department admin; reactivating is for the super administrator); users are never deleted",
+        "tags": [
+          "users"
         ]
       }
     },
     "/api/users/{id}/password": {
       "post": {
         "operationId": "UsersController_resetPassword",
-        "summary": "Reset a user's password (super administrator; a department admin for the reviewers of their own office)",
         "parameters": [
           {
             "name": "id",
@@ -320,20 +319,20 @@
             "description": ""
           }
         },
-        "tags": [
-          "users"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Reset a user's password (super administrator; a department admin for the reviewers of their own office)",
+        "tags": [
+          "users"
         ]
       }
     },
     "/api/auth/login": {
       "post": {
         "operationId": "AuthController_login",
-        "summary": "Log in with username and password; returns an 8-hour bearer token",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -363,6 +362,7 @@
             "description": "too many failed logins for this username; try again after 15 minutes"
           }
         },
+        "summary": "Log in with username and password; returns an 8-hour bearer token",
         "tags": [
           "auth"
         ]
@@ -371,7 +371,6 @@
     "/api/auth/me": {
       "get": {
         "operationId": "AuthController_me",
-        "summary": "The logged-in user",
         "parameters": [],
         "responses": {
           "200": {
@@ -388,20 +387,20 @@
             "description": ""
           }
         },
-        "tags": [
-          "auth"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "The logged-in user",
+        "tags": [
+          "auth"
         ]
       }
     },
     "/api/auth/password": {
       "post": {
         "operationId": "AuthController_changePassword",
-        "summary": "Change the own password (tokens already issued stay valid until they expire)",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -424,21 +423,21 @@
             "description": ""
           }
         },
-        "tags": [
-          "auth"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Change the own password (tokens already issued stay valid until they expire)",
+        "tags": [
+          "auth"
         ]
       }
     },
     "/api/complaints": {
       "post": {
-        "operationId": "ComplaintsController_submit",
-        "summary": "Submit a complaint: stored exactly as typed, scored by the unchanged model, prediction stored as an immutable record",
         "description": "Public and anonymous: complainants need no account. Signed-in accounts (reviewers and department admins, the super administrator) monitor complaints and do not submit them: a request with a valid token is refused (403); an invalid token is 401.",
+        "operationId": "ComplaintsController_submit",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -471,19 +470,19 @@
             "description": "signed-in accounts monitor complaints and do not submit them: complaints come from the public without signing in"
           }
         },
-        "tags": [
-          "complaints"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Submit a complaint: stored exactly as typed, scored by the unchanged model, prediction stored as an immutable record",
+        "tags": [
+          "complaints"
         ]
       },
       "get": {
-        "operationId": "ComplaintsController_list",
-        "summary": "List complaint records, newest first (reviewer, department admin or super administrator); the prediction is withheld for blind, undecided complaints",
         "description": "For office staff (a reviewer or department admin), the pending queue holds the complaints that are with their office now (routed by the prediction, or forwarded to it); every other status lists all complaints routed or forwarded to the office. The super administrator sees all.",
+        "operationId": "ComplaintsController_list",
         "parameters": [
           {
             "name": "status",
@@ -498,7 +497,8 @@
                 "rejected",
                 "all"
               ],
-              "type": "string"
+              "type": "string",
+              "default": "pending"
             }
           },
           {
@@ -535,20 +535,20 @@
             "description": "office staff (reviewer, department admin) or super administrator only"
           }
         },
-        "tags": [
-          "complaints"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "List complaint records, newest first (reviewer, department admin or super administrator); the prediction is withheld for blind, undecided complaints",
+        "tags": [
+          "complaints"
         ]
       }
     },
     "/api/complaints/{id}": {
       "get": {
         "operationId": "ComplaintsController_get",
-        "summary": "One complaint record (reviewer or department admin within their office, or super administrator); ?reveal=1 shows a withheld prediction (super administrator only) and records that it was seen",
         "parameters": [
           {
             "name": "id",
@@ -589,20 +589,20 @@
             "description": ""
           }
         },
-        "tags": [
-          "complaints"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "One complaint record (reviewer or department admin within their office, or super administrator); ?reveal=1 shows a withheld prediction (super administrator only) and records that it was seen",
+        "tags": [
+          "complaints"
         ]
       }
     },
     "/api/complaints/{id}/prediction": {
       "post": {
         "operationId": "ComplaintsController_retry",
-        "summary": "Retry the prediction for a complaint that has none (e.g. the ML service was down at submission); such complaints belong to the fallback office",
         "parameters": [
           {
             "name": "id",
@@ -643,21 +643,21 @@
             "description": "ML service unavailable"
           }
         },
-        "tags": [
-          "complaints"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Retry the prediction for a complaint that has none (e.g. the ML service was down at submission); such complaints belong to the fallback office",
+        "tags": [
+          "complaints"
         ]
       }
     },
     "/api/complaints/{id}/reviews": {
       "post": {
-        "operationId": "ReviewsController_create",
-        "summary": "Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user.",
         "description": "Office staff (reviewers and department admins) only: the super administrator views and does not decide. Only the office a complaint is with now may decide it (403 otherwise; after a forward, the receiving office).",
+        "operationId": "ReviewsController_create",
         "parameters": [
           {
             "name": "id",
@@ -705,20 +705,20 @@
             "description": "complaint has no prediction to review"
           }
         },
-        "tags": [
-          "reviews"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Record a human decision against the latest prediction (append-only; the prediction is never changed). reviewer_id is the token's user.",
+        "tags": [
+          "reviews"
         ]
       }
     },
     "/api/reviews/{reviewId}/label-quality": {
       "patch": {
         "operationId": "ReviewDataQualityController_setLabelQuality",
-        "summary": "Set how far a label can be trusted (single_review < double_review < adjudicated); the decision itself never changes",
         "parameters": [
           {
             "name": "reviewId",
@@ -763,20 +763,20 @@
             "description": ""
           }
         },
-        "tags": [
-          "reviews"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Set how far a label can be trusted (single_review < double_review < adjudicated); the decision itself never changes",
+        "tags": [
+          "reviews"
         ]
       }
     },
     "/api/reviews/{reviewId}/exclusion": {
       "post": {
         "operationId": "ReviewDataQualityController_exclude",
-        "summary": "Exclude a review from dataset exports, with a reason. One-way: an exclusion cannot be undone",
         "parameters": [
           {
             "name": "reviewId",
@@ -824,20 +824,20 @@
             "description": "review is already excluded"
           }
         },
-        "tags": [
-          "reviews"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Exclude a review from dataset exports, with a reason. One-way: an exclusion cannot be undone",
+        "tags": [
+          "reviews"
         ]
       }
     },
     "/api/health": {
       "get": {
         "operationId": "HealthController_liveness",
-        "summary": "Liveness",
         "parameters": [],
         "responses": {
           "200": {
@@ -851,6 +851,7 @@
             }
           }
         },
+        "summary": "Liveness",
         "tags": [
           "service"
         ]
@@ -859,7 +860,6 @@
     "/api/ready": {
       "get": {
         "operationId": "HealthController_readiness",
-        "summary": "Readiness: database reachable, ML service healthy and serving the audited artifact",
         "parameters": [],
         "responses": {
           "200": {
@@ -883,6 +883,7 @@
             }
           }
         },
+        "summary": "Readiness: database reachable, ML service healthy and serving the audited artifact",
         "tags": [
           "service"
         ]
@@ -891,7 +892,6 @@
     "/api/dashboard/summary": {
       "get": {
         "operationId": "DashboardController_summary",
-        "summary": "Read-only aggregates: queue size, decisions over the latest review per complaint, override rate, per-category counts. Office staff get the figures of their own office only (the complaints that are with it now); the super administrator those of every office. Contains no complaint text and no model-performance figure.",
         "parameters": [],
         "responses": {
           "200": {
@@ -911,21 +911,21 @@
             "description": "office staff (reviewer, department admin) or super administrator only"
           }
         },
-        "tags": [
-          "dashboard"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Read-only aggregates: queue size, decisions over the latest review per complaint, override rate, per-category counts. Office staff get the figures of their own office only (the complaints that are with it now); the super administrator those of every office. Contains no complaint text and no model-performance figure.",
+        "tags": [
+          "dashboard"
         ]
       }
     },
     "/api/datasets": {
       "post": {
-        "operationId": "DatasetsController_create",
-        "summary": "Export the labelled complaints as a new dataset version (CSV + manifest); never trains or changes the model",
         "description": "One row per complaint whose latest review is confirmed or corrected, not excluded and at or above min_label_quality; referred complaints are counted, not exported. Rows carry text_hash and duplicate_group: split any future training by duplicate_group.",
+        "operationId": "DatasetsController_create",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -961,18 +961,18 @@
             "description": "the export directory is not available; check EXPORTS_DIR on the server (no version is recorded)"
           }
         },
-        "tags": [
-          "datasets"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Export the labelled complaints as a new dataset version (CSV + manifest); never trains or changes the model",
+        "tags": [
+          "datasets"
         ]
       },
       "get": {
         "operationId": "DatasetsController_list",
-        "summary": "Recorded dataset versions, newest first (the file path is never exposed)",
         "parameters": [],
         "responses": {
           "200": {
@@ -995,20 +995,20 @@
             "description": "super administrator only"
           }
         },
-        "tags": [
-          "datasets"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Recorded dataset versions, newest first (the file path is never exposed)",
+        "tags": [
+          "datasets"
         ]
       }
     },
     "/api/datasets/{versionId}/file": {
       "get": {
         "operationId": "DatasetsController_file",
-        "summary": "Download the CSV of a version, after checking it against the SHA-256 recorded at export time",
         "parameters": [
           {
             "name": "versionId",
@@ -1036,20 +1036,20 @@
             "description": "export file is missing or was modified; audited as dataset.integrity_failed"
           }
         },
-        "tags": [
-          "datasets"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Download the CSV of a version, after checking it against the SHA-256 recorded at export time",
+        "tags": [
+          "datasets"
         ]
       }
     },
     "/api/datasets/{versionId}/manifest": {
       "get": {
         "operationId": "DatasetsController_manifest",
-        "summary": "The manifest written beside the CSV of a version, after checking it against the SHA-256 recorded at export time",
         "parameters": [
           {
             "name": "versionId",
@@ -1084,20 +1084,20 @@
             "description": "export file is missing or was modified (also for versions exported before the manifest hash was recorded); audited as dataset.integrity_failed"
           }
         },
-        "tags": [
-          "datasets"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "The manifest written beside the CSV of a version, after checking it against the SHA-256 recorded at export time",
+        "tags": [
+          "datasets"
         ]
       }
     },
     "/api/complaints/{id}/blind": {
       "post": {
         "operationId": "BlindAssignmentsController_assign",
-        "summary": "Assign one complaint to blind labelling: reviewers then decide without seeing the suggestion",
         "parameters": [
           {
             "name": "id",
@@ -1142,20 +1142,20 @@
             "description": "blind labelling must be assigned before the first review; complaint has no prediction yet"
           }
         },
-        "tags": [
-          "blind labelling"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Assign one complaint to blind labelling: reviewers then decide without seeing the suggestion",
+        "tags": [
+          "blind labelling"
         ]
       }
     },
     "/api/blind-assignments/sample": {
       "post": {
         "operationId": "BlindAssignmentsController_sample",
-        "summary": "Assign a uniform random sample of eligible complaints (a prediction, no review, not yet assigned) to blind labelling",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -1188,20 +1188,20 @@
             "description": "super administrator only"
           }
         },
-        "tags": [
-          "blind labelling"
-        ],
         "security": [
           {
             "bearer": []
           }
+        ],
+        "summary": "Assign a uniform random sample of eligible complaints (a prediction, no review, not yet assigned) to blind labelling",
+        "tags": [
+          "blind labelling"
         ]
       }
     },
     "/api/geocode/search": {
       "get": {
         "operationId": "GeocodingController_search",
-        "summary": "Find a place by name for the complaint map (public; at most 5 results; rate-limited upstream)",
         "parameters": [
           {
             "name": "lat",
@@ -1255,6 +1255,7 @@
             "description": "lookups are not configured"
           }
         },
+        "summary": "Find a place by name for the complaint map (public; at most 5 results; rate-limited upstream)",
         "tags": [
           "geocoding"
         ]
@@ -1263,7 +1264,6 @@
     "/api/geocode/reverse": {
       "get": {
         "operationId": "GeocodingController_reverse",
-        "summary": "Approximate address of a point for the location confirmation (public; rate-limited upstream)",
         "parameters": [
           {
             "name": "lat",
@@ -1306,6 +1306,7 @@
             "description": "lookups are not configured"
           }
         },
+        "summary": "Approximate address of a point for the location confirmation (public; rate-limited upstream)",
         "tags": [
           "geocoding"
         ]
@@ -1723,6 +1724,7 @@
           "location": {
             "nullable": true,
             "description": "where the problem is (GPS or map pin, confirmed by the submitter); null or absent when the complaint is not about a specific place. Never sent to the model",
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ComplaintLocationDto"
@@ -1778,6 +1780,7 @@
           "location": {
             "nullable": true,
             "description": "where the problem is, as the submitter chose and confirmed it; null when none was given",
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ComplaintLocationDto"
@@ -2028,6 +2031,7 @@
           "prediction": {
             "nullable": true,
             "description": "the latest prediction",
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PredictionRecordDto"
@@ -2050,6 +2054,7 @@
           },
           "latest_review": {
             "nullable": true,
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ReviewRecordDto"
@@ -2067,6 +2072,7 @@
           "prediction_error": {
             "nullable": true,
             "description": "null when the prediction was stored; otherwise why it was not (the complaint is stored either way)",
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PredictionErrorDto"
@@ -2108,6 +2114,7 @@
           "prediction": {
             "nullable": true,
             "description": "the latest prediction",
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PredictionRecordDto"
@@ -2130,6 +2137,7 @@
           },
           "latest_review": {
             "nullable": true,
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ReviewRecordDto"
